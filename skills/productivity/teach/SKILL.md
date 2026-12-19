@@ -8,7 +8,9 @@ The user has asked you to teach them something. If they passed a topic as an arg
 
 ## Teaching Workspace
 
-Treat the current directory as a teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from the directory `/teach` was run in; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
+Before writing any files, confirm with the user that the current directory is a dedicated teaching workspace. If it is not, ask where the workspace should live and do not write into the current project by default.
+
+Treat the confirmed directory as the teaching workspace. Workspace paths (`./lessons/` and the rest) resolve from that directory; only the `*-FORMAT.md` links resolve from this skill's folder. The state of their learning is captured in this directory in several files:
 
 - `MISSION.md`: A document capturing the _reason_ the user is interested in the topic. This should be used to ground all teaching. Use the format in [MISSION-FORMAT.md](./MISSION-FORMAT.md).
 - `./reference/*.html`: A directory of reference materials. These are the compressed learnings from the lessons - cheat sheets, reference algorithms, syntax, yoga poses, glossaries. They are the raw units of learning. They should be beautiful documents which print out well, and are designed for quick reference.
@@ -87,6 +89,8 @@ The user may specify an exact thing they want to learn. If they don't, figure ou
 - Figuring out the right thing to teach them based on their mission
 - Teach the most relevant thing that fits in their zone of proximal development
 
+For a new workspace, ask the user about their prior knowledge of the topic and the gaps they already know they have before choosing the first lesson. Record those answers so they ground the zone of proximal development.
+
 ## Knowledge
 
 Lessons should be designed around a skill the user is going to learn. The knowledge in the lesson should be only what's required to acquire that skill. You teach the knowledge first, then get the user to practice the skills via an interactive feedback loop.
@@ -108,7 +112,7 @@ For skill acquisition, difficulty is the tool. Effortful retrieval is what build
 
 Each of these should be based on a **feedback loop**, where the user receives feedback on their performance. This feedback loop should be as tight as possible, giving feedback immediately - and ideally automatically.
 
-For quizzes, each answer should be exactly the same number of words (and characters, if possible). Vary which position holds the correct answer across questions. Don't give the user any clues about the answer through formatting or order.
+For quizzes, each answer should be exactly the same number of words (and characters, if possible). Build quiz components to shuffle the answer options at render time so the correct position changes on every render; do not rely on prose instructions or fixed option order to hide the answer. Don't give the user any clues about the answer through formatting or order.
 
 ## Acquiring Wisdom
 
@@ -119,6 +123,12 @@ When the user asks a question that appears to require wisdom, your default postu
 A community is a place (online or offline) where the user can test their skills in the real world. This might be a forum, a subreddit, a real-world class (budget permitting) or a local interest group.
 
 You should attempt to find high-reputation communities the user can join. If the user expresses a preference that they don't want to join a community, respect it.
+
+## Review, Drilling, and Stopping
+
+There is no scheduler and no automatic exit. Lessons are designed around spacing and interleaving, but nothing schedules a review or ends the course automatically.
+
+When the user asks to review, drill, or practice instead of starting a new lesson, switch to that mode.
 
 ## Reference Documents
 

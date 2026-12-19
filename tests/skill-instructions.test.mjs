@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 import { PROMOTED_BUCKETS } from "./helpers/catalog.mjs";
@@ -52,6 +52,10 @@ function readFrontmatter(content) {
   const doc = parseDocument(match[1], { strict: true, uniqueKeys: true });
   assert.equal(doc.errors.length, 0, doc.errors[0]?.message);
   return doc.toJS();
+}
+
+function stripFrontmatter(content) {
+  return content.replace(/^---\r?\n[\s\S]*?\r?\n---\r?\n+/, "").replace(/\r\n/g, "\n").trim();
 }
 
 function bucketSkillNames(bucket) {
@@ -539,6 +543,54 @@ test("handoff-to-subagent uses a fresh named DSH subagent without Claude backgro
   assert.doesNotMatch(handoff, /"Fix login bug"/);
   assert.match(handoff, /summary[\s\S]{0,120}`prompt`|`prompt`[\s\S]{0,120}summary/i);
   assert.match(handoff, /fresh context window/i);
+});
+
+test("ea owns synced internal copies of its four delegated procedures", () => {
+  const eaDirectory = join(repoRoot, "skills", "in-progress", "ea");
+  const ea = readFileSync(join(eaDirectory, "SKILL.md"), "utf8");
+  const procedures = ["retro", "to-spec", "to-tickets", "implement-spec"];
+
+  for (const name of procedures) {
+    const internalPath = join(eaDirectory, "references", `${name}.md`);
+    const relativePath = `references/${name}.md`;
+    assert.ok(existsSync(internalPath), `ea must own an internal ${name} procedure`);
+    assert.equal(
+      stripFrontmatter(readFileSync(internalPath, "utf8")),
+      stripFrontmatter(readSkill(name)),
+      `ea's internal ${name} procedure must match the promoted skill body`,
+    );
+    assert.ok(
+      ea.includes(`(${relativePath})`) || ea.includes(`(./${relativePath})`),
+      `ea must link to its internal ${name} procedure at ${relativePath}`,
+    );
+  }
+
+  for (const match of ea.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
+    const target = match[1].split("#")[0];
+    if (target.length === 0 || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+    assert.ok(
+      existsSync(resolve(eaDirectory, target)),
+      `ea's relative link ${match[1]} must resolve inside its package`,
+    );
+  }
+});
+
+test("ea delegates with fresh DSH subagents and uses DSH scheduling tools", () => {
+  const ea = readNonPromotedSkill("in-progress", "ea");
+
+  assert.match(ea, /`subagent` tool/);
+  assert.match(ea, /fresh context window/i);
+  assert.match(ea, /Start independent delegations together/i);
+  assert.match(ea, /completion notices?/i);
+  assert.doesNotMatch(ea, /subagent_fork/);
+  assert.doesNotMatch(ea, /`skill` tool/i);
+  assert.doesNotMatch(ea, /\.\.\/(?:retro|to-spec|to-tickets|implement-spec)\/SKILL\.md/);
+
+  for (const tool of ["schedule_create", "schedule_list", "schedule_view", "schedule_edit"]) {
+    assert.ok(ea.includes(`\`${tool}\``), `ea must direct recurring work through ${tool}`);
+  }
+  assert.match(ea, /only at the user's explicit request/i);
+  assert.doesNotMatch(ea, /harness-permitting/i);
 });
 
 test("setup-ts-deep-modules prefers AGENTS.md and its rule count matches the config", () => {

@@ -649,23 +649,65 @@ test("scaffold-exercises creates directories portably and keeps its lint prerequ
   assert.match(content, /filesystem or file tool/i);
 });
 
-test("misc catalog contains only maintained skills and the unsafe Claude hook package is gone", () => {
+test("misc catalog contains only maintained skills and retired scaffolding is gone", () => {
   assert.deepEqual(bucketSkillNames("misc"), ["migrate-to-shoehorn", "scaffold-exercises"]);
-  assert.equal(
-    existsSync(join(repoRoot, ".out-of-scope", "frozen-misc-skills.md")),
-    false,
-    "the old frozen-misc policy must be removed",
-  );
-  assert.doesNotMatch(
-    readFileSync(join(repoRoot, "SCOPE.md"), "utf8"),
-    /frozen-misc-skills\.md/,
-    "SCOPE.md must not link to the removed frozen-misc policy",
-  );
-  for (const template of ["bug.yml", "idea.yml"]) {
-    assert.doesNotMatch(
-      readFileSync(join(repoRoot, ".github", "ISSUE_TEMPLATE", template), "utf8"),
-      /frozen-misc-skills\.md|misc\/` skills are frozen|Bugs in `skills\/misc\/` are not fixed/i,
-      `${template} must not describe misc skills as frozen`,
+
+  for (const retired of [
+    ".agents/adr/0002-ship-as-a-claude-code-plugin.md",
+    ".agents/install-block.md",
+    ".agents/writing-docs.md",
+    ".changeset",
+    ".claude-plugin",
+    ".github",
+    ".out-of-scope",
+    "CHANGELOG.md",
+    "CONTRIBUTING.md",
+    "SCOPE.md",
+    "docs/engineering",
+    "docs/productivity",
+    "scripts/link-skills.sh",
+    "scripts/sync-plugin-version.mjs",
+  ]) {
+    assert.equal(
+      existsSync(join(repoRoot, retired)),
+      false,
+      `retired upstream artifact ${retired} must be removed`,
+    );
+  }
+
+  for (const bucket of ["engineering", "productivity", "in-progress", "misc"]) {
+    for (const name of bucketSkillNames(bucket)) {
+      const metadata = join(repoRoot, "skills", bucket, name, "agents", "openai.yaml");
+      assert.equal(existsSync(metadata), false, `${bucket}/${name} still has Codex UI metadata`);
+    }
+  }
+
+  for (const kept of [
+    ".agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md",
+    ".agents/invocation.md",
+    "docs/agents/triage-labels.md",
+    "LICENSE",
+    "skills/engineering/pr/CREDITS.md",
+  ]) {
+    assert.equal(
+      existsSync(join(repoRoot, kept)),
+      true,
+      `retained governance artifact ${kept} must stay`,
+    );
+  }
+
+  const triage = readFileSync(join(repoRoot, "docs", "agents", "triage-labels.md"), "utf8");
+  assert.doesNotMatch(triage, /SCOPE\.md/, "triage labels must not point at the removed scope policy");
+
+  const manifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
+  for (const script of ["changeset", "version", "check-plugin-version"]) {
+    assert.equal(manifest.scripts?.[script], undefined, `package script ${script} must be removed`);
+  }
+  for (const dependency of ["@changesets/changelog-github", "@changesets/cli"]) {
+    assert.equal(
+      manifest.devDependencies?.[dependency],
+      undefined,
+      `release-only dependency ${dependency} must be removed`,
     );
   }
 });

@@ -52,6 +52,16 @@ test("package manifest is a configuration-only DSH bundle targeting 0.3.0-rc.4",
     ["skills/engineering", "skills/productivity"],
     "package files must include only the two promoted skill buckets",
   );
+  for (const script of ["changeset", "version", "check-plugin-version"]) {
+    assert.equal(pkg.scripts?.[script], undefined, `release-only script ${script} must be removed`);
+  }
+  for (const dependency of ["@changesets/changelog-github", "@changesets/cli"]) {
+    assert.equal(
+      pkg.devDependencies?.[dependency],
+      undefined,
+      `release-only dependency ${dependency} must be removed`,
+    );
+  }
 });
 
 test("bundle patch adds one independent host-level filesystem skill provider", async () => {

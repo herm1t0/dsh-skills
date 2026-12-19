@@ -649,9 +649,11 @@ test("scaffold-exercises creates directories portably and keeps its lint prerequ
   assert.match(content, /filesystem or file tool/i);
 });
 
-test("misc catalog contains only maintained skills and retired scaffolding is gone", () => {
+test("misc catalog contains only maintained skills", () => {
   assert.deepEqual(bucketSkillNames("misc"), ["migrate-to-shoehorn", "scaffold-exercises"]);
+});
 
+test("retired upstream scaffolding is gone and governance remains", () => {
   for (const retired of [
     ".agents/adr/0002-ship-as-a-claude-code-plugin.md",
     ".agents/install-block.md",
@@ -675,7 +677,10 @@ test("misc catalog contains only maintained skills and retired scaffolding is go
     );
   }
 
-  for (const bucket of ["engineering", "productivity", "in-progress", "misc"]) {
+  const skillBuckets = readdirSync(join(repoRoot, "skills"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name);
+  for (const bucket of skillBuckets) {
     for (const name of bucketSkillNames(bucket)) {
       const metadata = join(repoRoot, "skills", bucket, name, "agents", "openai.yaml");
       assert.equal(existsSync(metadata), false, `${bucket}/${name} still has Codex UI metadata`);
@@ -698,16 +703,4 @@ test("misc catalog contains only maintained skills and retired scaffolding is go
 
   const triage = readFileSync(join(repoRoot, "docs", "agents", "triage-labels.md"), "utf8");
   assert.doesNotMatch(triage, /SCOPE\.md/, "triage labels must not point at the removed scope policy");
-
-  const manifest = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
-  for (const script of ["changeset", "version", "check-plugin-version"]) {
-    assert.equal(manifest.scripts?.[script], undefined, `package script ${script} must be removed`);
-  }
-  for (const dependency of ["@changesets/changelog-github", "@changesets/cli"]) {
-    assert.equal(
-      manifest.devDependencies?.[dependency],
-      undefined,
-      `release-only dependency ${dependency} must be removed`,
-    );
-  }
 });

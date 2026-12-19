@@ -40,7 +40,7 @@ Write a self-contained HTML file to the OS temp directory so nothing lands in th
 
 The report uses **Tailwind via CDN** for layout and styling, and **Mermaid via CDN** for diagrams where a graph/flow/sequence reliably communicates the structure. Mix Mermaid with hand-crafted CSS/SVG visuals: use Mermaid when relationships are graph-shaped (call graphs, dependencies, sequences), and hand-built divs/SVG when you want something more editorial (mass diagrams, cross-sections, collapse animations). Each candidate gets a **before/after visualisation**. Be visual.
 
-CDN scripts can fail silently offline or under a strict CSP, leaving an unstyled page with no diagrams. When network access is unreliable, when the user asks for an offline report, or when a CDN is blocked, use the offline fallback: inline CSS in a `<style>` block and hand-built inline SVG diagrams, with no external scripts. Still tell the user the absolute path so they can open it.
+**Offline fallback.** Read [the offline fallback rules](HTML-REPORT.md#offline-fallback) before building the report. Still tell the user the absolute path so they can open it.
 
 For each candidate, render a card with:
 

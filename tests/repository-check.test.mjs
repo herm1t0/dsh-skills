@@ -3,22 +3,16 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, sep } from "node:path";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { copyTree } from "../scripts/repository-check/copy-tree.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const checkScript = join(repoRoot, "scripts", "check-repository.mjs");
-const SKIPPED = new Set(["node_modules", ".git"]);
 
 function copyRepo() {
   const directory = mkdtempSync(join(tmpdir(), "dsh-skills-contract-"));
-  cpSync(repoRoot, directory, {
-    recursive: true,
-    filter(source) {
-      const path = relative(repoRoot, source);
-      return path === "" || !SKIPPED.has(path.split(sep)[0]);
-    },
-  });
+  copyTree(repoRoot, directory);
   return directory;
 }
 

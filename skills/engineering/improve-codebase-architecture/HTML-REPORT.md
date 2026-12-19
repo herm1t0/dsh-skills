@@ -2,7 +2,9 @@
 
 The architectural review is rendered as a single HTML file in the OS temp directory. By default Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
 
-**Offline fallback.** CDN scripts can fail silently offline or under a strict CSP. When network access is unreliable, when the user asks for an offline report, or when a CDN is blocked, drop both CDN scripts and use inline CSS in a `<style>` block with hand-built inline SVG diagrams. The result must open as a readable, styled, self-contained HTML file with no external requests.
+## Offline fallback
+
+CDN scripts can fail silently offline or under a strict CSP. When network access is unreliable, when the user asks for an offline report, or when a CDN is blocked, drop both CDN scripts and use inline CSS in a `<style>` block with hand-built inline SVG diagrams. The result must open as a readable, styled, self-contained HTML file with no external requests.
 
 ## Scaffold
 

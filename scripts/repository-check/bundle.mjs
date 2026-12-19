@@ -1,5 +1,4 @@
 import {
-  cpSync,
   existsSync,
   mkdirSync,
   mkdtempSync,
@@ -11,8 +10,7 @@ import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseDocument } from "yaml";
-
-const COPY_EXCLUDES = new Set(["node_modules", ".git"]);
+import { copyTree } from "./copy-tree.mjs";
 
 function yamlValue(node) {
   const kind = node?.constructor?.name;
@@ -31,17 +29,6 @@ function yamlValue(node) {
   if (kind === "YAMLSeq") return node.items.map(yamlValue);
   if (typeof node?.toJS === "function") return node.toJS();
   return node;
-}
-
-function copyPackage(source, target) {
-  cpSync(source, target, {
-    recursive: true,
-    filter(src) {
-      const rel = relative(source, src);
-      if (rel === "") return true;
-      return !COPY_EXCLUDES.has(rel.split(sep)[0]);
-    },
-  });
 }
 
 function evaluateExpression(expression, baseUrl) {
@@ -135,7 +122,7 @@ export function checkBundle(ctx, pkg) {
   try {
     const installedPackage = join(temporary, "node_modules", "dsh-skills");
     mkdirSync(dirname(installedPackage), { recursive: true });
-    copyPackage(ctx.root, installedPackage);
+    copyTree(ctx.root, installedPackage);
 
     const probeA = join(temporary, "working-a");
     const probeB = join(temporary, "working-b", "nested");

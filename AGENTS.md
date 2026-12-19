@@ -48,7 +48,7 @@ No em-dashes anywhere in this repo's prose (`SKILL.md` files, `README.md`, ADRs,
 
 ## Checks
 
-Run `npm test` from the repository root before committing.
+Run `npm test` from the repository root before committing. It runs the repository contract check, the deterministic DSH 0.3.0-rc.4 skill-registry probe, and the isolated installed-profile integration test. Run `npm run check-repository` for the static contract check alone. The probes need DSH 0.3.0-rc.4 and `pnpm` on `PATH`, make no live model requests, and never touch the real profile or existing skill copies.
 
 ## Agent skills
 

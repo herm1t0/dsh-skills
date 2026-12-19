@@ -24,8 +24,8 @@
     "LICENSE"
   ],
   "scripts": {
-    "check-frontmatter": "node scripts/check-frontmatter.mjs",
-    "test": "node --test tests"
+    "check-repository": "node scripts/check-repository.mjs",
+    "test": "node scripts/check-repository.mjs && node --test tests"
   },
   "devDependencies": {
     "yaml": "^2.9.1"

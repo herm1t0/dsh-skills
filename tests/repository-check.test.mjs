@@ -1,0 +1,316 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join, relative, sep } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+const checkScript = join(repoRoot, "scripts", "check-repository.mjs");
+const SKIPPED = new Set(["node_modules", ".git"]);
+
+function copyRepo() {
+  const directory = mkdtempSync(join(tmpdir(), "dsh-skills-contract-"));
+  cpSync(repoRoot, directory, {
+    recursive: true,
+    filter(source) {
+      const path = relative(repoRoot, source);
+      return path === "" || !SKIPPED.has(path.split(sep)[0]);
+    },
+  });
+  return directory;
+}
+
+function runCheck(root) {
+  return spawnSync(process.execPath, [checkScript, root], {
+    cwd: repoRoot,
+    encoding: "utf8",
+    timeout: 120000,
+  });
+}
+
+function mutateFile(root, path, mutate) {
+  const file = join(root, path);
+  writeFileSync(file, mutate(readFileSync(file, "utf8")), "utf8");
+}
+
+function outputOf(result) {
+  return `status: ${String(result.status)}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`;
+}
+
+test("package test command runs the repository check, registry probe, and installed-profile integration", () => {
+  const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
+
+  assert.equal(typeof pkg.scripts?.["check-repository"], "string", "package.json must expose the check-repository script");
+  assert.ok(existsSync(checkScript), "the repository contract check script must exist");
+  assert.match(pkg.scripts["check-repository"], /scripts[\\/]check-repository\.mjs/);
+  assert.match(pkg.scripts.test, /check-repository/, "npm test must run the repository contract check");
+  assert.match(pkg.scripts.test, /node --test/, "npm test must run the DSH registry and installed-profile tests");
+});
+
+test("repository contract check passes on the current tree", () => {
+  const result = runCheck(repoRoot);
+  assert.equal(result.status, 0, `repository contract check failed:\n${outputOf(result)}`);
+  assert.match(result.stdout, /27 promoted/i);
+  assert.match(result.stdout, /16 user-invoked/i);
+  assert.match(result.stdout, /11 model-invoked/i);
+});
+
+test("repository contract check rejects runtime dependencies in the package manifest", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    pkg.dependencies = { "left-pad": "1.3.0" };
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a runtime dependency:\n${outputOf(result)}`);
+  assert.match(result.stderr, /package\.json/);
+  assert.match(result.stderr, /dependencies/);
+});
+
+test("repository contract check rejects a private runtime entry point and non-promoted shipping roots", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    pkg.main = "index.js";
+    pkg.files.push("skills/misc");
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject private runtime code and extra shipping roots:\n${outputOf(result)}`);
+  assert.match(result.stderr, /package\.json/);
+  assert.match(result.stderr, /main/);
+  assert.match(result.stderr, /skills\/misc|promoted skill roots/);
+});
+
+test("repository contract check rejects an open-ended DSH engine range", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    pkg.engines.dsh = ">=0.3.0-rc.4";
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject an engine range that admits unsupported DSH versions:\n${outputOf(result)}`);
+  assert.match(result.stderr, /engines\.dsh|0\.4\.0/);
+  assert.match(result.stderr, /0\.4\.0/);
+});
+
+test("repository contract check rejects bundle wiring that keeps default roots enabled", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "cordis.patch.yml", (text) =>
+    text.replace("includeDefaultRoots: false", "includeDefaultRoots: true"),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject enabled default roots:\n${outputOf(result)}`);
+  assert.match(result.stderr, /cordis\.patch\.yml/);
+  assert.match(result.stderr, /includeDefaultRoots/);
+});
+
+test("repository contract check rejects overriding the base filesystem provider", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "cordis.patch.yml", (text) => `${text}\n- id: skill-filesystem\n  disabled: true\n`);
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject overriding the base provider:\n${outputOf(result)}`);
+  assert.match(result.stderr, /cordis\.patch\.yml/);
+  assert.match(result.stderr, /insert|override|disable/i);
+});
+
+test("repository contract check rejects a custom skill root that is not package-anchored", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "cordis.patch.yml", (text) =>
+    text.replace(
+      /process\.getBuiltinModule\('node:path'\)\.join\(process\.getBuiltinModule\('node:path'\)\.dirname\(process\.getBuiltinModule\('node:module'\)\.createRequire\(baseUrl\)\.resolve\('dsh-skills\/package\.json'\)\), 'skills', 'engineering'\)/,
+      "process.getBuiltinModule('node:path').join(process.cwd(), 'skills', 'engineering')",
+    ),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject cwd-relative skill roots:\n${outputOf(result)}`);
+  assert.match(result.stderr, /cordis\.patch\.yml/);
+  assert.match(result.stderr, /customSkillDirs\[0\]/);
+});
+
+test("repository contract check rejects unsupported frontmatter fields such as argument-hint", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "skills/productivity/wait-what/SKILL.md", (text) =>
+    text.replace(/^---\r?\n/, "---\nargument-hint: [topic]\n"),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject argument-hint:\n${outputOf(result)}`);
+  assert.match(result.stderr, /wait-what[\\/]SKILL\.md/);
+  assert.match(result.stderr, /argument-hint/);
+});
+
+test("repository contract check rejects legacy invocation keys with the canonical replacement", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "skills/engineering/tdd/SKILL.md", (text) =>
+    text.replace(/^---\r?\n/, "---\ndisableModelInvocation: true\n"),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject legacy invocation keys:\n${outputOf(result)}`);
+  assert.match(result.stderr, /tdd[\\/]SKILL\.md/);
+  assert.match(result.stderr, /disableModelInvocation/);
+  assert.match(result.stderr, /disable-model-invocation/);
+});
+
+test("repository contract check rejects descriptions over DSH's 500-character catalog limit", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "skills/engineering/tdd/SKILL.md", (text) =>
+    text.replace(/^description:.*$/m, `description: ${"x".repeat(501)}`),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject an overlong description:\n${outputOf(result)}`);
+  assert.match(result.stderr, /tdd[\\/]SKILL\.md/);
+  assert.match(result.stderr, /500/);
+});
+
+test("repository contract check rejects a removed or renamed promoted skill", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  renameSync(join(root, "skills", "engineering", "tdd"), join(root, "skills", "engineering", "tdd-renamed"));
+  mutateFile(root, "skills/engineering/tdd-renamed/SKILL.md", (text) =>
+    text.replace(/^name: tdd$/m, "name: tdd-renamed"),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a renamed promoted skill:\n${outputOf(result)}`);
+  assert.match(result.stderr, /"tdd"/);
+  assert.match(result.stderr, /tdd-renamed/);
+});
+
+test("repository contract check rejects a promoted skill that changes its invocation profile", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "skills/engineering/ask-matt/SKILL.md", (text) =>
+    text.replace(/^disable-model-invocation: true\r?\n/m, ""),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a user-invoked skill becoming model-visible:\n${outputOf(result)}`);
+  assert.match(result.stderr, /ask-matt[\\/]SKILL\.md/);
+  assert.match(result.stderr, /disable-model-invocation|user-invoked/);
+});
+
+test("repository contract check rejects a non-promoted skill leaking into a promoted bucket", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  cpSync(
+    join(root, "skills", "misc", "scaffold-exercises"),
+    join(root, "skills", "productivity", "scaffold-exercises"),
+    { recursive: true },
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a non-promoted skill shipping:\n${outputOf(result)}`);
+  assert.match(result.stderr, /scaffold-exercises/);
+  assert.match(result.stderr, /unexpected|promoted|shipped/i);
+});
+
+test("repository contract check rejects catalog membership and grouping drift", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "README.md", (text) =>
+    text
+      .replace(/^- \*\*\[tdd\]\(.*\r?\n/m, "")
+      .replace("## User-invoked\n", "## User-invoked\n\n- **[ea](./skills/in-progress/ea/SKILL.md)**: Source-only leak.\n"),
+  );
+  mutateFile(root, "skills/productivity/README.md", (text) =>
+    text.replace(/^- \*\*\[teach\]\(.*\r?\n/m, ""),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject catalog drift:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /tdd/);
+  assert.match(result.stderr, /ea/);
+  assert.match(result.stderr, /skills\/productivity\/README\.md/);
+  assert.match(result.stderr, /teach/);
+});
+
+test("repository contract check rejects broken relative links", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "AGENTS.md", (text) =>
+    text.replaceAll("./.agents/invocation.md", "./.agents/missing-invocation.md"),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a broken relative link:\n${outputOf(result)}`);
+  assert.match(result.stderr, /AGENTS\.md/);
+  assert.match(result.stderr, /missing-invocation\.md/);
+});
+
+test("repository contract check rejects missing or altered governance and attribution", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  writeFileSync(join(root, "LICENSE"), "All rights reserved.\n", "utf8");
+  rmSync(join(root, ".agents", "adr", "0002-ship-as-a-dsh-native-bundle.md"), { force: true });
+  writeFileSync(join(root, "GLOSSARY.md"), "# Glossary\n", "utf8");
+  rmSync(join(root, "skills", "engineering", "pr", "CREDITS.md"), { force: true });
+  mutateFile(root, "docs/agents/triage-labels.md", (text) => text.replaceAll("wontfix", "later"));
+  writeFileSync(join(root, "README.md"), "# dsh-skills\n", "utf8");
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject missing governance:\n${outputOf(result)}`);
+  assert.match(result.stderr, /LICENSE/);
+  assert.match(result.stderr, /0002-ship-as-a-dsh-native-bundle\.md/);
+  assert.match(result.stderr, /GLOSSARY\.md/);
+  assert.match(result.stderr, /CREDITS\.md/);
+  assert.match(result.stderr, /triage-labels\.md/);
+  assert.match(result.stderr, /wontfix/);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /provenance|attribution/i);
+});
+
+test("repository contract check rejects stale harness artifacts and references", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mkdirSync(join(root, ".claude-plugin"), { recursive: true });
+  writeFileSync(join(root, ".claude-plugin", "plugin.json"), "{}\n", "utf8");
+  mkdirSync(join(root, "skills", "engineering", "tdd", "agents"), { recursive: true });
+  writeFileSync(join(root, "skills", "engineering", "tdd", "agents", "openai.yaml"), "\n", "utf8");
+  mutateFile(root, "README.md", (text) =>
+    `${text}\nOld setup: run /clear, use the Skill tool, claude plugin install, or npx skills add. See claude-handoff.\n`,
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject stale artifacts and references:\n${outputOf(result)}`);
+  assert.match(result.stderr, /\.claude-plugin/);
+  assert.match(result.stderr, /openai\.yaml/);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /\/clear/);
+  assert.match(result.stderr, /Skill tool/);
+  assert.match(result.stderr, /claude-handoff/);
+  assert.match(result.stderr, /claude plugin|npx skills|install/i);
+});
+
+test("repository contract check rejects em-dashes in repository prose", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "AGENTS.md", (text) => `${text}\nA \u2014 B\n`);
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject em-dashes:\n${outputOf(result)}`);
+  assert.match(result.stderr, /AGENTS\.md/);
+  assert.match(result.stderr, /em-dash/i);
+});

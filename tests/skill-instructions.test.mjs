@@ -1,12 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync, readdirSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { createRequire } from "node:module";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { parseDocument } from "yaml";
 import { PROMOTED_BUCKETS } from "./helpers/catalog.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const promotedBuckets = Object.keys(PROMOTED_BUCKETS);
+const require = createRequire(import.meta.url);
 
 function skillDirectories() {
   return promotedBuckets.flatMap((bucket) => {
@@ -33,6 +36,22 @@ function skillPath(name) {
 
 function readSkill(name) {
   return readFileSync(skillPath(name), "utf8");
+}
+
+function nonPromotedSkillPath(bucket, name) {
+  return join(repoRoot, "skills", bucket, name, "SKILL.md");
+}
+
+function readNonPromotedSkill(bucket, name) {
+  return readFileSync(nonPromotedSkillPath(bucket, name), "utf8");
+}
+
+function readFrontmatter(content) {
+  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---/);
+  assert.ok(match, "skill is missing frontmatter");
+  const doc = parseDocument(match[1], { strict: true, uniqueKeys: true });
+  assert.equal(doc.errors.length, 0, doc.errors[0]?.message);
+  return doc.toJS();
 }
 
 test("promoted instructions contain none of the known stale DSH wording", () => {
@@ -421,4 +440,157 @@ test("writing-for-agents turns one successful run into a task-class skill", () =
     /One successful run can become a skill after stripping repository and file specifics and writing for the task class/i,
   );
   assert.match(guidance, /Keep the run as evidence/i);
+});
+
+test("non-promoted skills have valid DSH metadata and matching flat catalogs", () => {
+  const allowedKeys = new Set([
+    "name",
+    "description",
+    "disable-model-invocation",
+    "user-invocable",
+    "whenToUse",
+    "metadata",
+  ]);
+
+  for (const bucket of ["in-progress", "misc"]) {
+    const root = join(repoRoot, "skills", bucket);
+    const directories = readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name)
+      .sort();
+    const catalog = readFileSync(join(root, "README.md"), "utf8");
+    const entries = [
+      ...catalog.matchAll(/^- \*\*\[([^\]]+)\]\(\.\/([^/]+)\/SKILL\.md\)\*\*: (.+)$/gm),
+    ];
+
+    assert.deepEqual(
+      entries.map((entry) => entry[2]).sort(),
+      directories,
+      `skills/${bucket}/README.md must list exactly the skills in its bucket`,
+    );
+
+    for (const directory of directories) {
+      const content = readNonPromotedSkill(bucket, directory);
+      const frontmatter = readFrontmatter(content);
+
+      assert.equal(frontmatter.name, directory, `${bucket}/${directory} name must match its folder`);
+      assert.ok(
+        typeof frontmatter.description === "string" && frontmatter.description.trim().length > 0,
+        `${bucket}/${directory} must have a description`,
+      );
+      assert.ok(
+        frontmatter.description.replace(/\s+/g, " ").trim().length <= 500,
+        `${bucket}/${directory} description must fit DSH's 500-character catalog limit`,
+      );
+      for (const key of Object.keys(frontmatter)) {
+        assert.ok(allowedKeys.has(key), `${bucket}/${directory} uses unsupported metadata ${key}`);
+      }
+
+      const entry = entries.find((candidate) => candidate[2] === directory);
+      assert.ok(entry, `${bucket}/${directory} is missing from its bucket catalog`);
+      const expectedLabel =
+        frontmatter["disable-model-invocation"] === true ? "User-invoked." : "Model-invoked.";
+      assert.ok(
+        entry[3].endsWith(expectedLabel),
+        `${bucket}/${directory} catalog entry must end with ${expectedLabel}`,
+      );
+    }
+  }
+});
+
+test("non-promoted skills invoke model-invocable dependencies explicitly", () => {
+  const loopMe = readNonPromotedSkill("in-progress", "loop-me");
+  assert.doesNotMatch(loopMe, /argument-hint/i);
+  assert.match(loopMe, /If the user passed an argument/i);
+  assert.match(loopMe, /Call the `skill` tool with "grilling"/);
+  assert.doesNotMatch(loopMe, /stateful `\/grilling`/);
+
+  const fragments = readNonPromotedSkill("in-progress", "writing-fragments");
+  assert.match(fragments, /Call the `skill` tool with "grilling"/);
+
+  const deepModules = readNonPromotedSkill("in-progress", "setup-ts-deep-modules");
+  assert.match(deepModules, /Call the `skill` tool with "codebase-design"/);
+});
+
+test("handoff-to-subagent uses a fresh named DSH subagent without Claude background commands", () => {
+  const handoffPath = nonPromotedSkillPath("in-progress", "handoff-to-subagent");
+  assert.ok(existsSync(handoffPath), "handoff-to-subagent skill must exist");
+  assert.equal(
+    existsSync(join(repoRoot, "skills", "in-progress", "claude-handoff")),
+    false,
+    "the old handoff directory must be gone",
+  );
+
+  const handoff = readFileSync(handoffPath, "utf8");
+  assert.equal(readFrontmatter(handoff).name, "handoff-to-subagent");
+  assert.doesNotMatch(handoff, /argument-hint/i);
+  assert.doesNotMatch(handoff, /claude --bg|claude agents|Skill tool/i);
+  assert.match(handoff, /If the user passed an argument/i);
+  assert.match(handoff, /fresh DSH `subagent`|fresh `subagent`/i);
+  assert.match(handoff, /`subagent_fork`/);
+  assert.match(handoff, /(?:Do not|Never|Avoid)[^.\n]*`subagent_fork`/i);
+  assert.match(handoff, /descriptive `name`/i);
+  assert.match(handoff, /summary[\s\S]{0,120}`prompt`|`prompt`[\s\S]{0,120}summary/i);
+  assert.match(handoff, /fresh context window/i);
+});
+
+test("setup-ts-deep-modules prefers AGENTS.md and its rule count matches the config", () => {
+  const content = readNonPromotedSkill("in-progress", "setup-ts-deep-modules");
+  const config = require(
+    join(repoRoot, "skills", "in-progress", "setup-ts-deep-modules", "dependency-cruiser.config.cjs"),
+  );
+
+  assert.equal(config.forbidden.length, 5);
+  assert.match(content, /Five rules, all `error`:/);
+  assert.doesNotMatch(content, /Four rules|four forbidden rules|four rules in one paragraph/i);
+  for (const rule of config.forbidden) {
+    assert.ok(content.includes(rule.name), `setup skill must describe the ${rule.name} rule`);
+  }
+  assert.match(content, /Prefer `AGENTS\.md`/);
+  assert.match(content, /If `AGENTS\.md` exists, edit it/);
+  assert.match(content, /If neither exists, create `AGENTS\.md`/);
+  assert.doesNotMatch(content, /description:.*User-invoked/i);
+});
+
+test("migrate-to-shoehorn detects the package manager and uses its typecheck command", () => {
+  const content = readNonPromotedSkill("misc", "migrate-to-shoehorn");
+
+  assert.doesNotMatch(content, /\bgrep\b/i);
+  assert.match(content, /package manager/i);
+  for (const lockfile of ["pnpm-lock.yaml", "yarn.lock", "bun.lock"]) {
+    assert.ok(content.includes(lockfile), `migrate-to-shoehorn must detect ${lockfile}`);
+  }
+  for (const command of [
+    "npm run typecheck",
+    "pnpm run typecheck",
+    "yarn typecheck",
+    "bun run typecheck",
+  ]) {
+    assert.ok(content.includes(command), `migrate-to-shoehorn must include ${command}`);
+  }
+  assert.doesNotMatch(content, /```bash\r?\nnpm i @total-typescript\/shoehorn/);
+});
+
+test("scaffold-exercises creates directories portably and keeps its lint prerequisite explicit", () => {
+  const content = readNonPromotedSkill("misc", "scaffold-exercises");
+
+  assert.doesNotMatch(content, /mkdir -p/);
+  assert.doesNotMatch(content, /\{[^}]*explainer[^}]*\}/);
+  assert.doesNotMatch(content, /then commit with `git commit`/i);
+  assert.match(content, /assumes[^.\n]*pnpm ai-hero-cli internal lint/i);
+  assert.match(content, /filesystem or file tool/i);
+});
+
+test("misc catalog contains only maintained skills and the unsafe Claude hook package is gone", () => {
+  const directories = readdirSync(join(repoRoot, "skills", "misc"), { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+
+  assert.deepEqual(directories, ["migrate-to-shoehorn", "scaffold-exercises"]);
+  assert.equal(
+    existsSync(join(repoRoot, ".out-of-scope", "frozen-misc-skills.md")),
+    false,
+    "the old frozen-misc policy must be removed",
+  );
 });

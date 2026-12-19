@@ -55,12 +55,9 @@ export const USER_ONLY_NAMES = EXPECTED_NAMES.filter(
   (name) => !MODEL_INVOCABLE_NAMES.includes(name),
 );
 
-// Names from the non-promoted buckets, plus the names removed or renamed by
-// the planned cleanup. None of them may ever reach the shipped catalog.
+// Names from the non-promoted buckets. None of them may ever reach the shipped catalog.
 export const NON_PROMOTED_NAMES = [
-  "claude-handoff",
   "ea",
-  "git-guardrails-claude-code",
   "handoff-to-subagent",
   "loop-me",
   "migrate-to-shoehorn",

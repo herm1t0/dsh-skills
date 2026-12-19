@@ -1,0 +1,5 @@
+interface:
+  display_name: "Handoff to Subagent"
+  short_description: "Hand off to a fresh DSH subagent"
+policy:
+  allow_implicit_invocation: false

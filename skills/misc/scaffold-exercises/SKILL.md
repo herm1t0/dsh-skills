@@ -5,7 +5,7 @@ description: Create exercise directory structures with sections, problems, solut
 
 # Scaffold Exercises
 
-Create exercise directory structures that pass `pnpm ai-hero-cli internal lint`, then commit with `git commit`.
+Create exercise directory structures that pass the AI Hero exercises linter. This skill assumes the target repository provides its repository-specific lint command: `pnpm ai-hero-cli internal lint`. If that command is not available in the repository, ask the user for the correct lint command before continuing.
 
 ## Directory naming
 
@@ -44,7 +44,7 @@ If the subfolder has code, it also needs a `main.ts` (>1 line). But for stubs, a
 ## Workflow
 
 1. **Parse the plan** - extract section names, exercise names, and variant types
-2. **Create directories** - `mkdir -p` for each path
+2. **Create directories** - use the available filesystem or file tool to create each full directory path, rather than relying on shell-specific flags or brace expansion
 3. **Create stub readmes** - one `readme.md` per variant folder with a title
 4. **Run lint** - `pnpm ai-hero-cli internal lint` to validate
 5. **Fix any errors** - iterate until lint passes
@@ -89,10 +89,14 @@ Section 05: Memory Skill Building
 
 Create:
 
-```bash
-mkdir -p exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer
-mkdir -p exercises/05-memory-skill-building/05.02-short-term-memory/{explainer,problem,solution}
-mkdir -p exercises/05-memory-skill-building/05.03-long-term-memory/explainer
+Create these directories, one full path at a time:
+
+```
+exercises/05-memory-skill-building/05.01-introduction-to-memory/explainer
+exercises/05-memory-skill-building/05.02-short-term-memory/explainer
+exercises/05-memory-skill-building/05.02-short-term-memory/problem
+exercises/05-memory-skill-building/05.02-short-term-memory/solution
+exercises/05-memory-skill-building/05.03-long-term-memory/explainer
 ```
 
 Then create readme stubs:

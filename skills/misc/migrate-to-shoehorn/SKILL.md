@@ -19,9 +19,16 @@ Problems with `as` in tests:
 
 ## Install
 
-```bash
-npm i @total-typescript/shoehorn
-```
+Detect the repository's package manager from its `packageManager` field or lockfile, then use that package manager for install and typechecking:
+
+| Package manager | Lockfile | Install | Typecheck |
+| --- | --- | --- | --- |
+| npm | `package-lock.json` or none | `npm install @total-typescript/shoehorn` | `npm run typecheck` |
+| pnpm | `pnpm-lock.yaml` | `pnpm add @total-typescript/shoehorn` | `pnpm run typecheck` |
+| yarn | `yarn.lock` | `yarn add @total-typescript/shoehorn` | `yarn typecheck` |
+| bun | `bun.lockb` or `bun.lock` | `bun add @total-typescript/shoehorn` | `bun run typecheck` |
+
+If `package.json` names a different typecheck script, run that script with the same package manager. Do not switch the repository to npm.
 
 ## Migration patterns
 
@@ -110,9 +117,9 @@ getUser(fromAny({ body: { id: 123 } }));
    - Do they need to pass intentionally wrong data for error testing?
 
 2. **Install and migrate**:
-   - [ ] Install: `npm i @total-typescript/shoehorn`
-   - [ ] Find test files with `as` assertions: `grep -r " as [A-Z]" --include="*.test.ts" --include="*.spec.ts"`
+   - [ ] Install with the detected package manager using the command above
+   - [ ] Search the repository's `*.test.ts` and `*.spec.ts` files for `as` type assertions, for example by searching for ` as [A-Z]`
    - [ ] Replace `as Type` with `fromPartial()`
    - [ ] Replace `as unknown as Type` with `fromAny()`
    - [ ] Add imports from `@total-typescript/shoehorn`
-   - [ ] Run type check to verify
+   - [ ] Run the detected package manager's typecheck command and fix any failures

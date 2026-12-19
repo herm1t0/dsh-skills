@@ -9,6 +9,10 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
+Start with one `GLOSSARY.md` at the repo root. Use a `GLOSSARY-MAP.md` only when the same word has valid, distinct meanings in different bounded contexts. Count bounded contexts, not packages: a monorepo with twenty packages can still share one language.
+
+When a glossary feels bloated, remove implementation detail and decisions from it before considering a split. Split only once it is lean and still covers two contexts a reader would not want to hold at once; splitting a bloated glossary just produces several bloated glossaries.
+
 Most repos have a single [bounded context](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense:
 
 ```
@@ -56,6 +60,8 @@ When domain relationships are being discussed, stress-test them with specific sc
 ### Cross-reference with code
 
 When the user states how something works, check whether the code agrees. If you find a contradiction, surface it: "Your code cancels entire Orders, but you just said partial cancellation is possible. Which is right?"
+
+This skill cross-references code, the committed `GLOSSARY.md`, and ADRs only. It does not search the issue tracker, so a naming decision settled in a closed issue is not something it will find.
 
 ### Update GLOSSARY.md inline
 

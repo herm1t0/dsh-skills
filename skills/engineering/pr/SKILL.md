@@ -9,7 +9,9 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use this template for writing the PR body:
+## Template precedence
+
+Use the template below for writing the PR body unless the repository has its own pull request template. A repository's pull request template is the single source of truth for the outer structure: fill it in and put the Summary, Evidence, and Merge Danger sections inside it. If there is no repository template, the template below is the single source of truth. Do not silently drop one of the three sections.
 
 ```markdown
 ## Summary
@@ -164,6 +166,8 @@ Screenshots are S-tier - when the environment is set up for it and the change is
 Execution-based evidence is A-tier. Test results, console output. Show the exact test that now fails and passes, using pseudocode.
 
 ### Merge Danger
+
+Ground this call in three sources, not the diff alone: the originating ticket or spec (what the change is meant to affect), the repository's own irreversible-change rules (from `AGENTS.md`, repository docs, or migration and deployment guidance), and the change itself. Read the ticket or spec and any such rules before deciding. Do not grade the change only from what the diff looks like: reverting a commit cannot un-send emails, un-write data in a new format, or undo a destructive migration. If the repository documents no irreversible-change rules, say which assumption you are making.
 
 Describe whether it's a one-way or two-way door. You can walk back through two-way doors, but not one-way doors. A PR that is cheap to roll back is lower risk. Changes that involve destructive actions or hard-to-reverse decisions are one-way doors.
 

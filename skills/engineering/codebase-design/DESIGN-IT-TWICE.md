@@ -1,6 +1,6 @@
 # Design It Twice
 
-When the user wants to explore alternative interfaces for a chosen deepening candidate, use this parallel sub-agent pattern. Based on "Design It Twice" (Ousterhout): your first idea is unlikely to be the best.
+Only when the user has chosen a candidate and explicitly asks to explore alternative interfaces for it, use this parallel sub-agent pattern. This is not an automatic next step from `codebase-design`: do not spawn sub-agents unless the user has chosen a candidate for this exploration. Based on "Design It Twice" (Ousterhout): your first idea is unlikely to be the best.
 
 Uses the vocabulary in [SKILL.md](SKILL.md): **module**, **interface**, **seam**, **adapter**, **leverage**.
 
@@ -14,7 +14,7 @@ Before spawning sub-agents, write a user-facing explanation of the problem space
 - The dependencies it would rely on, and which category they fall into (see [DEEPENING.md](DEEPENING.md))
 - A rough illustrative code sketch to ground the constraints, not a proposal, just a way to make the constraints concrete
 
-Show this to the user, then immediately proceed to Step 2. The user reads and thinks while the sub-agents work in parallel.
+Show this to the user and wait for their go-ahead before spawning sub-agents. The user reads and thinks before deciding whether this exploration is worth the fan-out.
 
 ### 2. Spawn sub-agents
 

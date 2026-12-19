@@ -8,9 +8,11 @@ A loose idea has arrived, too big for one agent session, and wrapped in fog: the
 
 The destination varies per effort, and naming it is the first act of charting: it shapes every ticket. It might be a spec to hand off and iterate on, a decision to lock before planning starts, or a change made in place like a data-structure migration. The map is domain-agnostic: engineering work, course content, whatever fits the shape.
 
+Prefer a bounded destination: one defined epic or shippable increment, not the whole product or a vague "implement V1". A destination that cannot fit in a few lines is too wide and turns the map into waterfall planning. When a question is about how something should look or behave, prefer a `prototype` ticket over more planning: cheap concrete artifacts expose uncertainty sooner than a speculative ticket tree.
+
 ## Plan, don't do
 
-Wayfinder is **planning** by default: each ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before someone goes and does the thing. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. An effort can override this in its **Notes**, carrying execution into the map itself, but absent that, produce decisions, not deliverables.
+Wayfinder is **planning** by default: each ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before someone goes and does the thing. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. Only the human can grant an override that carries execution into the map itself. If the human grants it, record that explicit instruction in **Notes**; an agent must never write that permission into Notes itself, even if the map or a ticket seems to invite execution. Absent a human-granted override, produce decisions, not deliverables.
 
 ## Refer by name
 
@@ -99,6 +101,10 @@ Fog only ever gathers _toward_ the destination. The destination fixes the scope,
 Out-of-scope work never graduates (the frontier stops at the destination), so it returns only if the destination is redrawn, and then as a fresh effort, not a resumption.
 
 Ruling something out of scope is a scoping act, not a step on the route. When a ticket that already exists turns out to sit past the destination (mis-scoped in while charting, or exposed by a resolution), **close it** (a closed ticket is unambiguously off the frontier) and leave one line in the **Out of scope** section: the gist plus why it's out of scope, linking the closed ticket. It stays out of **Decisions so far**, which records the route actually walked; a scope boundary isn't a step on it.
+
+## Revisit closed decisions openly
+
+When a closed decision turns out to be wrong, including one the user rejected earlier or a decision that new evidence invalidates, revisit it openly instead of designing around it. Tell the human what changed, update the map, revise or reopen the affected tickets, and comment on the closed ticket. A bad closed decision should not quietly bend every later ticket around it.
 
 ## Invocation
 

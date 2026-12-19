@@ -24,6 +24,8 @@ Look for opportunities to prefactor the code to make the implementation easier. 
 
 ### 3. Draft vertical slices
 
+Before drafting, check the size: if the whole change fits one fresh context window, stop instead of slicing tickets and point the user to `/implement`.
+
 Break the work into **tracer bullet** tickets.
 
 <vertical-slice-rules>
@@ -36,6 +38,8 @@ Break the work into **tracer bullet** tickets.
 </vertical-slice-rules>
 
 Give each ticket its **blocking edges**: the other tickets that must complete before it can start. A ticket with no blockers can start immediately.
+
+**Falsifiable acceptance criteria.** For every acceptance criterion, name the observation that can prove it false, and confirm that observation is false at the base commit the implementer starts from. Reject a criterion that is already true at base, that only another ticket's work can satisfy, or that merely restates the request. A criterion nobody can observe failing has not specified a change.
 
 **Wide refactors are the exception to vertical slicing.** A **wide refactor** is one mechanical change (rename a column, retype a shared symbol) whose **blast radius** fans across the whole codebase, so a single edit breaks thousands of call sites at once and no vertical slice can land green. Don't force it into a tracer bullet; sequence it as **expand–contract**. First expand: add the new form beside the old so nothing breaks. Then migrate the call sites over in batches sized by blast radius (per package, per directory), each batch its own ticket blocked by the expand, keeping CI green batch to batch because the old form still exists. Finally contract: delete the old form once no caller remains, in a ticket blocked by every migrate batch. When even the batches can't stay green alone, keep the sequence but let them share an integration branch that all block a final integrate-and-verify ticket; green is promised only there.
 
@@ -52,6 +56,7 @@ Ask the user:
 - Does the granularity feel right? (too coarse / too fine)
 - Are the blocking edges correct: does each ticket only depend on tickets that genuinely gate it?
 - Should any tickets be merged or split further?
+- **What can I demo when this lands?** Name the behaviour you can observe when the ticket is done. A ticket with no demo answer is likely a horizontal slice.
 
 Iterate until the user approves the breakdown.
 

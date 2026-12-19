@@ -23,6 +23,8 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 Ask: "What's the public interface, and which seams should we test?" Give each proposed seam a one-line note on what it catches and what it misses.
 
+Defer slow browser or end-to-end seams until the behavior works. Fast seams carry the red-green loop; a slow browser or end-to-end test written first makes a poor red-green loop, because the wait drowns the signal and one slice becomes hard to drive. Once the behavior works through faster seams, add the slow seam if it still earns its place.
+
 When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), call the `skill` tool with "codebase-design" for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
 ## Anti-patterns

@@ -107,6 +107,8 @@ Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.
 
 When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
 
+Then provision the labels `wayfinder` needs. On GitHub or GitLab, create each of `wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, and `wayfinder:task` that the tracker lacks (`gh label create` / `glab label create`). Local markdown needs no labels: its template records the type in each file. For any other tracker whose label creation is not scriptable here, write the five required labels into `docs/agents/issue-tracker.md` and tell the user to create them before the first `/wayfinder` run.
+
 Then write the docs files using the seed templates in this skill folder as a starting point:
 
 - [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
@@ -119,4 +121,4 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 ### 5. Done
 
-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later. Re-running this skill is useful to switch issue trackers, restart from scratch, or refresh the `docs/agents/*.md` files from the installed skill's current seed templates after updating the skills. A re-run shows the draft before writing, so existing edits are not overwritten silently.

@@ -32,9 +32,9 @@ _Avoid_: Client, buyer, account
 
 ## Single vs multi-context repos
 
-**Single context (most repos):** One `GLOSSARY.md` at the repo root.
+**Single context (most repos):** Start with one `GLOSSARY.md` at the repo root. Count bounded contexts, not packages: a monorepo with twenty packages can still share one language.
 
-**Multiple contexts:** A `GLOSSARY-MAP.md` at the repo root lists the contexts, where they live, and how they relate to each other:
+**Multiple contexts:** Use a `GLOSSARY-MAP.md` at the repo root only when the same word has valid, distinct meanings in different bounded contexts. The map lists the contexts, where they live, and how they relate to each other:
 
 ```md
 # Glossary Map
@@ -59,3 +59,5 @@ The skill infers which structure applies:
 - If neither exists, create a root `GLOSSARY.md` lazily when the first term is resolved
 
 When multiple contexts exist, infer which one the current topic relates to. If unclear, ask.
+
+If a glossary feels bloated, remove implementation detail and decisions from it before considering a split. Split only once it is lean and still covers two contexts a reader would not want to hold at once.

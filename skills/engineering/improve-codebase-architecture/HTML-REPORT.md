@@ -1,6 +1,8 @@
 # HTML Report Format
 
-The architectural review is rendered as a single self-contained HTML file in the OS temp directory. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
+The architectural review is rendered as a single HTML file in the OS temp directory. By default Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
+
+**Offline fallback.** CDN scripts can fail silently offline or under a strict CSP. When network access is unreliable, when the user asks for an offline report, or when a CDN is blocked, drop both CDN scripts and use inline CSS in a `<style>` block with hand-built inline SVG diagrams. The result must open as a readable, styled, self-contained HTML file with no external requests.
 
 ## Scaffold
 
@@ -53,6 +55,16 @@ Each candidate is one `<article>`:
 - **ADR callout** (if applicable): one line in an amber-tinted box.
 
 No paragraphs of explanation. If the diagram needs a paragraph to be understood, redraw the diagram.
+
+## Recommendation strength
+
+Every candidate carries one of three badges:
+
+- `Strong`: passes the deletion test with real friction. Take these seriously.
+- `Worth exploring`: a plausible deepening whose payoff depends on direction, meaning where the code is going next.
+- `Speculative`: included for completeness only. You can ignore these.
+
+If every candidate is `Speculative`, the report has found nothing: say that plainly and omit the Top recommendation rather than promoting a speculative card.
 
 ## Diagram patterns
 

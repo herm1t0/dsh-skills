@@ -59,6 +59,8 @@ Each smell reads *what it is* → *how to fix*; match it against the diff:
 
 Issue both subagent calls together. Wait for both asynchronous completion notices, then aggregate the reports they return.
 
+Both briefs must carry the same guardrail: "Do not invoke `code-review` or spawn additional agents. Perform this review directly."
+
 **Standards sub-agent prompt** should include:
 
 - Both diff commands and the commit list.
@@ -78,6 +80,10 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+Treat every subagent finding as a hypothesis, not evidence. Before acting on any finding, read the cited hunk or spec line and check it against the current code or spec. Discard or correct anything that does not survive that reading.
+
+One review pass is the unit of work. Act on the findings that hold up, fix them, and stop. Do not rerun the review until it comes back clean: each pass adds new code and new judgement calls, so the loop has no guaranteed end.
 
 ## Why two axes
 

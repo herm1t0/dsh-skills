@@ -6,6 +6,8 @@ disable-model-invocation: true
 
 The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
 
+**Proposal-only.** Present candidates and stop. Do not edit steering files, install hooks, or change anything until the user selects a candidate.
+
 ## Steps
 
 1. Call the `skill` tool with `writing-for-agents` for the style guide to steering files.
@@ -22,7 +24,11 @@ The user has asked for a **retrospective**. You are suggesting improvements to t
 - **No-ops**: look for instructions in steering files that don't modify the agent's behavior. _Use when_ the steering files are large and unwieldy.
 - **Information access**: look for opportunities to increase the agent's access to information. Teeing dev server logs, readonly access to third-party services. _Use when_ a crucial piece of information was not available to the agent.
 
-4. Present these candidates to the user, in order of severity.
+Every candidate must cite a specific moment in the session's record: the decision, failure, or exchange that motivates it. Discard any candidate you cannot trace to a specific moment, and do not pad the categories with generic best practice.
+
+For removals, audit only steering-file no-ops. This skill does not audit existing lint rules, hooks, or CI configuration for removal; leave that pruning to its owners. It may still propose a missing or unwired automated check as a new candidate.
+
+4. Present these candidates to the user, in order of severity. Then stop. Only after the user selects a candidate may you make that proposed change.
 
 ## Reference
 

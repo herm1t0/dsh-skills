@@ -18,6 +18,12 @@ Check with the user that these seams match their expectations.
 
 3. Write the spec using the template below, then publish it to the project issue tracker. Apply the `ready-for-agent` triage label - no need for additional triage.
 
+**Parent-spec warning.** `ready-for-agent` on a parent spec can trigger an unattended agent to attempt the whole parent in one run instead of picking up its tickets. Warn the user about this. After `/to-tickets` slices the spec, either exclude the parent spec in the unattended agent's instructions or remove the `ready-for-agent` label from it.
+
+**Architecture work.** When the change is an architectural decision or refactor rather than a user-facing feature, do not force it into user stories. Use the `## Implementation Decisions` and `## Testing Decisions` sections as the core of the spec, and record durable architectural choices as ADRs rather than in the spec.
+
+This skill does not scan the issue tracker for duplicate or overlapping work; if the area is busy, the user should search first.
+
 <spec-template>
 
 ## Problem Statement

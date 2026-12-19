@@ -16,7 +16,7 @@ The promoted buckets are exactly `engineering/` and `productivity/`. Every skill
 
 ## Native bundle contract
 
-The package is `dsh-skills`, a configuration-only native DSH bundle targeting 0.3.0-rc.4 through `engines.dsh`. It has no runtime entry point, private provider, or runtime dependencies. Its `cordis.patch.yml` inserts one independent host-level filesystem skill provider named `dsh-skills` (`@deepseek-ai/dsh-skill-filesystem`) with `includeDefaultRoots: false` and exactly two `customSkillDirs` that resolve package-anchored to `skills/engineering` and `skills/productivity`.
+The package is `dsh-skills`, a configuration-only native DSH bundle targeting 0.3.0-rc.4 through `engines.dsh`. It has no runtime entry point, private provider, or runtime dependencies. Its `cordis.patch.yml` inserts one independent host-level filesystem skill provider named `dsh-skills` (`@deepseek-ai/dsh-skill-filesystem`) with `includeDefaultRoots: false` and exactly two `customSkillDirs` that resolve package-anchored to `skills/engineering` and `skills/productivity`. [ADR 0002](./.agents/adr/0002-ship-as-a-dsh-native-bundle.md) records why this shape was chosen.
 
 Keep the base `skill-filesystem` provider row untouched: Web disables it and presets mount their own scoped providers, while the added host-level provider contributes to every preset scope. Do not point the provider at the shared `skills/` parent because DSH scans skill roots only one level deep. Removing or replacing the added provider must not disable project-level, user-level, or DSH-bundled skills from other providers.
 
@@ -26,19 +26,17 @@ The top-level `README.md` lists exactly the 27 promoted skills, grouped into `Us
 
 ## Invocation metadata
 
-DSH frontmatter is the single source of truth for invocation. A **user-invoked** skill sets `disable-model-invocation: true` and leaves user invocation permitted: DSH hides it from the model catalog and the `skill` tool, so only the human can run it as `/name`. A **model-invoked** skill omits the invocation controls, so it is discoverable through `skill` and can also be run as `/name`. All promoted skills remain user-invocable; do not set `user-invocable: false` on them. The current split is 16 user-invoked and 11 model-invoked skills. See [.agents/invocation.md](./.agents/invocation.md) for the working rules and [writing-for-agents mechanics](./skills/productivity/writing-for-agents/SKILL-MECHANICS.md) for DSH's independent `disable-model-invocation` and `user-invocable` controls, description limits, and ignored metadata.
+DSH `SKILL.md` frontmatter is the single source of truth for invocation. A **user-invoked** skill sets `disable-model-invocation: true` and leaves `user-invocable` permitted; DSH hides it from the model catalog and the `skill` tool. A **model-invoked** skill omits both controls, so the model can load it through `skill` and the human can run it as `/name`. All promoted skills remain user-invocable; do not set `user-invocable: false` on them. The split is 16 user-invoked and 11 model-invoked skills.
 
-Unknown frontmatter keys are ignored by DSH. Keep triggers in `description` within DSH's 500-character model-catalog limit, and keep argument guidance in the instruction body.
+See [.agents/invocation.md](./.agents/invocation.md) for hidden-target rules, lowercase `skill` calls, and delegation. [writing-for-agents mechanics](./skills/productivity/writing-for-agents/SKILL-MECHANICS.md) owns DSH's independent `disable-model-invocation` and `user-invocable` controls, the 500-character model-catalog description limit, and ignored metadata. Keep triggers in `description` and argument guidance in the instruction body.
 
 ## Router synchronization
 
-[`ask-matt`](./skills/engineering/ask-matt/SKILL.md) is the router that maps every user-reachable skill and how they relate. Whenever you add, rename, remove, or change how a user-reachable skill fits the flows, re-read `ask-matt`'s `SKILL.md` and its `PHASE-BOUNDARIES.md`, then update them so the map stays accurate. The router routes from skill names and concise descriptions. It never reads the bodies of hidden user-invoked skills and never claims to load them.
+[`ask-matt`](./skills/engineering/ask-matt/SKILL.md) is the router that maps every user-reachable skill and how they relate. Whenever you add, rename, remove, or change how a user-reachable skill fits the flows, re-read `ask-matt`'s `SKILL.md` and its `PHASE-BOUNDARIES.md`, then update them so the map stays accurate. That edit-time read is repository maintenance, not skill loading. The router routes from skill names and concise descriptions; during routing it never reads the bodies of hidden user-invoked skills and never claims to load them.
 
 ## Invocation and delegation
 
-Operative steps call the lowercase `skill` tool with one skill name per call, for example: Call the `skill` tool with "grilling". A step that needs two skills makes two calls. Only model-invoked skills can be loaded with `skill`; when a step depends on a user-invoked skill, tell the human to run its `/name` command. Do not use deep links to another skill's files or a bare `/name` that the model is expected to interpret.
-
-Every skill that dispatches a subagent says to start it with a fresh context window. Use DSH's `subagent` tool, not `subagent_fork`, for fresh-context delegation. Delegation is asynchronous: issue independent calls together, then wait for completion notices and collect the results before concluding.
+Operative steps call the lowercase `skill` tool with one skill name per call, only for model-invoked skills; when a step depends on a user-invoked skill, tell the human to run its `/name` command. For fresh-context delegation use DSH's `subagent` tool, not `subagent_fork`. Every skill that dispatches a subagent says to start it with a fresh context window. Issue independent calls together and collect their asynchronous completion notices before concluding. The working rules live in [.agents/invocation.md](./.agents/invocation.md).
 
 ## Dependency policy
 

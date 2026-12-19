@@ -13,7 +13,7 @@ In this repository:
 
 Operative steps call the lowercase `skill` tool with one named skill per call, for example: Call the `skill` tool with "grilling". A step that needs two skills is two calls, for example: Call the `skill` tool twice, for "grilling" and "domain-modeling". Do not use deep links to another skill's files or a bare `/name` the model is expected to interpret.
 
-Only model-invoked skills can be loaded through `skill`. A user-invoked skill is hidden from the model: never read its `SKILL.md` from a model workflow and never claim to verify or load its body. When a step depends on a user-invoked skill, instruct the human to run its `/name` command. Router prose that only names skills for a human to pick from keeps `/name` labels as plain mentions, and a router never claims to load the hidden bodies it names.
+Only model-invoked skills can be loaded through `skill`. A user-invoked skill is hidden during operative skill use: a model workflow must not read its `SKILL.md` to follow it, nor claim to verify or load its body. When a step depends on a user-invoked skill, instruct the human to run its `/name` command. Router prose that only names skills for a human to pick from keeps `/name` labels as plain mentions, and a router never reads or claims to load the hidden bodies it names. Editing these files as repository maintenance is not skill loading and may read them.
 
 ## Delegation
 

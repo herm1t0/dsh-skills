@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join, relative, resolve } from "node:path";
+import { isAbsolute, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseDocument } from "yaml";
 import { PROMOTED_BUCKETS } from "./helpers/catalog.mjs";
@@ -550,6 +550,8 @@ test("ea owns synced internal copies of its four delegated procedures", () => {
   const ea = readFileSync(join(eaDirectory, "SKILL.md"), "utf8");
   const procedures = ["retro", "to-spec", "to-tickets", "implement-spec"];
 
+  // These copies are deliberate: ea subagents must follow the procedures without reading hidden skill files.
+  // The equality check keeps that self-contained material in sync with the promoted originals.
   for (const name of procedures) {
     const internalPath = join(eaDirectory, "references", `${name}.md`);
     const relativePath = `references/${name}.md`;
@@ -568,8 +570,13 @@ test("ea owns synced internal copies of its four delegated procedures", () => {
   for (const match of ea.matchAll(/\[[^\]]+\]\(([^)]+)\)/g)) {
     const target = match[1].split("#")[0];
     if (target.length === 0 || /^[a-z][a-z0-9+.-]*:/i.test(target)) continue;
+    const resolvedTarget = resolve(eaDirectory, target);
+    const packageRelative = relative(eaDirectory, resolvedTarget);
     assert.ok(
-      existsSync(resolve(eaDirectory, target)),
+      packageRelative.length > 0 &&
+        !packageRelative.startsWith("..") &&
+        !isAbsolute(packageRelative) &&
+        existsSync(resolvedTarget),
       `ea's relative link ${match[1]} must resolve inside its package`,
     );
   }

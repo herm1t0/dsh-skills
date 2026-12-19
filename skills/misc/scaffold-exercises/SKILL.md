@@ -5,7 +5,7 @@ description: Create exercise directory structures with sections, problems, solut
 
 # Scaffold Exercises
 
-Create exercise directory structures that pass the AI Hero exercises linter. This skill assumes the target repository provides its repository-specific lint command: `pnpm ai-hero-cli internal lint`. If that command is not available in the repository, ask the user for the correct lint command and use it in place of the command below.
+Create exercise directory structures that pass the AI Hero exercises linter. This skill assumes the target repository provides its repository-specific lint command: `pnpm ai-hero-cli internal lint`. If that command is not available in the repository, ask the user for the correct lint command and use that command instead.
 
 ## Directory naming
 

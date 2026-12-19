@@ -585,6 +585,8 @@ test("scaffold-exercises creates directories portably and keeps its lint prerequ
   assert.doesNotMatch(content, /\{[^}]*explainer[^}]*\}/);
   assert.doesNotMatch(content, /then commit with `git commit`/i);
   assert.match(content, /assumes[^.\n]*pnpm ai-hero-cli internal lint/i);
+  assert.match(content, /use that command instead/i);
+  assert.doesNotMatch(content, /command below/i);
   assert.match(content, /filesystem or file tool/i);
 });
 

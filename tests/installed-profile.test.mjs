@@ -1,0 +1,169 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { existsSync } from "node:fs";
+import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { findDshInstall, isolatedDshEnvironment } from "./helpers/dsh.mjs";
+import {
+  EXPECTED_NAMES,
+  NON_PROMOTED_NAMES,
+  assertPromotedCatalog,
+} from "./helpers/catalog.mjs";
+
+const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+const probeScript = fileURLToPath(new URL("./support/inspect-installed-profile.mjs", import.meta.url));
+const PROBE_MARKER = "__DSH_SKILLS_PROBE__";
+
+function outputOf(result) {
+  return [
+    `status: ${String(result.status)}${result.signal ? ` signal: ${result.signal}` : ""}`,
+    `stdout:\n${result.stdout ?? ""}`,
+    `stderr:\n${result.stderr ?? ""}`,
+  ].join("\n");
+}
+
+function runNode(args, { cwd, env, what }) {
+  const result = spawnSync(process.execPath, args, {
+    cwd,
+    env,
+    encoding: "utf8",
+    timeout: 120000,
+  });
+  if (result.error !== undefined) {
+    const reason = result.error.code === "ETIMEDOUT"
+      ? "timed out"
+      : result.error.message;
+    throw new Error(
+      `${what} did not complete: ${reason}. ` +
+        "Ensure Node, pnpm, and DSH 0.3.0-rc.4 are installed and available for an offline local install.",
+    );
+  }
+  assert.equal(
+    result.status,
+    0,
+    `${what} failed with exit code ${String(result.status)}. ` +
+      "Ensure pnpm is on PATH and can install the local checkout without network access.\n" +
+      outputOf(result),
+  );
+  return result;
+}
+
+test("local checkout installs and exposes the 27-skill catalog in an isolated headless profile", async (t) => {
+  const dsh = findDshInstall();
+  const tempRoot = await mkdtemp(join(tmpdir(), "dsh-skills-installed-"));
+  t.after(() => rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
+
+  const work = join(tempRoot, "work");
+  const env = isolatedDshEnvironment(tempRoot);
+  await mkdir(work, { recursive: true });
+  await mkdir(env.DSH_HOME, { recursive: true });
+  await mkdir(env.DSH_AGENTS_HOME, { recursive: true });
+
+  assert.ok(work.startsWith(tempRoot), "the probe working directory must be temporary");
+  assert.ok(!work.startsWith(repoRoot), "the probe working directory must be outside the repository");
+  assert.equal(env.DSH_HOME, join(tempRoot, "dsh-home"));
+  assert.equal(env.DSH_AGENTS_HOME, join(tempRoot, "agents-home"));
+  for (const inherited of [
+    "DSH_PROFILE",
+    "DSH_PROFILE_DIR",
+    "DSH_INSTALL_DIR",
+    "DSH_NODE_EXECUTABLE",
+    "DSH_BUNDLED_SKILL_DIR",
+    "DSH_SESSION_ID",
+    "DSH_SHELL",
+    "DSH_WEB_URL",
+  ]) {
+    assert.equal(env[inherited], undefined, `${inherited} must be cleared for the isolated install`);
+  }
+
+  const cli = join(dsh.dir, "lib", "bin.js");
+  runNode([cli, "plugin", "--profile", "headless", "add", repoRoot], {
+    cwd: work,
+    env,
+    what: "dsh plugin manager local install",
+  });
+
+  const profileDir = join(env.DSH_HOME, "profiles", "headless");
+  assert.ok(
+    existsSync(join(profileDir, "package.json")),
+    `the headless profile must be created under the temporary DSH home, expected ${profileDir}`,
+  );
+  const manifest = JSON.parse(await readFile(join(profileDir, "package.json"), "utf8"));
+  const dependency = manifest.dependencies?.["dsh-skills"];
+  assert.equal(
+    typeof dependency,
+    "string",
+    "the profile must record the local checkout as the dsh-skills dependency",
+  );
+  assert.match(dependency, /^(?:link|file):/);
+  assert.ok(
+    manifest.dsh?.profile?.bundles?.includes("dsh-skills"),
+    "the plugin manager must select the dsh-skills bundle",
+  );
+  assert.ok(
+    manifest.dsh.profile.bundles.includes("@deepseek-ai/dsh-headless"),
+    "the isolated profile must use the headless bundle",
+  );
+  assert.ok(
+    !manifest.dsh.profile.bundles.some((name) => name.startsWith("@deepseek-ai/dsh-web-app")),
+    "the isolated profile must be headless",
+  );
+  const installedPackageRoot = await realpath(join(profileDir, "node_modules", "dsh-skills"));
+
+  // The bundle must not replace or disable the base filesystem provider. A
+  // sentinel in the isolated user home is visible only if that provider still
+  // runs beside the bundle's added provider.
+  const sentinelName = "dsh-skills-probe-sentinel";
+  const sentinelDir = join(env.DSH_HOME, "skills", sentinelName);
+  await mkdir(sentinelDir, { recursive: true });
+  await writeFile(
+    join(sentinelDir, "SKILL.md"),
+    `---\nname: ${sentinelName}\ndescription: Sentinel skill proving the base filesystem provider still runs.\n---\n\n# Sentinel\n`,
+    "utf8",
+  );
+
+  const probe = runNode([probeScript, dsh.dir], {
+    cwd: work,
+    env,
+    what: "installed-profile skill registry probe",
+  });
+  const markerLine = probe.stdout
+    .split(/\r?\n/)
+    .find((line) => line.startsWith(PROBE_MARKER));
+  assert.ok(markerLine, `installed-profile probe did not print its result:\n${outputOf(probe)}`);
+  const result = JSON.parse(markerLine.slice(PROBE_MARKER.length));
+
+  assert.equal(result.profileDir, profileDir);
+  assert.equal(result.skippedBundles, 0, "the installed bundle must load without being skipped");
+  assert.ok(result.bundles.includes("dsh-skills"), "dsh-skills must be part of the booted profile layers");
+  assert.equal(result.resolvedDshHome, env.DSH_HOME);
+  assert.equal(result.resolvedAgentsHome, env.DSH_AGENTS_HOME);
+  assert.equal(result.complete, true, "the installed catalog observation must be complete");
+
+  const bundleSkills = result.skills.filter((skill) => skill.provider === "dsh-skills");
+  assertPromotedCatalog(bundleSkills, {
+    provider: "dsh-skills",
+    packageRoot: installedPackageRoot,
+  });
+
+  const catalogNames = result.skills.map((skill) => skill.name);
+  for (const name of EXPECTED_NAMES) {
+    assert.ok(catalogNames.includes(name), `the installed catalog must contain ${name}`);
+  }
+  for (const name of NON_PROMOTED_NAMES) {
+    assert.ok(!catalogNames.includes(name), `the installed catalog must not contain ${name}`);
+  }
+
+  const sentinel = result.skills.find((skill) => skill.name === sentinelName);
+  assert.ok(sentinel, "the base filesystem provider must still contribute user skills");
+  assert.equal(sentinel.provider, "filesystem");
+  assert.equal(sentinel.source, "user-dsh");
+
+  assert.ok(result.tdd, "the installed profile must load the tdd skill body through its provider");
+  assert.equal(result.tdd.provider, "dsh-skills");
+  assert.deepEqual(result.tdd.invocation, { modelInvocable: true, userInvocable: true });
+  assert.equal(result.tdd.startsWithHeading, true);
+});

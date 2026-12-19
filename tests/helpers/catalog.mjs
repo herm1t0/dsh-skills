@@ -56,19 +56,23 @@ export const USER_ONLY_NAMES = EXPECTED_NAMES.filter(
 );
 
 // Names from the non-promoted buckets. None of them may ever reach the shipped catalog.
-export const NON_PROMOTED_NAMES = [
-  "ea",
-  "handoff-to-subagent",
-  "loop-me",
-  "migrate-to-shoehorn",
-  "perfect-docs",
-  "scaffold-exercises",
-  "setup-ts-deep-modules",
-  "software-factory",
-  "writing-beats",
-  "writing-fragments",
-  "writing-shape",
-];
+export const NON_PROMOTED_BUCKETS = {
+  "in-progress": [
+    "ea",
+    "handoff-to-subagent",
+    "loop-me",
+    "perfect-docs",
+    "setup-ts-deep-modules",
+    "software-factory",
+    "writing-beats",
+    "writing-fragments",
+    "writing-shape",
+  ],
+  misc: ["migrate-to-shoehorn", "scaffold-exercises"],
+  deprecated: [],
+};
+
+export const NON_PROMOTED_NAMES = Object.values(NON_PROMOTED_BUCKETS).flat();
 
 function bucketOf(name) {
   for (const [bucket, names] of Object.entries(PROMOTED_BUCKETS)) {

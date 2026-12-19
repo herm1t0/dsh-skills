@@ -22,7 +22,7 @@ Keep the base `skill-filesystem` provider row untouched: Web disables it and pre
 
 ## Catalogs
 
-The top-level `README.md` lists exactly the 27 promoted skills, grouped into `User-invoked` and `Model-invoked`, with each skill name linked to its `SKILL.md`. Each bucket `README.md` lists every skill in that bucket with a one-line description and a link from the skill name to its `SKILL.md`. Promoted bucket catalogs group entries into `User-invoked` and `Model-invoked`; source-only bucket catalogs use flat lists. Source-only skills never appear in the top-level catalog.
+The top-level `README.md` lists exactly the 27 promoted skills, grouped into `User-invoked` and `Model-invoked`, with each skill name linked to its `SKILL.md`. Each bucket `README.md` lists every skill in that bucket with a one-line description and a link from the skill name to its `SKILL.md`. Promoted bucket catalogs group entries into `User-invoked` and `Model-invoked`; source-only bucket catalogs use flat lists whose entries end with `User-invoked.` or `Model-invoked.` to match frontmatter. Source-only skills never appear in the top-level catalog.
 
 ## Invocation metadata
 
@@ -48,7 +48,7 @@ No em-dashes anywhere in this repo's prose (`SKILL.md` files, `README.md`, ADRs,
 
 ## Checks
 
-Run `npm test` from the repository root before committing. It runs the repository contract check, the deterministic DSH 0.3.0-rc.4 skill-registry probe, and the isolated installed-profile integration test. Run `npm run check-repository` for the static contract check alone. The probes need DSH 0.3.0-rc.4 and `pnpm` on `PATH`, make no live model requests, and never touch the real profile or existing skill copies.
+Run `npm test` from the repository root before committing. It runs the repository contract check, the deterministic DSH 0.3.0-rc.4 skill-registry probe, and the isolated installed-profile integration test. Run `npm run check-repository` for the static contract check alone. The DSH probes in `npm test` need DSH 0.3.0-rc.4 and `pnpm` on `PATH`, make no live model requests, and never touch the real profile or existing skill copies.
 
 ## Agent skills
 

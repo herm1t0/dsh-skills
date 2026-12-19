@@ -18,7 +18,11 @@ import { tmpdir } from "node:os";
 import { dirname, join, relative, resolve, sep } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { parseDocument } from "yaml";
-import { findDshInstall, TARGET_DSH_VERSION } from "../tests/helpers/dsh.mjs";
+import {
+  MODEL_INVOCABLE_NAMES,
+  NON_PROMOTED_BUCKETS,
+  PROMOTED_BUCKETS,
+} from "../tests/helpers/catalog.mjs";
 
 const root = resolve(process.argv[2] ?? fileURLToPath(new URL("..", import.meta.url)));
 const failures = [];
@@ -31,71 +35,6 @@ function check(condition, message) {
   if (!condition) fail(message);
   return Boolean(condition);
 }
-
-// Canonical shipped set: bucket membership defines what the bundle ships.
-const PROMOTED_BUCKETS = {
-  engineering: [
-    "ask-matt",
-    "code-review",
-    "codebase-design",
-    "diagnosing-bugs",
-    "domain-modeling",
-    "grill-with-docs",
-    "implement",
-    "implement-spec",
-    "improve-codebase-architecture",
-    "pr",
-    "prototype",
-    "research",
-    "retro",
-    "setup-matt-pocock-skills",
-    "tdd",
-    "to-spec",
-    "to-tickets",
-    "triage",
-    "wayfinder",
-    "wizard",
-  ],
-  productivity: [
-    "grill-me",
-    "grilling",
-    "handoff",
-    "teach",
-    "to-questionnaire",
-    "wait-what",
-    "writing-for-agents",
-  ],
-};
-
-const MODEL_INVOCABLE_NAMES = [
-  "code-review",
-  "codebase-design",
-  "diagnosing-bugs",
-  "domain-modeling",
-  "grilling",
-  "pr",
-  "prototype",
-  "research",
-  "tdd",
-  "wizard",
-  "writing-for-agents",
-].sort();
-
-const NON_PROMOTED_BUCKETS = {
-  "in-progress": [
-    "ea",
-    "handoff-to-subagent",
-    "loop-me",
-    "perfect-docs",
-    "setup-ts-deep-modules",
-    "software-factory",
-    "writing-beats",
-    "writing-fragments",
-    "writing-shape",
-  ],
-  misc: ["migrate-to-shoehorn", "scaffold-exercises"],
-  deprecated: [],
-};
 
 const PACKAGE_FILES = [
   "LICENSE",
@@ -128,9 +67,10 @@ const ALLOWED_FRONTMATTER_KEYS = new Set([
   "user-invocable",
 ]);
 const LEGACY_INVOCATION_KEYS = {
-  disableModelInvocation: "disable-model-invocation",
-  modelInvocable: "disable-model-invocation",
-  userInvocable: "user-invocable",
+  disableModelInvocation: 'use "disable-model-invocation"',
+  modelInvocable:
+    'omit both invocation controls for a model-invoked skill, or set "disable-model-invocation: true" for a user-invoked skill',
+  userInvocable: 'use "user-invocable"',
 };
 
 function sameSet(actual, expected) {
@@ -158,8 +98,8 @@ function checkPackageManifest(pkg) {
     "package.json: repository must point at github.com/herm1t0/dsh-skills",
   );
   check(
-    typeof pkg.engines?.dsh === "string" && pkg.engines.dsh.includes("0.3.0-rc.4"),
-    "package.json: engines.dsh must declare compatibility with DSH 0.3.0-rc.4",
+    pkg.engines?.dsh === "^0.3.0-rc.4",
+    `package.json: engines.dsh must stay "^0.3.0-rc.4" so the bundle targets only the supported DSH 0.3.0-rc.4 line, got ${JSON.stringify(pkg.engines?.dsh)}`,
   );
   check(
     pkg.dsh?.bundle?.patch === "./cordis.patch.yml",
@@ -208,66 +148,62 @@ function checkPackageManifest(pkg) {
   );
 }
 
-async function checkBundle(pkg) {
-  let dsh;
-  try {
-    dsh = findDshInstall();
-  } catch (error) {
-    fail(`DSH ${TARGET_DSH_VERSION} is required for the repository contract check: ${error.message}`);
-    return;
+function yamlValue(node) {
+  const kind = node?.constructor?.name;
+  if (node === null || node === undefined) return undefined;
+  if (kind === "Scalar") {
+    if (node.tag === "tag:yaml.org,2002:js") return { __jsExpr: String(node.value) };
+    return node.value;
   }
+  if (kind === "YAMLMap") {
+    const object = {};
+    for (const pair of node.items) {
+      object[String(yamlValue(pair.key))] = yamlValue(pair.value);
+    }
+    return object;
+  }
+  if (kind === "YAMLSeq") return node.items.map(yamlValue);
+  if (typeof node?.toJS === "function") return node.toJS();
+  return node;
+}
 
-  let appBoot;
-  try {
-    appBoot = await dsh.importPackage("@deepseek-ai/dsh-app-boot");
-  } catch (error) {
-    fail(`DSH app-boot could not be imported from ${dsh.dir}: ${error.message}`);
+// Keep this seam static. tests/bundle.test.mjs checks the same patch and
+// engines.dsh through DSH's public compatibility and overlay APIs.
+function checkBundle(pkg) {
+  const declared = pkg.dsh?.bundle?.patch;
+  if (!check(typeof declared === "string" && declared.length > 0, "package.json: dsh.bundle.patch must be a non-empty path")) {
     return;
   }
-
-  try {
-    const current = appBoot.evaluatePluginCompatibility(pkg, {}, dsh.version);
-    check(
-      current === undefined,
-      `package.json: engines.dsh ${JSON.stringify(pkg.engines?.dsh)} is incompatible with installed DSH ${dsh.version}: ${JSON.stringify(current?.requirements)}`,
-    );
-    const future = appBoot.evaluatePluginCompatibility(pkg, {}, "0.4.0");
-    check(
-      future !== undefined,
-      'package.json: engines.dsh must reject DSH 0.4.0 so the bundle cannot silently run on an unsupported harness',
-    );
-  } catch (error) {
-    fail(`package.json: DSH compatibility check failed: ${error.message}`);
-  }
-
-  let patchPaths;
-  try {
-    patchPaths = appBoot.bundlePatchPaths(root, pkg.dsh?.bundle);
-  } catch (error) {
-    fail(`package.json: dsh.bundle.patch could not be resolved from ${root}: ${error.message}`);
-    return;
-  }
-  if (!check(Array.isArray(patchPaths) && patchPaths.length === 1, `cordis.patch.yml: the bundle must expose exactly one patch, got ${patchPaths?.length ?? "none"}`)) {
-    return;
-  }
-  const patchPath = patchPaths[0];
-  check(existsSync(patchPath), `cordis.patch.yml: patch file does not exist at ${patchPath}`);
+  const patchPath = resolve(root, declared);
   const relativePatch = relative(root, patchPath);
-  check(
-    relativePatch.length > 0 && !relativePatch.startsWith("..") && !/^[A-Za-z]:/.test(relativePatch) && !relativePatch.startsWith(sep),
-    `cordis.patch.yml: patch file must live inside the package, got ${patchPath}`,
-  );
-  if (!existsSync(patchPath)) return;
-
-  let patches;
-  try {
-    patches = appBoot.loadOverlayPatches("dsh-skills-repository-check", patchPath);
-  } catch (error) {
-    fail(`cordis.patch.yml: DSH could not parse the overlay patch: ${error.message}`);
+  if (
+    !check(
+      relativePatch.length > 0 &&
+        !relativePatch.startsWith("..") &&
+        !/^[A-Za-z]:/.test(relativePatch) &&
+        !relativePatch.startsWith(sep),
+      `cordis.patch.yml: patch file must live inside the package, got ${patchPath}`,
+    )
+  ) {
     return;
   }
+  if (!check(existsSync(patchPath), `cordis.patch.yml: patch file does not exist at ${patchPath}`)) return;
 
-  if (!check(Array.isArray(patches) && patches.length === 1, `cordis.patch.yml: must contain exactly one patch entry that only inserts new provider rows; got ${patches?.length ?? "none"} entries (overrides or disables are forbidden)`)) {
+  let source;
+  try {
+    source = readFileSync(patchPath, "utf8");
+  } catch (error) {
+    fail(`cordis.patch.yml: cannot read the overlay patch: ${error.message}`);
+    return;
+  }
+  const doc = parseDocument(source, { strict: true, uniqueKeys: true });
+  if (doc.errors.length > 0) {
+    fail(`cordis.patch.yml: invalid YAML: ${doc.errors[0].message.split("\n")[0]}`);
+    return;
+  }
+  const patches = yamlValue(doc.contents);
+
+  if (!check(Array.isArray(patches) && patches.length === 1, `cordis.patch.yml: must contain exactly one patch entry that only inserts new provider rows; got ${Array.isArray(patches) ? patches.length : typeof patches} entries (overrides or disables are forbidden)`)) {
     return;
   }
   const [patch] = patches;
@@ -296,10 +232,6 @@ async function checkBundle(pkg) {
     `cordis.patch.yml: providerName must be the unique name "dsh-skills", got ${JSON.stringify(config.providerName)}`,
   );
   check(
-    config.providerName !== "filesystem" && config.providerName !== "skill-filesystem",
-    "cordis.patch.yml: the added provider must not reuse the base provider name",
-  );
-  check(
     config.includeDefaultRoots === false,
     `cordis.patch.yml: includeDefaultRoots must be false for the added provider, got ${JSON.stringify(config.includeDefaultRoots)}`,
   );
@@ -309,15 +241,25 @@ async function checkBundle(pkg) {
   }
 
   const expectedBuckets = ["engineering", "productivity"];
+  const previousCwd = process.cwd();
   const temporary = mkdtempSync(join(tmpdir(), "dsh-skills-contract-roots-"));
   try {
     mkdirSync(join(temporary, "node_modules"), { recursive: true });
     symlinkSync(root, join(temporary, "node_modules", "dsh-skills"), process.platform === "win32" ? "junction" : "dir");
+    // Resolve from a simulated profile directory, never from the checker's cwd.
+    process.chdir(temporary);
     const baseUrl = `${pathToFileURL(temporary).href}/`;
+    const expectedRoots = new Map(
+      expectedBuckets.map((bucket) => [realpathSync(join(root, "skills", bucket)), bucket]),
+    );
+    const found = new Map();
     for (const [index, value] of roots.entries()) {
-      const bucket = expectedBuckets[index];
-      const expected = join(root, "skills", bucket);
-      if (!check(value !== null && typeof value === "object" && typeof value.__jsExpr === "string", `cordis.patch.yml: customSkillDirs[${index}] must be a !!js expression resolving the package-anchored ${bucket} root`)) {
+      if (
+        !check(
+          value !== null && typeof value === "object" && typeof value.__jsExpr === "string",
+          `cordis.patch.yml: customSkillDirs[${index}] must be a !!js expression resolving a package-anchored promoted skill root`,
+        )
+      ) {
         continue;
       }
       let evaluated;
@@ -331,22 +273,32 @@ async function checkBundle(pkg) {
         continue;
       }
       let actualReal;
-      let expectedReal;
       try {
         actualReal = realpathSync(evaluated);
-        expectedReal = realpathSync(expected);
       } catch (error) {
-        fail(`cordis.patch.yml: customSkillDirs[${index}] must resolve to ${expected}: ${error.message}`);
+        fail(`cordis.patch.yml: customSkillDirs[${index}] must resolve to a package-anchored skill root: ${error.message}`);
         continue;
       }
-      check(
-        actualReal === expectedReal,
-        `cordis.patch.yml: customSkillDirs[${index}] must resolve package-anchored to ${expected}, got ${evaluated}`,
-      );
+      const bucket = expectedRoots.get(actualReal);
+      if (bucket === undefined) {
+        fail(`cordis.patch.yml: customSkillDirs[${index}] must resolve package-anchored to skills/engineering or skills/productivity, got ${evaluated}`);
+        continue;
+      }
+      found.set(bucket, (found.get(bucket) ?? 0) + 1);
+    }
+    for (const bucket of expectedBuckets) {
+      const count = found.get(bucket) ?? 0;
+      if (count === 0) fail(`cordis.patch.yml: customSkillDirs must include the package-anchored skills/${bucket} root`);
+      else if (count > 1) fail(`cordis.patch.yml: customSkillDirs must include the package-anchored skills/${bucket} root only once`);
     }
   } catch (error) {
     fail(`cordis.patch.yml: could not evaluate package-anchored customSkillDirs: ${error.message}`);
   } finally {
+    try {
+      process.chdir(previousCwd);
+    } catch {
+      // Keep the original failure visible if restoring the cwd fails.
+    }
     rmSync(temporary, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 });
   }
 }
@@ -391,7 +343,7 @@ function readSkillFile(bucket, directory) {
   for (const key of Object.keys(data)) {
     if (Object.hasOwn(LEGACY_INVOCATION_KEYS, key)) {
       fail(
-        `${where}: legacy invocation key "${key}" is unsupported; use "${LEGACY_INVOCATION_KEYS[key]}"`,
+        `${where}: legacy invocation key "${key}" is unsupported; ${LEGACY_INVOCATION_KEYS[key]}`,
       );
     } else if (key === "argument-hint") {
       fail(
@@ -416,12 +368,6 @@ function readSkillFile(bucket, directory) {
   if (!check(typeof data.description === "string" && data.description.trim() !== "", `${where}: missing required string "description"`)) {
     return undefined;
   }
-  const normalizedDescription = data.description.replace(/\s+/g, " ").trim();
-  if (normalizedDescription.length > 500) {
-    fail(
-      `${where}: description is ${normalizedDescription.length} characters after DSH whitespace normalization, exceeding DSH's 500-character model-catalog limit`,
-    );
-  }
   if (Object.hasOwn(data, "whenToUse") && (typeof data.whenToUse !== "string" || data.whenToUse.trim() === "")) {
     fail(`${where}: "whenToUse" must be a non-empty string when present`);
   }
@@ -436,6 +382,15 @@ function readSkillFile(bucket, directory) {
       fail(`${where}: "${key}" must be a YAML boolean true or false`);
     }
   }
+  const modelInvocable = data["disable-model-invocation"] !== true;
+  if (modelInvocable) {
+    const normalizedDescription = data.description.replace(/\s+/g, " ").trim();
+    if (normalizedDescription.length > 500) {
+      fail(
+        `${where}: description is ${normalizedDescription.length} characters after DSH whitespace normalization, exceeding DSH's 500-character model-catalog limit`,
+      );
+    }
+  }
 
   return {
     bucket,
@@ -445,7 +400,7 @@ function readSkillFile(bucket, directory) {
     data,
     hasDisableModelInvocation: Object.hasOwn(data, "disable-model-invocation"),
     hasUserInvocable: Object.hasOwn(data, "user-invocable"),
-    modelInvocable: data["disable-model-invocation"] !== true,
+    modelInvocable,
     userInvocable: data["user-invocable"] !== false,
   };
 }
@@ -578,16 +533,11 @@ function checkSkills() {
   if (userOnly.length !== 16) {
     fail(`skills/: expected exactly 16 user-invoked promoted skills, found ${userOnly.length}`);
   }
-  for (const skill of sourceOnly) {
-    if (!skill.userInvocable) {
-      fail(`${skill.where}: source-only skills must remain user-invocable; remove "user-invocable: false"`);
-    }
-  }
-
   return skills;
 }
 
-function walkFiles(directory, skipped = new Set(["node_modules", ".git"])) {
+function walkFiles(directory) {
+  const skipped = new Set(["node_modules", ".git"]);
   const files = [];
   const visit = (current) => {
     for (const entry of readdirSync(current, { withFileTypes: true })) {
@@ -603,42 +553,8 @@ function walkFiles(directory, skipped = new Set(["node_modules", ".git"])) {
   return files;
 }
 
-function stripCode(text) {
-  const kept = [];
-  let fence = null;
-  for (const line of text.split(/\r?\n/)) {
-    const marker = line.match(/^\s*(```+|~~~+)/);
-    if (marker !== null) {
-      const kind = marker[1][0];
-      if (fence === null) {
-        fence = kind;
-        kept.push("");
-        continue;
-      }
-      if (kind === fence) {
-        fence = null;
-        kept.push("");
-        continue;
-      }
-    }
-    kept.push(fence === null ? line.replace(/`[^`\n]*`/g, "") : "");
-  }
-  return kept.join("\n");
-}
-
-function extractLinks(text) {
-  const links = [];
-  const pattern = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
-  let match;
-  while ((match = pattern.exec(stripCode(text))) !== null) {
-    links.push(match[1]);
-  }
-  return links;
-}
-
-function parseCatalog(text) {
-  const entries = [];
-  let section = null;
+function nonFencedLines(text) {
+  const lines = [];
   let fence = null;
   for (const line of text.split(/\r?\n/)) {
     const marker = line.match(/^\s*(```+|~~~+)/);
@@ -648,7 +564,33 @@ function parseCatalog(text) {
       else if (kind === fence) fence = null;
       continue;
     }
-    if (fence !== null) continue;
+    if (fence === null) lines.push(line);
+  }
+  return lines;
+}
+
+function stripCode(text) {
+  return nonFencedLines(text).map((line) => line.replace(/`[^`\n]*`/g, "")).join("\n");
+}
+
+function extractLinks(text) {
+  const links = [];
+  const pattern = /!?\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g;
+  let match;
+  while ((match = pattern.exec(stripCode(text))) !== null) {
+    links.push(match[1]);
+  }
+  for (const line of nonFencedLines(text)) {
+    const definition = line.match(/^\s{0,3}\[[^\]]+\]:\s*<?([^\s>]+)>?(?:\s+["'(].*)?$/);
+    if (definition !== null) links.push(definition[1]);
+  }
+  return links;
+}
+
+function parseCatalog(text) {
+  const entries = [];
+  let section = null;
+  for (const line of nonFencedLines(text)) {
     const heading = line.match(/^##\s+(.+?)\s*$/);
     if (heading !== null) {
       section = heading[1];
@@ -1037,18 +979,14 @@ function checkRetiredAndStale() {
     }
   }
 
-  const activeFiles = [];
-  const addIfPresent = (rel) => {
-    const path = join(root, rel);
-    if (existsSync(path)) activeFiles.push(path);
-  };
-  for (const rel of ["README.md", "AGENTS.md", "GLOSSARY.md", "package.json", "cordis.patch.yml"]) {
-    addIfPresent(rel);
-  }
-  for (const dir of [".agents", "docs", "skills"]) {
-    const path = join(root, dir);
-    if (existsSync(path)) activeFiles.push(...walkFiles(path));
-  }
+  const activeFiles = walkFiles(root).filter((file) => {
+    const rel = relative(root, file).split(sep).join("/");
+    return (
+      rel !== "package-lock.json" &&
+      rel !== "scripts/check-repository.mjs" &&
+      !rel.startsWith("tests/")
+    );
+  });
 
   for (const file of activeFiles) {
     const rel = relative(root, file).split(sep).join("/");
@@ -1088,7 +1026,7 @@ async function main() {
   const pkg = readPackage();
   if (pkg !== undefined) {
     checkPackageManifest(pkg);
-    await checkBundle(pkg);
+    checkBundle(pkg);
   }
   const skills = checkSkills();
   checkCatalogs(skills);

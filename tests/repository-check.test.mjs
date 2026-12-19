@@ -22,9 +22,9 @@ function copyRepo() {
   return directory;
 }
 
-function runCheck(root) {
+function runCheck(root, cwd = repoRoot) {
   return spawnSync(process.execPath, [checkScript, root], {
-    cwd: repoRoot,
+    cwd,
     encoding: "utf8",
     timeout: 120000,
   });
@@ -100,8 +100,8 @@ test("repository contract check rejects an open-ended DSH engine range", (t) => 
 
   const result = runCheck(root);
   assert.equal(result.status, 1, `the check must reject an engine range that admits unsupported DSH versions:\n${outputOf(result)}`);
-  assert.match(result.stderr, /engines\.dsh|0\.4\.0/);
-  assert.match(result.stderr, /0\.4\.0/);
+  assert.match(result.stderr, /engines\.dsh/);
+  assert.match(result.stderr, /\^0\.3\.0-rc\.4/);
 });
 
 test("repository contract check rejects bundle wiring that keeps default roots enabled", (t) => {
@@ -138,10 +138,25 @@ test("repository contract check rejects a custom skill root that is not package-
     ),
   );
 
-  const result = runCheck(root);
-  assert.equal(result.status, 1, `the check must reject cwd-relative skill roots:\n${outputOf(result)}`);
+  const result = runCheck(root, root);
+  assert.equal(result.status, 1, `the check must reject cwd-relative skill roots even when run from the checkout:\n${outputOf(result)}`);
   assert.match(result.stderr, /cordis\.patch\.yml/);
   assert.match(result.stderr, /customSkillDirs\[0\]/);
+});
+
+test("repository contract check accepts the two package-anchored skill roots in either order", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "cordis.patch.yml", (text) => {
+    const lines = text.split(/\r?\n/);
+    const first = lines.findIndex((line) => line.includes("'skills', 'engineering'"));
+    const second = lines.findIndex((line) => line.includes("'skills', 'productivity'"));
+    [lines[first], lines[second]] = [lines[second], lines[first]];
+    return lines.join("\n");
+  });
+
+  const result = runCheck(root);
+  assert.equal(result.status, 0, `the check must not require a fixed root order:\n${outputOf(result)}`);
 });
 
 test("repository contract check rejects unsupported frontmatter fields such as argument-hint", (t) => {
@@ -161,7 +176,7 @@ test("repository contract check rejects legacy invocation keys with the canonica
   const root = copyRepo();
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
   mutateFile(root, "skills/engineering/tdd/SKILL.md", (text) =>
-    text.replace(/^---\r?\n/, "---\ndisableModelInvocation: true\n"),
+    text.replace(/^---\r?\n/, "---\ndisableModelInvocation: true\nmodelInvocable: true\n"),
   );
 
   const result = runCheck(root);
@@ -169,6 +184,7 @@ test("repository contract check rejects legacy invocation keys with the canonica
   assert.match(result.stderr, /tdd[\\/]SKILL\.md/);
   assert.match(result.stderr, /disableModelInvocation/);
   assert.match(result.stderr, /disable-model-invocation/);
+  assert.match(result.stderr, /omit both invocation controls/);
 });
 
 test("repository contract check rejects descriptions over DSH's 500-character catalog limit", (t) => {
@@ -182,6 +198,17 @@ test("repository contract check rejects descriptions over DSH's 500-character ca
   assert.equal(result.status, 1, `the check must reject an overlong description:\n${outputOf(result)}`);
   assert.match(result.stderr, /tdd[\\/]SKILL\.md/);
   assert.match(result.stderr, /500/);
+});
+
+test("repository contract check scopes the 500-character catalog limit to model-visible skills", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "skills/productivity/wait-what/SKILL.md", (text) =>
+    text.replace(/^description:.*$/m, `description: ${"x".repeat(501)}`),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 0, `a human-facing user-invoked description is not capped by the model catalog limit:\n${outputOf(result)}`);
 });
 
 test("repository contract check rejects a removed or renamed promoted skill", (t) => {
@@ -260,6 +287,19 @@ test("repository contract check rejects broken relative links", (t) => {
   assert.match(result.stderr, /missing-invocation\.md/);
 });
 
+test("repository contract check rejects broken reference-style relative links", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "AGENTS.md", (text) =>
+    `${text}\nA [broken reference][missing-target].\n\n[missing-target]: ./does-not-exist.md\n`,
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a broken reference-style link:\n${outputOf(result)}`);
+  assert.match(result.stderr, /AGENTS\.md/);
+  assert.match(result.stderr, /does-not-exist\.md/);
+});
+
 test("repository contract check rejects missing or altered governance and attribution", (t) => {
   const root = copyRepo();
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
@@ -292,6 +332,7 @@ test("repository contract check rejects stale harness artifacts and references",
   mutateFile(root, "README.md", (text) =>
     `${text}\nOld setup: run /clear, use the Skill tool, claude plugin install, or npx skills add. See claude-handoff.\n`,
   );
+  mutateFile(root, "scripts/list-skills.sh", (text) => `${text}\n# legacy claude-handoff /clear claude plugin install .claude/skills\n`);
 
   const result = runCheck(root);
   assert.equal(result.status, 1, `the check must reject stale artifacts and references:\n${outputOf(result)}`);
@@ -302,6 +343,7 @@ test("repository contract check rejects stale harness artifacts and references",
   assert.match(result.stderr, /Skill tool/);
   assert.match(result.stderr, /claude-handoff/);
   assert.match(result.stderr, /claude plugin|npx skills|install/i);
+  assert.match(result.stderr, /scripts\/list-skills\.sh/);
 });
 
 test("repository contract check rejects em-dashes in repository prose", (t) => {

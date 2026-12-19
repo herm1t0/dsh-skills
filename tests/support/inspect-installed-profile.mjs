@@ -1,7 +1,6 @@
-import { createRequire } from "node:module";
 import { writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { pathToFileURL } from "node:url";
+import { createDshResolver } from "../helpers/dsh.mjs";
 
 const installDir = process.argv[2];
 if (typeof installDir !== "string" || installDir.length === 0) {
@@ -9,16 +8,13 @@ if (typeof installDir !== "string" || installDir.length === 0) {
 }
 
 const installAnchor = join(installDir, "package.json");
-const requireFromInstall = createRequire(installAnchor);
-const importFromDsh = (specifier) =>
-  import(pathToFileURL(requireFromInstall.resolve(specifier)).href);
+const { importPackage: importFromDsh } = createDshResolver(installDir);
 
 const appBoot = await importFromDsh("@deepseek-ai/dsh-app-boot");
 const { provideCmdline } = await importFromDsh("@deepseek-ai/dsh-cmdline");
 const homePaths = await importFromDsh("@deepseek-ai/dsh-home-paths");
 
 const home = process.env.DSH_HOME;
-const agentsHome = process.env.DSH_AGENTS_HOME;
 const cwd = process.cwd();
 const binName = "dsh-skills-installed-probe";
 
@@ -82,7 +78,7 @@ try {
           name: tdd.name,
           provider: tdd.provider,
           invocation: tdd.invocation,
-          startsWithHeading: tdd.content.includes("# Test-Driven Development"),
+          hasTddHeading: tdd.content.includes("# Test-Driven Development"),
         },
   };
   process.stdout.write(`__DSH_SKILLS_PROBE__${JSON.stringify(result)}\n`);

@@ -165,5 +165,5 @@ test("local checkout installs and exposes the 27-skill catalog in an isolated he
   assert.ok(result.tdd, "the installed profile must load the tdd skill body through its provider");
   assert.equal(result.tdd.provider, "dsh-skills");
   assert.deepEqual(result.tdd.invocation, { modelInvocable: true, userInvocable: true });
-  assert.equal(result.tdd.startsWithHeading, true);
+  assert.equal(result.tdd.hasTddHeading, true);
 });

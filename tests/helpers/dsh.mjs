@@ -66,10 +66,17 @@ function npmGlobalCandidate() {
   return root ? join(root, "@deepseek-ai", "dsh") : undefined;
 }
 
-/**
- * Locate the installed DSH 0.3.0-rc.4 package and expose its public package
- * resolution from the installation anchor.
- */
+/** Resolve and import public DSH packages from one installation anchor. */
+export function createDshResolver(installDir) {
+  const requireFromInstall = createRequire(join(installDir, "package.json"));
+  return {
+    async importPackage(specifier) {
+      return import(pathToFileURL(requireFromInstall.resolve(specifier)).href);
+    },
+  };
+}
+
+/** Locate the installed DSH 0.3.0-rc.4 package. */
 export function findDshInstall() {
   const candidates = [];
   const add = (dir) => {
@@ -95,19 +102,11 @@ export function findDshInstall() {
       wrongVersions.push(`${manifest.version} at ${dir}`);
       continue;
     }
-    const installAnchor = join(dir, "package.json");
-    const requireFromInstall = createRequire(installAnchor);
+    const resolver = createDshResolver(dir);
     return {
       dir,
-      installAnchor,
-      manifest,
       version: manifest.version,
-      resolvePackage(specifier) {
-        return requireFromInstall.resolve(specifier);
-      },
-      async importPackage(specifier) {
-        return import(pathToFileURL(requireFromInstall.resolve(specifier)).href);
-      },
+      importPackage: resolver.importPackage,
     };
   }
 

@@ -82,7 +82,7 @@ function bucketOf(name) {
 
 export function assertPromotedCatalog(
   skills,
-  { provider = "dsh-skills", packageRoot } = {},
+  { provider, packageRoot },
 ) {
   assert.ok(Array.isArray(skills), "catalog must be an array");
   const names = skills.map((skill) => skill.name);
@@ -124,28 +124,24 @@ export function assertPromotedCatalog(
     assert.ok(!names.includes(name), `non-promoted skill ${name} must not appear in the shipped catalog`);
   }
 
-  if (packageRoot !== undefined) {
-    const root = resolve(packageRoot);
-    for (const skill of skills) {
-      assert.ok(typeof skill.path === "string" && isAbsolute(skill.path), `${skill.name} must expose an absolute instruction path`);
-      const relativePath = relative(root, skill.path);
-      assert.ok(
-        relativePath.length > 0 && !relativePath.startsWith("..") && !isAbsolute(relativePath),
-        `${skill.name} instruction path must live inside the installed package (${root}), got ${skill.path}`,
-      );
-      const bucket = bucketOf(skill.name);
-      assert.ok(
-        relativePath.startsWith(join("skills", bucket) + sep),
-        `${skill.name} must be discovered from skills/${bucket}, got ${relativePath}`,
-      );
-      assert.equal(skill.resourceBase?.kind, "directory", `${skill.name} must expose its directory as resource base`);
-      const relativeBase = relative(root, skill.resourceBase.path);
-      assert.ok(
-        relativeBase.length > 0 && !relativeBase.startsWith("..") && !isAbsolute(relativeBase),
-        `${skill.name} resource base must stay inside the installed package, got ${skill.resourceBase.path}`,
-      );
-    }
+  const root = resolve(packageRoot);
+  for (const skill of skills) {
+    assert.ok(typeof skill.path === "string" && isAbsolute(skill.path), `${skill.name} must expose an absolute instruction path`);
+    const relativePath = relative(root, skill.path);
+    assert.ok(
+      relativePath.length > 0 && !relativePath.startsWith("..") && !isAbsolute(relativePath),
+      `${skill.name} instruction path must live inside the installed package (${root}), got ${skill.path}`,
+    );
+    const bucket = bucketOf(skill.name);
+    assert.ok(
+      relativePath.startsWith(join("skills", bucket) + sep),
+      `${skill.name} must be discovered from skills/${bucket}, got ${relativePath}`,
+    );
+    assert.equal(skill.resourceBase?.kind, "directory", `${skill.name} must expose its directory as resource base`);
+    const relativeBase = relative(root, skill.resourceBase.path);
+    assert.ok(
+      relativeBase.length > 0 && !relativeBase.startsWith("..") && !isAbsolute(relativeBase),
+      `${skill.name} resource base must stay inside the installed package, got ${skill.resourceBase.path}`,
+    );
   }
-
-  return { modelInvocable, userOnly };
 }

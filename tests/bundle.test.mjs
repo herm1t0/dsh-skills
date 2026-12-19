@@ -24,6 +24,11 @@ test("package manifest is a configuration-only DSH bundle targeting 0.3.0-rc.4",
     undefined,
     `dsh-skills must be compatible with the installed DSH ${dsh.version}`,
   );
+  assert.notEqual(
+    appBoot.evaluatePluginCompatibility(pkg, {}, "0.4.0"),
+    undefined,
+    "dsh-skills must reject DSH versions outside its declared 0.3 range",
+  );
   assert.equal(typeof pkg.dsh?.bundle?.patch, "string");
 
   for (const field of [
@@ -42,9 +47,10 @@ test("package manifest is a configuration-only DSH bundle targeting 0.3.0-rc.4",
   for (const bucket of ["engineering", "productivity"]) {
     assert.ok(pkg.files.includes(`skills/${bucket}`), `package files must include skills/${bucket}`);
   }
-  assert.ok(
-    !pkg.files.some((entry) => /(?:in-progress|misc|deprecated)/.test(entry)),
-    "package files must exclude non-promoted skill buckets",
+  assert.deepEqual(
+    pkg.files.filter((entry) => entry.replace(/^\.\//, "").startsWith("skills")).sort(),
+    ["skills/engineering", "skills/productivity"],
+    "package files must include only the two promoted skill buckets",
   );
 });
 

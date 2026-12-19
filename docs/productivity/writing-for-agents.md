@@ -53,7 +53,7 @@ Ask which load you want to pay. `AGENTS.md` loads into every [session](https://w
 Mostly no, and over-fitting to one model causes its own problems. Updating for a new model is usually another no-op pass rather than a rewrite.
 
 **My skill only works on the exact task I built it from.**
-One successful run can become a skill, but it needs generalising on purpose. Keep the run as evidence, strip repository and file specifics, and write for the task class. The reference now states that rule directly.
+One successful run can become a skill, but it needs generalising on purpose. Keep the run as evidence, strip repository and file specifics, and write for the task class.
 
 **English isn't my first language. Do I lose the leading-word advantage?**
 No. Finding the word that packs the most behaviour into the fewest [tokens](https://www.aihero.dev/ai-coding-dictionary/token) is work the reference does for you.

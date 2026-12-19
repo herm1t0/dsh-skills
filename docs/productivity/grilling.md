@@ -28,9 +28,9 @@ Inside a round, every question has a fixed format: numbered and titled behind a 
 
 The other half of the design is the split between facts and decisions. Facts are the skill's own job. When a frontier question needs something the [environment](https://www.aihero.dev/ai-coding-dictionary/environment) can settle, the agent dispatches a [sub-agent](https://www.aihero.dev/ai-coding-dictionary/subagent) to find out rather than asking you. Decisions are yours, and the agent must wait for them. An agent running `grilling` that answers its own decisions has broken the skill. The session ends when the frontier is empty. The agent then waits for you to confirm a shared understanding before it acts on what you agreed.
 
-That split also marks the stopping edge for an **ungrillable** question. If no amount of talk can settle how something should look or feel, stop and build a throwaway [prototype](https://aihero.dev/skills-prototype) to react to, then return with the answer.
+That split also marks the stopping edge for an **ungrillable** question. A conversation cannot settle how something should look or feel when the answer needs something concrete to react to. That is where the interview gives way to a throwaway [prototype](https://aihero.dev/skills-prototype), and the answer it produces comes back to the question.
 
-The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. Tell it when that happens: a later answer that invalidates an earlier decision reopens that branch and recomputes the frontier instead of leaving the old decision settled.
+The frontier has one limit. The agent chooses it by judgement; it does not compute it from a graph. So it can put two questions in one round and only later find that one answer should have changed the other. A later answer that invalidates an earlier decision reopens that branch rather than leaving the old decision settled.
 
 ## What lives here and what lives in the wrappers
 

@@ -112,7 +112,7 @@ For skill acquisition, difficulty is the tool. Effortful retrieval is what build
 
 Each of these should be based on a **feedback loop**, where the user receives feedback on their performance. This feedback loop should be as tight as possible, giving feedback immediately - and ideally automatically.
 
-For quizzes, each answer should be exactly the same number of words (and characters, if possible). Build quiz components to shuffle the answer options at render time so the correct position changes on every render; do not rely on prose instructions or fixed option order to hide the answer. Don't give the user any clues about the answer through formatting or order.
+For quizzes, each answer should be exactly the same number of words (and characters, if possible). Build quiz components to shuffle the answer options at render time so the displayed order is not fixed in the markup; do not rely on prose instructions or fixed option order to hide the answer. Don't give the user any clues about the answer through formatting or order.
 
 ## Acquiring Wisdom
 

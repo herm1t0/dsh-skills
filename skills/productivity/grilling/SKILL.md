@@ -29,7 +29,7 @@ Each round the user answers reshapes the tree: settled decisions push the fronti
 
 Finding _facts_ is your job, never the user's. When a frontier question needs a fact from the environment (filesystem, tools, etc.), dispatch a sub-agent with a fresh context window to find it; don't ask the user for anything you could look up yourself. The _decisions_ are the user's: put each to them and wait.
 
-Some questions cannot be settled by talking, especially how something should look or feel. When an answer needs something concrete to react to, stop grilling and call the `skill` tool for "prototype", then return to the question with what you learned.
+Some questions are **ungrillable**: conversation cannot settle them, especially how something should look or feel. When an answer needs something concrete to react to, stop grilling and call the `skill` tool for "prototype", then return to the question with what you learned.
 
 There is no fixed question or round cap. If the user asks to wrap up or stop, stop asking and summarize the shared understanding so far, naming what remains open.
 

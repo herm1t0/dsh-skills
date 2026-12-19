@@ -27,7 +27,7 @@ What accumulates in that directory:
 
 | Path | What it holds |
 | --- | --- |
-| `MISSION.md` | Why you are learning this. Every other file depends on it. If it is missing, the first thing `teach` does is interview you until it isn't |
+| `MISSION.md` | Why you are learning this. Every other file depends on it. If it is missing, `teach` interviews you about why you want to learn this before choosing lessons |
 | `RESOURCES.md` | The vetted sources it teaches from, split into Knowledge and Wisdom (communities) |
 | `lessons/*.html` | The numbered lessons: the primary unit of teaching |
 | `reference/*.html` | Compressed cheat-sheets, algorithms, glossaries: the documents you return to |
@@ -35,7 +35,7 @@ What accumulates in that directory:
 | `assets/*` | Reusable components, starting with a shared stylesheet, so the lessons look like one course |
 | `NOTES.md` | Your stated teaching preferences |
 
-All of it lands in the directory you ran `/teach` in.
+All of it lands in the confirmed teaching workspace.
 
 ## Storage strength, not fluency
 
@@ -55,8 +55,8 @@ Lessons are built from **components** in `assets/`: stylesheets, quiz widgets, s
 
 ## Common questions
 
-**Where does it put the files? Mine ended up in `~/.claude/skills`.**
-In the directory you ran `/teach` in ([#377](https://github.com/mattpocock/skills/issues/377)).
+**Where does it put the files?**
+In the dedicated teaching workspace you confirmed before anything was written ([#377](https://github.com/mattpocock/skills/issues/377)).
 
 **Do I stay in one session, or start a new one per lesson?**
 All three approaches work: staying in the same session, re-invoking `/teach` in a new session, or opening a new session in the same folder. Each lesson is its own invocation. The course state lives in the folder, not in the conversation. Common practice is to open a fresh session in the workspace and say `/teach next lesson for <topic>`.
@@ -65,7 +65,7 @@ All three approaches work: staying in the same session, re-invoking `/teach` in 
 You don't, on the skill's word alone. You read the primary sources. `teach` is not reliable enough to trust unchecked, and no skill built on an LLM is. The grounding (`RESOURCES.md`, citations in every lesson, one recommended primary source per lesson) makes it cheap to check a lesson. It does not remove the need to check. This failure has happened: one user learning a 2x2 Rubik's cube got made-up move sequences that don't solve it. In a case like that, check the model, the harness, the effort setting, and the source. Risk is highest in procedural domains with precise notation, and lowest where the output is immediately verifiable, like code you can run.
 
 **The correct quiz answer is always the first option.**
-`teach` requires quiz components to shuffle the answer options at render time, so position cannot carry the clue. Each answer should still use the same number of words (and characters where possible), so wording does not give the answer away either.
+`teach` requires quiz components to shuffle the answer options at render time, so position is not a reliable clue. Each answer should still use the same number of words (and characters where possible), so wording does not give the answer away either.
 
 **It assumed I already knew things, and used terms it never defined.**
 For a new workspace, `teach` asks about your prior knowledge and the gaps you already know you have before choosing the first lesson. Correct the level out loud when a lesson misses, because the correction becomes a learning record and steers the next one.

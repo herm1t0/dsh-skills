@@ -361,6 +361,8 @@ test("user-invoked commands stay human actions and the router tracks the archite
   assert.match(router, /report-first path/i);
   assert.match(router, /one candidate per session/i);
   assert.match(router, /improve-codebase-architecture[\s\S]{0,700}\/to-spec/i);
+  assert.match(router, /stop the interview[\s\S]{0,120}\/prototype[\s\S]{0,100}return to the question/i);
+  assert.match(router, /dedicated teaching workspace[\s\S]{0,80}confirms with you before writing/i);
 });
 
 test("grilling stops for prototypes, follows the user's cadence, and lets answers reopen branches", () => {

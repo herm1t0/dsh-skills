@@ -12,6 +12,6 @@ The summary should cover the goal, current state, decisions already made, next s
 
 Include a "suggested skills" section naming the model-invocable skills the next agent should call with the lowercase `skill` tool, one name per call. Mention user-invoked skills by `/name` for the human only.
 
-Launch a fresh DSH `subagent`, not `subagent_fork`, so it starts with a fresh context window instead of inheriting this conversation. Call `subagent` with a descriptive `name` such as "Fix login bug", a short `description`, and the complete handoff summary as `prompt`.
+Launch a fresh DSH `subagent`, not `subagent_fork`, so it starts with a fresh context window instead of inheriting this conversation. Call it with a descriptive `name` in lowercase kebab-case, such as `fix-login-bug`, a short `description`, and the complete handoff summary as `prompt`.
 
-Do not use `subagent_fork`: it inherits this conversation instead of using the handoff summary. The subagent runs asynchronously. Tell the user its descriptive name and that DSH will notify this session when it completes, then end your turn instead of waiting.
+The subagent runs asynchronously. Tell the user its descriptive name and that DSH will notify this session when it completes, then end your turn instead of waiting.

@@ -54,6 +54,14 @@ function readFrontmatter(content) {
   return doc.toJS();
 }
 
+function bucketSkillNames(bucket) {
+  const root = join(repoRoot, "skills", bucket);
+  return readdirSync(root, { withFileTypes: true })
+    .filter((entry) => entry.isDirectory())
+    .map((entry) => entry.name)
+    .sort();
+}
+
 test("promoted instructions contain none of the known stale DSH wording", () => {
   for (const directory of skillDirectories()) {
     for (const path of markdownFiles(directory)) {
@@ -454,10 +462,7 @@ test("non-promoted skills have valid DSH metadata and matching flat catalogs", (
 
   for (const bucket of ["in-progress", "misc"]) {
     const root = join(repoRoot, "skills", bucket);
-    const directories = readdirSync(root, { withFileTypes: true })
-      .filter((entry) => entry.isDirectory())
-      .map((entry) => entry.name)
-      .sort();
+    const directories = bucketSkillNames(bucket);
     const catalog = readFileSync(join(root, "README.md"), "utf8");
     const entries = [
       ...catalog.matchAll(/^- \*\*\[([^\]]+)\]\(\.\/([^/]+)\/SKILL\.md\)\*\*: (.+)$/gm),
@@ -528,8 +533,10 @@ test("handoff-to-subagent uses a fresh named DSH subagent without Claude backgro
   assert.match(handoff, /If the user passed an argument/i);
   assert.match(handoff, /fresh DSH `subagent`|fresh `subagent`/i);
   assert.match(handoff, /`subagent_fork`/);
-  assert.match(handoff, /(?:Do not|Never|Avoid)[^.\n]*`subagent_fork`/i);
+  assert.match(handoff, /(?:not|avoid|never|do not use)[^.\n]*`subagent_fork`/i);
   assert.match(handoff, /descriptive `name`/i);
+  assert.match(handoff, /`fix-login-bug`/);
+  assert.doesNotMatch(handoff, /"Fix login bug"/);
   assert.match(handoff, /summary[\s\S]{0,120}`prompt`|`prompt`[\s\S]{0,120}summary/i);
   assert.match(handoff, /fresh context window/i);
 });
@@ -582,15 +589,22 @@ test("scaffold-exercises creates directories portably and keeps its lint prerequ
 });
 
 test("misc catalog contains only maintained skills and the unsafe Claude hook package is gone", () => {
-  const directories = readdirSync(join(repoRoot, "skills", "misc"), { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
-    .map((entry) => entry.name)
-    .sort();
-
-  assert.deepEqual(directories, ["migrate-to-shoehorn", "scaffold-exercises"]);
+  assert.deepEqual(bucketSkillNames("misc"), ["migrate-to-shoehorn", "scaffold-exercises"]);
   assert.equal(
     existsSync(join(repoRoot, ".out-of-scope", "frozen-misc-skills.md")),
     false,
     "the old frozen-misc policy must be removed",
   );
+  assert.doesNotMatch(
+    readFileSync(join(repoRoot, "SCOPE.md"), "utf8"),
+    /frozen-misc-skills\.md/,
+    "SCOPE.md must not link to the removed frozen-misc policy",
+  );
+  for (const template of ["bug.yml", "idea.yml"]) {
+    assert.doesNotMatch(
+      readFileSync(join(repoRoot, ".github", "ISSUE_TEMPLATE", template), "utf8"),
+      /frozen-misc-skills\.md|misc\/` skills are frozen|Bugs in `skills\/misc\/` are not fixed/i,
+      `${template} must not describe misc skills as frozen`,
+    );
+  }
 });

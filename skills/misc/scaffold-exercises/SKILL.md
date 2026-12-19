@@ -5,7 +5,7 @@ description: Create exercise directory structures with sections, problems, solut
 
 # Scaffold Exercises
 
-Create exercise directory structures that pass the AI Hero exercises linter. This skill assumes the target repository provides its repository-specific lint command: `pnpm ai-hero-cli internal lint`. If that command is not available in the repository, ask the user for the correct lint command before continuing.
+Create exercise directory structures that pass the AI Hero exercises linter. This skill assumes the target repository provides its repository-specific lint command: `pnpm ai-hero-cli internal lint`. If that command is not available in the repository, ask the user for the correct lint command and use it in place of the command below.
 
 ## Directory naming
 
@@ -46,12 +46,12 @@ If the subfolder has code, it also needs a `main.ts` (>1 line). But for stubs, a
 1. **Parse the plan** - extract section names, exercise names, and variant types
 2. **Create directories** - use the available filesystem or file tool to create each full directory path, rather than relying on shell-specific flags or brace expansion
 3. **Create stub readmes** - one `readme.md` per variant folder with a title
-4. **Run lint** - `pnpm ai-hero-cli internal lint` to validate
+4. **Run lint** - run the repository lint command above to validate
 5. **Fix any errors** - iterate until lint passes
 
 ## Lint rules summary
 
-The linter (`pnpm ai-hero-cli internal lint`) checks:
+The linter (the repository lint command above) checks:
 
 - Each exercise has subfolders (`problem/`, `solution/`, `explainer/`)
 - At least one of `problem/`, `explainer/`, or `explainer.1/` exists
@@ -86,8 +86,6 @@ Section 05: Memory Skill Building
 - 05.02 Short-term Memory (explainer + problem + solution)
 - 05.03 Long-term Memory
 ```
-
-Create:
 
 Create these directories, one full path at a time:
 

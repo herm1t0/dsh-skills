@@ -24,7 +24,7 @@ The line between `research` and `grill-with-docs` is the **shelf life of what co
 
 The reading runs as a **background agent**. You keep working while it follows each claim to its primary source, writes one Markdown file, and reports back. Research is legwork you delegate, not thinking you outsource. You get a document to grill, plan, or design against, and you still make the decision.
 
-Nothing stops the background agent from spawning another background agent of its own. This is the skill's best-documented problem.
+The skill tells the research subagent to do the work directly: it does not delegate again or spawn additional agents. That restriction matters because a nested research agent can fan out silently and multiply the cost.
 
 The repo decides where the file goes, not the skill. It follows whatever convention already exists for notes. If there is none, it picks a sensible place and tells you where. It writes one file per run.
 
@@ -32,9 +32,9 @@ The repo decides where the file goes, not the skill. It follows whatever convent
 
 **It spawned a second research agent. Is that meant to happen?**
 
-No. This is an open bug, [issue #530](https://github.com/mattpocock/skills/issues/530). The skill tells its caller to spin up a background agent but does not restrict the agent type. So the caller spawns a `general-purpose` agent, which has the `Agent` tool and the same instructions, and follows them again. One reporter measured a single research task costing roughly 450k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) across three overlapping runs, and the duplicate finished half an hour later where the user could not see it. It also happens outside Claude Code. Users confirmed the same nesting in Codex with GPT-5.6-sol. There is no shipped fix. Users have patched their own installed copy with a line telling an agent that is already a [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) to do the work itself, That helps, but it is only an instruction, not a structural fix. After you invoke the skill, watch your background task list and stop the duplicate.
+No. This was an open bug, [issue #530](https://github.com/mattpocock/skills/issues/530), because the skill told its caller to spin up a background agent without restricting the agent type. A `general-purpose` agent could follow the same instructions again. One reporter measured a single research task costing roughly 450k [tokens](https://www.aihero.dev/ai-coding-dictionary/token) across three overlapping runs, and the duplicate finished half an hour later where the user could not see it. It also happened outside Claude Code. The skill now tells the research [subagent](https://www.aihero.dev/ai-coding-dictionary/subagent) to do the work directly and not delegate again or spawn additional agents. That is still an instruction rather than a structural guard, so after you invoke the skill, watch your background task list and stop any duplicate.
 
-The opposite failure also happens. If your own global instructions forbid an agent from re-delegating work, the background agent declines the task, and the skill does nothing without telling you.
+The opposite failure also happened: if your own global instructions forbid an agent from re-delegating work, the background agent declined the task and the skill did nothing. The skill now provides a fallback: when subagents are unavailable or forbidden, do the research directly in this session using the same primary-source, citation, and output rules.
 
 **Where should the file live, and should I commit it?**
 
@@ -54,7 +54,7 @@ You can, and a two-line prompt saying exactly that was the practice this skill r
 
 **When does it stop reading?**
 
-The skill has no stopping criterion. This shows up as two complaints that look opposite but have the same cause: agents that go far too deep, and agents that cover a topic broadly but miss the one detail that mattered. One practitioner put it as "deep-research skills are a bit too deep sometimes. And telling an agent to research usually results in missing crucial details." You have to set the scope. A narrow, answerable question (one API, one behaviour, one version claim) comes back far better than "research X".
+The skill now tells the researcher to keep the question narrow (one API, one behaviour, one version claim) and stop once that question is answered and the cited file is written, rather than drifting into an unbounded survey. This addresses two complaints that look opposite but had the same cause: agents that went far too deep, and agents that covered a topic broadly but missed the one detail that mattered. One practitioner put it as "deep-research skills are a bit too deep sometimes. And telling an agent to research usually results in missing crucial details." A narrow, answerable question comes back far better than "research X".
 
 **`/wayfinder` created research tickets. Do I resolve those myself?**
 

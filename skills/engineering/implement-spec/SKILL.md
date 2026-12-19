@@ -22,7 +22,7 @@ Communication to and from subagents should be sparse. Communicate primarily thro
 
 ## Steps
 
-1. Read the spec and tickets to understand the task graph. Confirm the spec or tickets name the required seams for each ticket. If a ticket does not name its seams, agree and record them before dispatching that ticket; do not let an implementer choose a seam on its own.
+1. Read the spec and tickets to understand the task graph. The spec and every ticket must name the required seams. If any is missing, agree the seam and add it to the spec or ticket before dispatching that ticket; do not let an implementer choose a seam on its own.
 
 2. (optional) Use an **exploration subagent** to conduct any exploration required by the tickets - relevant codebase files or external documentation. Ensure the exploration subagent can save files - it should save its markdown notes in a directory outside the repo, accessible by all future subagents. This lets **implementer subagents** focus on implementation rather than exploration.
 

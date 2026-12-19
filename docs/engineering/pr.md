@@ -28,7 +28,7 @@ The door call is the leading idea. It changes "is this safe to merge?" from a gu
 
 **Can I trust the agent's own door call?**
 
-Not blindly, and that is the point of stating it. The agent that wrote the change is the one grading it, so be most suspicious when it says "two-way, small blast radius". The diff also often hides whether a change can be reversed. As one user put it, "rolling back a commit won't unsend a batch of emails", and a flagged rollout stays two-way only until the first write lands in the new format. The skill gives the agent a definition (destructive actions and hard-to-reverse decisions are one-way), not a checklist, so check the Merge Danger line most carefully. Two things help: make sure the agent has the [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) or [spec](https://www.aihero.dev/ai-coding-dictionary/spec) in front of it, not just the diff, and write down the changes your repo always treats as one-way (schema migrations, anything that ships outward or deletes) where the agent will read them before it makes the call.
+Not blindly, and that is the point of stating it. The agent that wrote the change is the one grading it, so be most suspicious when it says "two-way, small blast radius". The diff also often hides whether a change can be reversed. As one user put it, "rolling back a commit won't unsend a batch of emails", and a flagged rollout stays two-way only until the first write lands in the new format. The skill gives the agent a definition (destructive actions and hard-to-reverse decisions are one-way), not a checklist, so check the Merge Danger line most carefully. The skill now tells the agent to ground the call in three sources: the originating [ticket](https://www.aihero.dev/ai-coding-dictionary/ticket) or [spec](https://www.aihero.dev/ai-coding-dictionary/spec), the repository's own irreversible-change rules (from `AGENTS.md`, repository docs, or migration and deployment guidance), and the change itself. Write down the changes your repo always treats as one-way (schema migrations, anything that ships outward or deletes) where the agent will read them before it makes the call.
 
 **Does it open the PR for me?**
 
@@ -40,7 +40,7 @@ The skill is designed to prevent that, but it can still happen. Users' complaint
 
 **My repo already has a PR template. Which one wins?**
 
-Neither, by default. `pr` has its own template and does not look for `.github/pull_request_template.md` or anything like it. Several users asked for the skill to use the repo's template. If you do nothing, the agent has two competing instructions for the same document. Settle it in your repo's agent docs, for example by filling the repo template and putting Summary, Evidence and Merge Danger under it.
+The repository's own pull request template wins for the outer structure. When one exists, `pr` fills it in and puts the required Summary, Evidence, and Merge Danger sections inside it. When no repository template exists, the template in `pr` is the single source of truth. Either way, the three sections are required, so the two are not competing instructions.
 
 **Is the output HTML? Why doesn't the Mermaid diagram render?**
 

@@ -58,7 +58,7 @@ The recommended answer is to turn off Claude Code's built-in skills: set `"disab
 
 **Its sub-agents keep invoking `/code-review` again and spawn more agents.**
 
-This is a known open bug. Several people have reproduced it, in more than one harness. The Standards and Spec prompts do not forbid delegation, so a sub-agent can find the skill again and fan out again. One report reached more than 50 agents. The fix people have applied on forks is one line appended to both sub-agent briefs: "Do not invoke `/code-review` or spawn additional agents: perform this review directly." Some prefer to handle it at the harness level so every skill inherits the guard. Neither is in the shipped skill yet. If you run this unattended, watch the agent count.
+This was a known open bug, and the fix is now shipped in both sub-agent briefs: "Do not invoke `/code-review` or spawn additional agents. Perform this review directly." Each reviewer is explicitly told not to delegate again, so a sub-agent cannot find the skill again and fan out. If you still see fan-out, check that you are running the current skill.
 
 **Should I run it in the same [session](https://www.aihero.dev/ai-coding-dictionary/session) that wrote the code?**
 
@@ -70,11 +70,11 @@ Both work, and the skill does not decide for you. Per-ticket keeps each diff sma
 
 **Can I trust the findings?**
 
-Not without checking. Sub-agent output is a hypothesis, not evidence. One team reported a dozen breaking changes that prose-based reviews had missed. The skill combines the two reports as they are, or lightly cleaned. It does not re-verify each claim against the files, so a finding can cite the wrong location or overstate an impact. Read the citation on each finding before you act on it. The skill requires every finding to carry a citation (a standards rule, a smell plus its hunk, or a spec line), and that is what makes the findings checkable.
+Not without checking. Sub-agent output is a hypothesis, not evidence. One team reported a dozen breaking changes that prose-based reviews had missed. The skill combines the two reports, and now tells the agent to treat every finding as a hypothesis: before acting on any finding, read the cited hunk or spec line and check it against the current code or spec. Discard or correct anything that does not survive that reading. Every finding carries a citation (a standards rule, a smell plus its hunk, or a spec line), which is what makes it checkable.
 
 **Why does it find new problems every single time I run it?**
 
-Each fix adds new code to review, and the judgement-call half of the Standards axis gives different results from run to run. One reader described the loop: "/code-review and /improve-code-architecture always find new stuff every time. I implement fixes, rerun these skills, and again and again." There is no convergence guarantee. Treat a pass as a list of leads. Act on the ones with a cited rule behind them, then stop. Do not run it in a loop until it comes back clean, because it never will.
+Each fix adds new code to review, and the judgement-call half of the Standards axis gives different results from run to run. One reader described the loop: "/code-review and /improve-code-architecture always find new stuff every time. I implement fixes, rerun these skills, and again and again." There is no convergence guarantee. The skill now states that one review pass is the unit of work: act on the findings that hold up, fix them, and stop. Do not run it in a loop until it comes back clean, because it never will.
 
 **Does it review my uncommitted work?**
 
@@ -85,6 +85,8 @@ Yes. It reviews everything since the merge-base with your fixed point: commits, 
 - It refuses to start on a bad ref or an empty diff, before any sub-agent is spawned.
 - The report arrives as two separate blocks under `## Standards` and `## Spec`, not one merged list.
 - Every Standards finding names either a rule in one of your repo's files or one of the twelve smells, with the hunk quoted; every Spec finding quotes a line of the spec.
+- Both reviewers are told not to invoke `/code-review` or spawn additional agents.
+- Acting on a finding starts with reading its cited hunk or spec line.
 - The closing summary gives a worst issue per axis and declines to pick an overall winner.
 - With no spec available, the Spec block says so instead of listing requirements it inferred from the code.
 

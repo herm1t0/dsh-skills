@@ -53,7 +53,7 @@ A list of implementation decisions that were made. This can include:
 - The modules that will be built/modified
 - The interfaces of those modules that will be modified
 - Technical clarifications from the developer
-- Architectural decisions
+- Non-durable design choices that do not warrant an ADR
 - Schema changes
 - API contracts
 - Specific interactions

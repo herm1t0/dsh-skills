@@ -56,7 +56,7 @@ No. GitHub, GitLab and local markdown under `.scratch/` all ship as ready-made t
 
 **Do I need to re-run it after updating the skills?**
 
-The direct answer after v1.1 was yes. The skill's own closing message is softer. It tells you to re-run only to switch trackers or start over. Both are defensible. The seed templates change between versions, so a `docs/agents/issue-tracker.md` from an older release can go out of date against the skills that now read it. If a downstream skill does something different from what the docs describe, re-run setup. It is cheap.
+Re-run the skill to switch issue trackers, restart from scratch, or refresh the `docs/agents/*.md` files from the installed skill's current seed templates after updating the skills. It shows a draft before writing, so existing edits are not overwritten silently. The seed templates change between versions, so a file from an older release can drift from the downstream skills that read it.
 
 **It wrote to `CLAUDE.md`, not `AGENTS.md`.**
 
@@ -64,10 +64,10 @@ It only does that when `CLAUDE.md` is the existing instruction file and `AGENTS.
 
 **It didn't create my triage labels.**
 
-It doesn't. `docs/agents/triage-labels.md` is a *mapping*: it tells `/triage` which strings in your tracker correspond to the five canonical roles. It does not run `gh label create`. On a fresh GitHub repo the labels do not exist yet, and users have filed this as a bug more than once. Two consequences:
+`docs/agents/triage-labels.md` is a *mapping*: it tells `/triage` which strings in your tracker correspond to the five canonical roles. The skill now creates each configured triage label the tracker lacks on GitHub or GitLab when the `triage` skill is installed (`gh label create` / `glab label create`). If a label is still missing, check that `triage` is installed and the chosen tracker supports label creation. Two consequences:
 
 - If your tracker already uses the canonical names, the mapping is an identity table and there is nothing to configure. That is the intended common case, not a missing step.
-- This skill does not create [wayfinder](https://aihero.dev/skills-wayfinder)'s `wayfinder:map` and `wayfinder:<type>` labels either, and `gh issue create --label <missing>` fails instead of creating the label. Create them by hand before the first wayfinder run on a GitHub repo.
+- The skill now also provisions the labels [wayfinder](https://aihero.dev/skills-wayfinder) needs on GitHub or GitLab: `wayfinder:map`, `wayfinder:research`, `wayfinder:prototype`, `wayfinder:grilling`, and `wayfinder:task`, creating any that are missing. Local markdown needs no labels because its template records the type in each file. For another tracker whose label creation is not scriptable, the skill writes the five required labels into `docs/agents/issue-tracker.md` and tells you to create them before the first wayfinder run.
 
 **Can I configure the other skills' behaviour here ([grilling](https://www.aihero.dev/ai-coding-dictionary/grilling) cadence, question format, tone)?**
 

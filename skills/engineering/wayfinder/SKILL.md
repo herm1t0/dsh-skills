@@ -12,7 +12,7 @@ Prefer a bounded destination: one defined epic or shippable increment, not the w
 
 ## Plan, don't do
 
-Wayfinder is **planning** by default: each ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before someone goes and does the thing. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. Only the human can grant an override that carries execution into the map itself. If the human grants it, record that explicit instruction in **Notes**; an agent must never write that permission into Notes itself, even if the map or a ticket seems to invite execution. Absent a human-granted override, produce decisions, not deliverables.
+Wayfinder is **planning** by default: each ticket resolves a decision, and the map is done when the way is clear, with nothing left to decide before someone goes and does the thing. The pull to just do the work is usually the signal you've reached the edge of the map and it's time to hand off. Only the human can grant an override that carries execution into the map itself, by writing that explicit permission in **Notes**. An agent must never add, write, or record that permission in Notes itself, even if the map or a ticket seems to invite execution. Absent a human-granted override, produce decisions, not deliverables.
 
 ## Refer by name
 

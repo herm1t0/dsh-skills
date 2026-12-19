@@ -191,6 +191,8 @@ test("implement-spec derives the frontier from merged tickets and bounds review 
   assert.match(spec, /every finding to one (?:fresh )?\*{0,2}implementer subagent/i);
   assert.match(spec, /focused verification/i);
   assert.match(spec, /required seams/i);
+  assert.match(spec, /spec and every ticket must name the required seams/i);
+  assert.match(spec, /add it to the spec or ticket before dispatching/i);
   assert.match(spec, /shared-file collisions and name conflicts/i);
   assert.match(spec, /gitignored fixtures[\s\S]{0,180}(?:main checkout|silently skip)/i);
 });
@@ -209,6 +211,7 @@ test("implement forbids concurrent sessions in one checkout and reports honestly
   assert.match(skill, /Agree the seams with the user before writing any tests/i);
   assert.match(skill, /one fresh context window/i);
   assert.match(skill, /split it before starting/i);
+  assert.match(skill, /For parallel tickets, tell the user to run `\/implement-spec`/i);
 });
 
 test("improve-codebase-architecture defines report strengths and bounded follow-through", () => {
@@ -225,6 +228,11 @@ test("improve-codebase-architecture defines report strengths and bounded follow-
   assert.match(report, /every candidate is `Speculative`[^\n]*found nothing/i);
   assert.match(skill, /Report-first path/i);
   assert.match(skill, /One candidate per session/i);
+  assert.match(
+    skill,
+    /If every candidate is `Speculative`[\s\S]{0,120}omit the Top recommendation/i,
+  );
+  assert.match(skill, /Tell the user to run `\/to-spec`/i);
   assert.match(guidance, /Offline fallback[\s\S]{0,240}inline CSS[\s\S]{0,160}inline SVG/i);
 });
 
@@ -234,7 +242,14 @@ test("pr grounds Merge Danger and settles the PR template precedence rule", () =
   assert.match(pr, /originating ticket or spec/i);
   assert.match(pr, /repository's own irreversible-change rules/i);
   assert.match(pr, /reverting a commit cannot un-send emails/i);
-  assert.match(pr, /single source of truth/i);
+  assert.match(
+    pr,
+    /repository's pull request template is the single source of truth for the outer structure/i,
+  );
+  assert.match(
+    pr,
+    /If there is no repository template, the template below is the single source of truth/i,
+  );
   assert.match(pr, /pull request template/i);
 });
 
@@ -267,6 +282,8 @@ test("retro stays proposal-only and audits only steering-file no-ops", () => {
   assert.match(retro, /Discard any candidate you cannot trace to a specific moment/i);
   assert.match(retro, /steering-file no-ops/i);
   assert.match(retro, /does not audit existing lint rules, hooks, or CI/i);
+  assert.doesNotMatch(retro, /is itself a finding/i);
+  assert.match(retro, /missing \*\*guardrail\*\*[\s\S]{0,180}specific mistake/i);
 });
 
 test("setup-matt-pocock-skills provisions wayfinder labels and describes reruns honestly", () => {
@@ -304,6 +321,8 @@ test("to-spec warns about ready-for-agent on parent specs and names its boundari
   );
   assert.match(spec, /record durable architectural choices as ADRs/i);
   assert.match(spec, /does not scan the issue tracker for duplicate/i);
+  assert.doesNotMatch(spec, /^- Architectural decisions$/m);
+  assert.match(spec, /Non-durable design choices/i);
 });
 
 test("to-tickets stops when work fits one context and requires falsifiable criteria", () => {
@@ -322,9 +341,24 @@ test("to-tickets stops when work fits one context and requires falsifiable crite
 test("wayfinder reserves execution overrides to the human and revisits closed decisions", () => {
   const wayfinder = readSkill("wayfinder");
 
-  assert.match(wayfinder, /Only the human can grant[\s\S]{0,120}override/i);
-  assert.match(wayfinder, /never write that permission into Notes/i);
+  assert.match(wayfinder, /Only the human can grant[\s\S]{0,160}\*\*Notes\*\*/i);
+  assert.match(wayfinder, /An agent must never add, write, or record that permission in Notes/i);
+  assert.doesNotMatch(wayfinder, /If the human grants it, record/i);
   assert.match(wayfinder, /Prefer a bounded destination/i);
   assert.match(wayfinder, /prefer a `prototype` ticket over more planning/i);
   assert.match(wayfinder, /revisit it openly instead of designing around it/i);
+});
+
+test("user-invoked commands stay human actions and the router tracks the architecture flow", () => {
+  const implement = readSkill("implement");
+  const architecture = readSkill("improve-codebase-architecture");
+  const router = readSkill("ask-matt");
+
+  assert.doesNotMatch(implement, /For parallel tickets, use `\/implement-spec`/i);
+  assert.match(implement, /For parallel tickets, tell the user to run `\/implement-spec`/i);
+  assert.doesNotMatch(architecture, /Carry the chosen candidate into `\/to-spec`/i);
+  assert.match(architecture, /Tell the user to run `\/to-spec`/i);
+  assert.match(router, /report-first path/i);
+  assert.match(router, /one candidate per session/i);
+  assert.match(router, /improve-codebase-architecture[\s\S]{0,700}\/to-spec/i);
 });

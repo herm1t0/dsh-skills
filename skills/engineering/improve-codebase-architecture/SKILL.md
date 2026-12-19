@@ -51,7 +51,7 @@ For each candidate, render a card with:
 - **Before / After diagram**: side-by-side, custom-drawn, illustrating the shallowness and the deepening
 - **Recommendation strength**: one of `Strong`, `Worth exploring`, `Speculative`, rendered as a badge
 
-End the report with a **Top recommendation** section: which candidate you'd tackle first and why.
+If at least one candidate is not `Speculative`, end the report with a **Top recommendation** section: which candidate you'd tackle first and why. If every candidate is `Speculative`, the report has found nothing: say so plainly and omit the Top recommendation.
 
 **Use GLOSSARY.md vocabulary for the domain, and the `codebase-design` skill's vocabulary for the architecture.** If `GLOSSARY.md` defines "Order," talk about "the Order intake module," not "the FooBarHandler," and not "the Order service."
 
@@ -63,7 +63,7 @@ Do NOT propose interfaces yet. After the file is written, ask the user: "Which o
 
 **Report-first path.** If the user asked for the report without grilling (for example, "don't grill me, just show the report"), stop after presenting the report. Do not load `grilling` or start an interview.
 
-**One candidate per session.** Once the user picks a candidate, work only that candidate; do not grind through several candidates in one conversation. Carry the chosen candidate into `/to-spec` or a ticket, and leave the rest for separate sessions.
+**One candidate per session.** Once the user picks a candidate, work only that candidate; do not grind through several candidates in one conversation. Tell the user to run `/to-spec`, or turn the chosen candidate into a ticket, and leave the rest for separate sessions.
 
 ### 3. Grilling loop
 

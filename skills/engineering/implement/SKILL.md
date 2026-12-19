@@ -6,7 +6,7 @@ disable-model-invocation: true
 
 Implement the work described by the user in the spec or tickets.
 
-Run one implement session per checkout. Never run two implement sessions concurrently in one checkout: they share one working directory, one index, and one HEAD, so one session can commit another's staged work, amend the wrong commit, or lose a stash. Stashes are shared across worktrees too. For parallel tickets, use `/implement-spec`.
+Run one implement session per checkout. Never run two implement sessions concurrently in one checkout: they share one working directory, one index, and one HEAD, so one session can commit another's staged work, amend the wrong commit, or lose a stash. Stashes are shared across worktrees too. For parallel tickets, tell the user to run `/implement-spec`.
 
 If the user passes a ticket reference, fetch it (and its spec, if any) from the issue tracker and state its title before starting. If the reference is ambiguous, ask.
 

@@ -54,6 +54,8 @@ The bundle inserts one separate host-level filesystem skill provider named `dsh-
 
 The 27 skills split into 16 user-invoked skills, hidden from the model catalog, and 11 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
 
+The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 27-skill catalog.
+
 ## User-invoked
 
 Reachable only when you type them as `/name` (`disable-model-invocation: true` in the skill's frontmatter).

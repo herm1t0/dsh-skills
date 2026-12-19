@@ -35,6 +35,16 @@ function mutateFile(root, path, mutate) {
   writeFileSync(file, mutate(readFileSync(file, "utf8")), "utf8");
 }
 
+function setCustomSkillDirs(root, expression) {
+  mutateFile(root, "cordis.patch.yml", (text) => {
+    const lines = text.split(/\r?\n/);
+    const index = lines.findIndex((line) => line.trimStart().startsWith("customSkillDirs:"));
+    assert.notEqual(index, -1, "cordis.patch.yml must define customSkillDirs");
+    lines[index] = `        customSkillDirs: !!js ${JSON.stringify(expression)}`;
+    return lines.join("\n");
+  });
+}
+
 function outputOf(result) {
   return `status: ${String(result.status)}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`;
 }
@@ -131,11 +141,9 @@ test("repository contract check rejects overriding the base filesystem provider"
 test("repository contract check rejects a custom skill root that is not package-anchored", (t) => {
   const root = copyRepo();
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
-  mutateFile(root, "cordis.patch.yml", (text) =>
-    text.replace(
-      /process\.getBuiltinModule\('node:path'\)\.join\(process\.getBuiltinModule\('node:path'\)\.dirname\(process\.getBuiltinModule\('node:module'\)\.createRequire\(baseUrl\)\.resolve\('dsh-skills\/package\.json'\)\), 'skills', 'engineering'\)/,
-      "process.getBuiltinModule('node:path').join(process.cwd(), 'skills', 'engineering')",
-    ),
+  setCustomSkillDirs(
+    root,
+    "[process.getBuiltinModule('node:path').join(process.cwd(), 'skills', 'engineering'), process.getBuiltinModule('node:path').join(process.cwd(), 'skills', 'productivity')]",
   );
 
   const result = runCheck(root, root);
@@ -144,15 +152,50 @@ test("repository contract check rejects a custom skill root that is not package-
   assert.match(result.stderr, /customSkillDirs\[0\]/);
 });
 
+test("repository contract check rejects relative package roots", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  setCustomSkillDirs(
+    root,
+    "['node_modules/dsh-skills/skills/engineering', 'node_modules/dsh-skills/skills/productivity']",
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject relative skill roots:\n${outputOf(result)}`);
+  assert.match(result.stderr, /customSkillDirs\[0\]/);
+  assert.match(result.stderr, /absolute/);
+});
+
+test("repository contract check rejects absolute roots outside the installed package", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  setCustomSkillDirs(
+    root,
+    JSON.stringify([
+      join(repoRoot, "skills", "engineering"),
+      join(repoRoot, "skills", "productivity"),
+    ]),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject checkout paths outside the installed package:\n${outputOf(result)}`);
+  assert.match(result.stderr, /customSkillDirs\[0\]/);
+  assert.match(result.stderr, /package-anchored|installed package/i);
+});
+
 test("repository contract check accepts the two package-anchored skill roots in either order", (t) => {
   const root = copyRepo();
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
   mutateFile(root, "cordis.patch.yml", (text) => {
-    const lines = text.split(/\r?\n/);
-    const first = lines.findIndex((line) => line.includes("'skills', 'engineering'"));
-    const second = lines.findIndex((line) => line.includes("'skills', 'productivity'"));
-    [lines[first], lines[second]] = [lines[second], lines[first]];
-    return lines.join("\n");
+    const updated = text.replace(/(return \[)([\s\S]*?)(\];)/, (_, start, body, end) => {
+      const swapped = body
+        .replaceAll("'engineering'", "'__SWAPPED_BUCKET__'")
+        .replaceAll("'productivity'", "'engineering'")
+        .replaceAll("'__SWAPPED_BUCKET__'", "'productivity'");
+      return `${start}${swapped}${end}`;
+    });
+    assert.notEqual(updated, text, "the patch must resolve both roots from one return list");
+    return updated;
   });
 
   const result = runCheck(root);

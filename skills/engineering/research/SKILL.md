@@ -3,7 +3,7 @@ name: research
 description: Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo. Use when the user wants a topic researched, docs or API facts gathered, or reading legwork delegated to a background agent.
 ---
 
-Delegate the reading to one fresh-context subagent, so you keep working while it reads.
+Delegate the reading to one fresh-context DSH `subagent`, so you keep working while it reads. It runs asynchronously: wait for its completion notice and collect its cited file before concluding.
 
 Its job:
 

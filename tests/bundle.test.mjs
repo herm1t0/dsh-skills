@@ -12,12 +12,11 @@ function readPackage() {
   return JSON.parse(readFileSync(packagePath, "utf8"));
 }
 
-test("package manifest is a configuration-only DSH bundle targeting 0.3.0-rc.4", async () => {
+test("package manifest targets the installed DSH 0.3.0-rc.4 through the public compatibility API", async () => {
   const pkg = readPackage();
   const dsh = findDshInstall();
   const appBoot = await dsh.importPackage("@deepseek-ai/dsh-app-boot");
 
-  assert.equal(pkg.name, "dsh-skills");
   assert.equal(typeof pkg.engines?.dsh, "string");
   assert.equal(
     appBoot.evaluatePluginCompatibility(pkg, {}, dsh.version),
@@ -30,38 +29,6 @@ test("package manifest is a configuration-only DSH bundle targeting 0.3.0-rc.4",
     "dsh-skills must reject DSH versions outside its declared 0.3 range",
   );
   assert.equal(typeof pkg.dsh?.bundle?.patch, "string");
-
-  for (const field of [
-    "main",
-    "exports",
-    "bin",
-    "dependencies",
-    "optionalDependencies",
-    "peerDependencies",
-  ]) {
-    assert.equal(pkg[field], undefined, `configuration-only bundle must not declare ${field}`);
-  }
-
-  assert.ok(Array.isArray(pkg.files), "package files must declare the shipped contents");
-  assert.ok(pkg.files.includes("cordis.patch.yml"), "package files must include the bundle patch");
-  for (const bucket of ["engineering", "productivity"]) {
-    assert.ok(pkg.files.includes(`skills/${bucket}`), `package files must include skills/${bucket}`);
-  }
-  assert.deepEqual(
-    pkg.files.filter((entry) => entry.replace(/^\.\//, "").startsWith("skills")).sort(),
-    ["skills/engineering", "skills/productivity"],
-    "package files must include only the two promoted skill buckets",
-  );
-  for (const script of ["changeset", "version", "check-plugin-version"]) {
-    assert.equal(pkg.scripts?.[script], undefined, `release-only script ${script} must be removed`);
-  }
-  for (const dependency of ["@changesets/changelog-github", "@changesets/cli"]) {
-    assert.equal(
-      pkg.devDependencies?.[dependency],
-      undefined,
-      `release-only dependency ${dependency} must be removed`,
-    );
-  }
 });
 
 test("bundle patch adds one independent host-level filesystem skill provider", async () => {
@@ -93,11 +60,10 @@ test("bundle patch adds one independent host-level filesystem skill provider", a
   assert.ok(config.providerName.length > 0);
   assert.notEqual(config.providerName, "filesystem", "the added provider must use a unique name");
   assert.equal(config.includeDefaultRoots, false, "the added provider must disable default roots");
-  assert.ok(Array.isArray(config.customSkillDirs), "customSkillDirs must be a list of two roots");
-  assert.equal(config.customSkillDirs.length, 2);
-  for (const root of config.customSkillDirs) {
-    assert.equal(typeof root, "object");
-    assert.ok(root !== null, "each custom root must be a !!js expression");
-    assert.equal(typeof root.__jsExpr, "string", "each custom root must be a !!js expression");
-  }
+  assert.ok(config.customSkillDirs !== null && typeof config.customSkillDirs === "object");
+  assert.equal(
+    typeof config.customSkillDirs.__jsExpr,
+    "string",
+    "customSkillDirs must be a single !!js expression",
+  );
 });

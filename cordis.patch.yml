@@ -2,13 +2,12 @@
 # The base skill-filesystem row stays untouched: Web disables it and mounts
 # scoped providers in presets, while a host-level provider contributes to every
 # preset scope. Both roots resolve from the installed dsh-skills package, never
-# from the process working directory.
+# from the process working directory. Resolve the package root once and map it
+# to the two promoted skill roots.
 - insert:
     - id: dsh-skills
       name: '@deepseek-ai/dsh-skill-filesystem'
       config:
         providerName: dsh-skills
         includeDefaultRoots: false
-        customSkillDirs:
-          - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-skills/package.json')), 'skills', 'engineering')"
-          - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-skills/package.json')), 'skills', 'productivity')"
+        customSkillDirs: !!js "(() => { const path = process.getBuiltinModule('node:path'); const root = path.dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('dsh-skills/package.json')); return [path.join(root, 'skills', 'engineering'), path.join(root, 'skills', 'productivity')]; })()"

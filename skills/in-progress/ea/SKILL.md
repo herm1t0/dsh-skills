@@ -20,7 +20,7 @@ When a task plainly recurs, offer the user a recurring job scheduled through DSH
 
 ### Procedures
 
-These procedures are internal reference files inside this skill's own directory, not separately invocable skills. To run one, read the matching file and follow it. When you delegate a procedure, give the subagent the actual path to its internal reference file in the brief and tell it to read that file.
+These procedures are internal references owned by this skill, not separately invocable skills. Each internal file points to the canonical plain reference under `references/procedures/`, so EA subagents can follow the procedure without reading a hidden user-invoked skill and without a duplicated copy of the body. To run one, read the matching internal file and follow its pointer. When you delegate a procedure, give the subagent the actual path to its internal reference file in the brief and tell it to read that file.
 
 - **Retro** ([retro procedure](./references/retro.md)): run a retro on about one in five of your subagents' sessions, including those an `implement-spec` run dispatches. Pick first the ones where something went wrong. Use the retro procedure's proposal-only end: present the candidates to the user, and pursue only the ones the user selects.
 - **Large chunks of work**: write a spec with the [to-spec procedure](./references/to-spec.md), break it into tickets with the [to-tickets procedure](./references/to-tickets.md), publish the spec and tickets to the issue tracker, then implement them with the [implement-spec procedure](./references/implement-spec.md).

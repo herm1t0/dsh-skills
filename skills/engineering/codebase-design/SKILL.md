@@ -7,7 +7,7 @@ description: Shared vocabulary for designing deep modules. Use when the user wan
 
 This skill is a **reference**, not a process or an autonomous driver. Answer the vocabulary or design question the user asked. Then stop: do not survey the codebase or refactor autonomously, and do not turn the vocabulary into a plan the user did not request.
 
-[DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md) is an optional tool, not an automatic next step. Do not fan out design-it-twice candidates unless the user chooses one and asks to explore alternatives for it. Only then confirm the brief with the user and spawn the fresh-context subagents it calls for.
+[DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md) is an optional tool, not an automatic next step. Do not fan out design-it-twice candidates unless the user chooses one and asks to explore alternatives for it. Only then confirm the brief with the user and start the fresh-context DSH `subagent` calls together; they run asynchronously, so wait for every completion notice and collect the results.
 
 Design **deep modules**: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface. Use this language and these principles wherever code is being designed or restructured. The aim is leverage for callers, locality for maintainers, and testability for everyone.
 
@@ -115,4 +115,4 @@ Good interfaces make testing natural:
 ## Going deeper
 
 - **Deepening a cluster given its dependencies**, see [DEEPENING.md](DEEPENING.md): dependency categories, seam discipline, and replace-don't-layer testing.
-- **Exploring alternative interfaces** only when the user chooses a candidate for it, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): spin up parallel sub-agents to design the interface several radically different ways, then compare on depth, locality, and seam placement.
+- **Exploring alternative interfaces** only when the user chooses a candidate for it, see [DESIGN-IT-TWICE.md](DESIGN-IT-TWICE.md): start parallel fresh-context DSH `subagent` calls together, wait for their completion notices, collect the designs, then compare on depth, locality, and seam placement.

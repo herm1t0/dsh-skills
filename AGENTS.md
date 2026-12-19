@@ -16,13 +16,15 @@ The promoted buckets are exactly `engineering/` and `productivity/`. Every skill
 
 ## Native bundle contract
 
-The package is `dsh-skills`, a configuration-only native DSH bundle targeting 0.3.0-rc.4 through `engines.dsh`. It has no runtime entry point, private provider, or runtime dependencies. Its `cordis.patch.yml` inserts one independent host-level filesystem skill provider named `dsh-skills` (`@deepseek-ai/dsh-skill-filesystem`) with `includeDefaultRoots: false` and exactly two `customSkillDirs` that resolve package-anchored to `skills/engineering` and `skills/productivity`. [ADR 0002](./.agents/adr/0002-ship-as-a-dsh-native-bundle.md) records why this shape was chosen.
+The package is `dsh-skills`, a configuration-only native DSH bundle targeting 0.3.0-rc.4 through `engines.dsh`. It has no runtime entry point, private provider, or runtime dependencies. Its `cordis.patch.yml` inserts one independent host-level filesystem skill provider named `dsh-skills` (`@deepseek-ai/dsh-skill-filesystem`) with `includeDefaultRoots: false` and exactly two `customSkillDirs` that resolve package-anchored to `skills/engineering` and `skills/productivity` from one `!!js` expression resolving the package root once. [ADR 0002](./.agents/adr/0002-ship-as-a-dsh-native-bundle.md) records why this shape was chosen.
 
 Keep the base `skill-filesystem` provider row untouched: Web disables it and presets mount their own scoped providers, while the added host-level provider contributes to every preset scope. Do not point the provider at the shared `skills/` parent because DSH scans skill roots only one level deep. Removing or replacing the added provider must not disable project-level, user-level, or DSH-bundled skills from other providers.
 
 ## Catalogs
 
 The top-level `README.md` lists exactly the 27 promoted skills, grouped into `User-invoked` and `Model-invoked`, with each skill name linked to its `SKILL.md`. Each bucket `README.md` lists every skill in that bucket with a one-line description and a link from the skill name to its `SKILL.md`. Promoted bucket catalogs group entries into `User-invoked` and `Model-invoked`; source-only bucket catalogs use flat lists whose entries end with `User-invoked.` or `Model-invoked.` to match frontmatter. Source-only skills never appear in the top-level catalog.
+
+Canonical procedure bodies shared by user-invoked commands and `ea` live as plain references under `references/procedures/` and ship through package `files`, outside the skill roots. Keep one canonical copy there. `ea` keeps small internal pointers under its own `references/` folder, and model workflows never load hidden user-invoked `SKILL.md` files.
 
 ## Invocation metadata
 

@@ -4,7 +4,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { mkdir, mkdtemp, readFile, realpath, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findDshInstall, isolatedDshEnvironment } from "./helpers/dsh.mjs";
 import {
@@ -25,12 +25,13 @@ function outputOf(result) {
   ].join("\n");
 }
 
-function runNode(args, { cwd, env, what }) {
-  const result = spawnSync(process.execPath, args, {
+function runProcess(command, args, { cwd, env, what, shell = false }) {
+  const result = spawnSync(command, args, {
     cwd,
     env,
     encoding: "utf8",
     timeout: 120000,
+    shell,
   });
   if (result.error !== undefined) {
     const reason = result.error.code === "ETIMEDOUT"
@@ -51,7 +52,23 @@ function runNode(args, { cwd, env, what }) {
   return result;
 }
 
-test("local checkout installs and exposes the 27-skill catalog in an isolated headless profile", async (t) => {
+function runNode(args, options) {
+  return runProcess(process.execPath, args, options);
+}
+
+function runNpm(args, options) {
+  const npmCli = process.env.npm_execpath;
+  if (typeof npmCli === "string" && npmCli.length > 0) {
+    return runProcess(process.execPath, [npmCli, ...args], options);
+  }
+  return runProcess(
+    process.platform === "win32" ? "npm.cmd" : "npm",
+    args,
+    { ...options, shell: process.platform === "win32" },
+  );
+}
+
+test("packed local checkout installs and exposes the 27-skill catalog in an isolated headless profile", async (t) => {
   const dsh = findDshInstall();
   const tempRoot = await mkdtemp(join(tmpdir(), "dsh-skills-installed-"));
   t.after(() => rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
@@ -79,11 +96,24 @@ test("local checkout installs and exposes the 27-skill catalog in an isolated he
     assert.equal(env[inherited], undefined, `${inherited} must be cleared for the isolated install`);
   }
 
+  const packed = runNpm(["pack", "--json", "--pack-destination", tempRoot], {
+    cwd: repoRoot,
+    env,
+    what: "npm pack",
+  });
+  const packedResult = JSON.parse(packed.stdout);
+  const packedFile = Array.isArray(packedResult)
+    ? packedResult[0]
+    : Object.values(packedResult)[0];
+  assert.ok(packedFile?.filename, "npm pack --json must report the packed filename");
+  const tarball = join(tempRoot, packedFile.filename);
+  assert.ok(existsSync(tarball), `npm pack must create ${tarball}`);
+
   const cli = join(dsh.dir, "lib", "bin.js");
-  runNode([cli, "plugin", "--profile", "headless", "add", repoRoot], {
+  runNode([cli, "plugin", "--profile", "headless", "add", tarball], {
     cwd: work,
     env,
-    what: "dsh plugin manager local install",
+    what: "dsh plugin manager packed local install",
   });
 
   const profileDir = join(env.DSH_HOME, "profiles", "headless");
@@ -112,6 +142,24 @@ test("local checkout installs and exposes the 27-skill catalog in an isolated he
     "the isolated profile must be headless",
   );
   const installedPackageRoot = await realpath(join(profileDir, "node_modules", "dsh-skills"));
+  const realProfileDir = await realpath(profileDir);
+  const installedRelativeToProfile = relative(realProfileDir, installedPackageRoot);
+  assert.ok(
+    installedRelativeToProfile.length > 0 &&
+      !installedRelativeToProfile.startsWith("..") &&
+      !isAbsolute(installedRelativeToProfile),
+    `the installed package must live inside the temporary profile, got ${installedPackageRoot}`,
+  );
+  const realRepoRoot = await realpath(repoRoot);
+  assert.notEqual(installedPackageRoot, realRepoRoot);
+  assert.ok(
+    !installedPackageRoot.startsWith(realRepoRoot + sep),
+    `the installed package must not resolve back to the checkout, got ${installedPackageRoot}`,
+  );
+  assert.ok(
+    existsSync(join(installedPackageRoot, "references", "procedures", "retro.md")),
+    "the installed package must include the shared plain procedure references",
+  );
 
   // The bundle must not replace or disable the base filesystem provider. A
   // sentinel in the isolated user home is visible only if that provider still

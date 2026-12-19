@@ -18,6 +18,7 @@
   },
   "files": [
     "cordis.patch.yml",
+    "references",
     "skills/engineering",
     "skills/productivity",
     "README.md",

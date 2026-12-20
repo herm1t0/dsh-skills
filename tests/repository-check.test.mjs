@@ -56,9 +56,9 @@ test("package test command runs the repository check, registry probe, and instal
 test("repository contract check passes on the current tree", () => {
   const result = runCheck(repoRoot);
   assert.equal(result.status, 0, `repository contract check failed:\n${outputOf(result)}`);
-  assert.match(result.stdout, /27 promoted/i);
+  assert.match(result.stdout, /28 promoted/i);
   assert.match(result.stdout, /16 user-invoked/i);
-  assert.match(result.stdout, /11 model-invoked/i);
+  assert.match(result.stdout, /12 model-invoked/i);
 });
 
 test("repository contract check rejects runtime dependencies in the package manifest", (t) => {

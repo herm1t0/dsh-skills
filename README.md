@@ -50,11 +50,11 @@ Every skill is user-invocable with `/name`. User-invoked skills are reachable on
 
 ## What ships
 
-The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 27 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
+The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 28 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
 
-The 27 skills split into 16 user-invoked skills, hidden from the model catalog, and 11 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
+The 28 skills split into 16 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
 
-The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 27-skill catalog.
+The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 28-skill catalog.
 
 ## User-invoked
 
@@ -89,6 +89,7 @@ Model- or user-reachable through the `skill` tool or `/name`.
 - **[codebase-design](./skills/engineering/codebase-design/SKILL.md)**: Shared discipline and vocabulary for designing deep modules: a lot of behaviour behind a small interface, placed at a clean seam, testable through that interface.
 - **[code-review](./skills/engineering/code-review/SKILL.md)**: Two-axis review of the diff since a fixed point: **Standards** (does it follow the repo's coding standards, plus a Fowler smell baseline?) and **Spec** (does it faithfully implement the originating issue/spec?), run as parallel subagents so neither pollutes the other.
 - **[pr](./skills/engineering/pr/SKILL.md)**: The shape a pull request body should take: a summary as the smallest visual that makes the change clear, before/after evidence that it works, and a merge-danger call (one-way or two-way door, plus blast radius).
+- **[close-issue](./skills/engineering/close-issue/SKILL.md)**: Close a completed ticket or spec with the standard evidence-backed record: land verified work, tick acceptance criteria, post the one closing comment, and close the issue.
 - **[wizard](./skills/engineering/wizard/SKILL.md)**: Generate an interactive bash wizard that walks a human through steps only they can perform: provisioning infrastructure, setting up credentials or CI secrets, walking an unfamiliar third-party dashboard, or running a one-off migration or cutover.
 - **[grilling](./skills/productivity/grilling/SKILL.md)**: Interview the user relentlessly about a plan, decision, or idea until every branch of the design tree is resolved. The reusable interview primitive behind `grill-me`, `grill-with-docs`, `triage`, `wayfinder` and `improve-codebase-architecture`.
 - **[writing-for-agents](./skills/productivity/writing-for-agents/SKILL.md)**: Writing documents for agents: skills, AGENTS.md, and any doc an agent reaches by a pointer.

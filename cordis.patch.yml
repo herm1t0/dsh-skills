@@ -1,4 +1,4 @@
-# Add the 27 promoted skills as a separate host-level filesystem provider.
+# Add the 28 promoted skills as a separate host-level filesystem provider.
 # The base skill-filesystem row stays untouched: Web disables it and mounts
 # scoped providers in presets, while a host-level provider contributes to every
 # preset scope. Both roots resolve from the installed dsh-skills package, never

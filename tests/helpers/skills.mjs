@@ -7,7 +7,8 @@ import { PROMOTED_BUCKETS } from "./catalog.mjs";
 
 export const repoRoot = fileURLToPath(new URL("../..", import.meta.url));
 export const promotedBuckets = Object.keys(PROMOTED_BUCKETS);
-export const procedureNames = ["implement-spec", "retro", "to-spec", "to-tickets"];
+export const procedureNames = ["close-issue", "implement-spec", "retro", "to-spec", "to-tickets"];
+export const userInvokedProcedureNames = ["implement-spec", "retro", "to-spec", "to-tickets"];
 
 export function skillDirectories() {
   return promotedBuckets.flatMap((bucket) => {

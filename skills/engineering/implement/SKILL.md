@@ -23,3 +23,5 @@ Never claim or close a ticket or tick an acceptance criterion unless it is actua
 Once done, commit your work to the current branch.
 
 Then call the `skill` tool with "code-review" to review all commits made in this session. Commit any fixes on top.
+
+Closing the issue is a separate explicit step. When the user asks to close it, call the `skill` tool with "close-issue". Do not push, tick acceptance criteria, post a closing comment, or close the issue on your own.

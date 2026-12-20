@@ -68,7 +68,7 @@ function runNpm(args, options) {
   );
 }
 
-test("packed local checkout installs and exposes the 27-skill catalog in an isolated headless profile", async (t) => {
+test("packed local checkout installs and exposes the 28-skill catalog in an isolated headless profile", async (t) => {
   const dsh = findDshInstall();
   const tempRoot = await mkdtemp(join(tmpdir(), "dsh-skills-installed-"));
   t.after(() => rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
@@ -160,6 +160,10 @@ test("packed local checkout installs and exposes the 27-skill catalog in an isol
     existsSync(join(installedPackageRoot, "references", "procedures", "retro.md")),
     "the installed package must include the shared plain procedure references",
   );
+  assert.ok(
+    existsSync(join(installedPackageRoot, "references", "procedures", "close-issue.md")),
+    "the installed package must include the canonical closing procedure",
+  );
 
   // The bundle must not replace or disable the base filesystem provider. A
   // sentinel in the isolated user home is visible only if that provider still
@@ -214,4 +218,12 @@ test("packed local checkout installs and exposes the 27-skill catalog in an isol
   assert.equal(result.tdd.provider, "dsh-skills");
   assert.deepEqual(result.tdd.invocation, { modelInvocable: true, userInvocable: true });
   assert.equal(result.tdd.hasTddHeading, true);
+
+  assert.ok(
+    result.closeIssue,
+    "the installed profile must load the close-issue skill body through its provider",
+  );
+  assert.equal(result.closeIssue.provider, "dsh-skills");
+  assert.deepEqual(result.closeIssue.invocation, { modelInvocable: true, userInvocable: true });
+  assert.equal(result.closeIssue.hasClosingProcedurePointer, true);
 });

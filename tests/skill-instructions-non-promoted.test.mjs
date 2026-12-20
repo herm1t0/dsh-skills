@@ -13,6 +13,7 @@ import {
   readSkillRaw,
   repoRoot,
   stripFrontmatter,
+  userInvokedProcedureNames,
 } from "./helpers/skills.mjs";
 
 const require = createRequire(import.meta.url);
@@ -133,6 +134,14 @@ test("procedure bodies have one canonical source and EA owns small internal poin
       `the ${name} SKILL.md must stay a small pointer instead of duplicating the procedure body`,
     );
 
+    assert.notEqual(
+      skillBody.trim(),
+      canonical.trim(),
+      `the ${name} SKILL.md must not duplicate the canonical procedure body`,
+    );
+  }
+
+  for (const name of userInvokedProcedureNames) {
     const internalPath = join(eaDirectory, "references", `${name}.md`);
     const relativePath = `references/${name}.md`;
     assert.ok(existsSync(internalPath), `ea must own an internal ${name} procedure`);
@@ -148,11 +157,6 @@ test("procedure bodies have one canonical source and EA owns small internal poin
     assert.ok(
       internal.length < 300,
       `ea's internal ${name} reference must stay a small pointer, not a copy of the procedure`,
-    );
-    assert.notEqual(
-      skillBody.trim(),
-      canonical.trim(),
-      `the ${name} SKILL.md must not duplicate the canonical procedure body`,
     );
   }
 

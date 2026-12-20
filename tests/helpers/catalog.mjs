@@ -4,6 +4,7 @@ import { isAbsolute, join, relative, resolve, sep } from "node:path";
 export const PROMOTED_BUCKETS = {
   engineering: [
     "ask-matt",
+    "close-issue",
     "code-review",
     "codebase-design",
     "diagnosing-bugs",
@@ -38,6 +39,7 @@ export const PROMOTED_BUCKETS = {
 export const EXPECTED_NAMES = Object.values(PROMOTED_BUCKETS).flat().sort();
 
 export const MODEL_INVOCABLE_NAMES = [
+  "close-issue",
   "code-review",
   "codebase-design",
   "diagnosing-bugs",
@@ -89,10 +91,10 @@ export function assertPromotedCatalog(
   const names = skills.map((skill) => skill.name);
   assert.equal(
     skills.length,
-    27,
-    `expected 27 shipped skills, got ${skills.length}: ${names.join(", ")}`,
+    28,
+    `expected 28 shipped skills, got ${skills.length}: ${names.join(", ")}`,
   );
-  assert.deepEqual(names, EXPECTED_NAMES, "shipped catalog names must match the 27 promoted skills");
+  assert.deepEqual(names, EXPECTED_NAMES, "shipped catalog names must match the 28 promoted skills");
 
   const modelInvocable = [];
   const userOnly = [];
@@ -112,7 +114,7 @@ export function assertPromotedCatalog(
   assert.deepEqual(
     modelInvocable.sort(),
     MODEL_INVOCABLE_NAMES,
-    "the 11 model-invocable skills must keep their invocation profile",
+    "the 12 model-invocable skills must keep their invocation profile",
   );
   assert.equal(userOnly.length, 16, "the 16 user-only skills must stay user-only");
   assert.deepEqual(

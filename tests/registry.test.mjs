@@ -18,7 +18,7 @@ async function writeDecoySkill(directory, name) {
   );
 }
 
-test("deterministic registry probe reports the 27-skill promoted catalog", async (t) => {
+test("deterministic registry probe reports the 28-skill promoted catalog", async (t) => {
   const dsh = findDshInstall();
   const [{ Context }, skillModule, filesystemModule] = await Promise.all([
     dsh.importPackage("@deepseek-ai/cordis"),
@@ -75,6 +75,14 @@ test("deterministic registry probe reports the 27-skill promoted catalog", async
   assert.equal(tdd.invocation.modelInvocable, true);
   assert.equal(tdd.invocation.userInvocable, true);
   assert.match(tdd.content, /# Test-Driven Development/);
+
+  const closeIssue = await ctx.skills.get("close-issue", { cwd: projectRoot });
+  assert.ok(closeIssue, "loading the close-issue skill body must succeed");
+  assert.equal(closeIssue.name, "close-issue");
+  assert.equal(closeIssue.provider, "dsh-skills");
+  assert.equal(closeIssue.invocation.modelInvocable, true);
+  assert.equal(closeIssue.invocation.userInvocable, true);
+  assert.match(closeIssue.content, /references\/procedures\/close-issue\.md/);
 
   const askMatt = snapshot.skills.find((skill) => skill.name === "ask-matt");
   assert.deepEqual(askMatt?.invocation, { modelInvocable: false, userInvocable: true });

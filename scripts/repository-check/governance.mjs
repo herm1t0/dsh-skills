@@ -91,7 +91,7 @@ export function checkGovernance(ctx, skills) {
       [/DSH-only/i, "DSH-only repository"],
       [/configuration-only/i, "configuration-only native bundle"],
       [/DeepSeek Harness 0\.3\.0-rc\.4/, "DeepSeek Harness 0.3.0-rc.4 target"],
-      [/27 promoted/i, "27 promoted skills"],
+      [/28 promoted/i, "28 promoted skills"],
       [/\*\*User-invoked skill\*\*/, "User-invoked skill term"],
       [/\*\*Model-invoked skill\*\*/, "Model-invoked skill term"],
       [/\*\*Provider\*\*/, "Provider term"],
@@ -136,9 +136,9 @@ export function checkGovernance(ctx, skills) {
     const required = [
       [/DSH-only native bundle/i, "DSH-only native bundle guidance"],
       [/DeepSeek Harness 0\.3\.0-rc\.4/, "DeepSeek Harness 0.3.0-rc.4 target"],
-      [/27/, "27 promoted skills"],
+      [/28/, "28 promoted skills"],
       [/16 user-invoked/, "16 user-invoked skills"],
-      [/11 model-invoked/, "11 model-invoked skills"],
+      [/12 model-invoked/, "12 model-invoked skills"],
       [/npm test/, "the npm test check"],
       [/cordis\.patch\.yml/, "the cordis.patch.yml bundle wiring"],
     ];

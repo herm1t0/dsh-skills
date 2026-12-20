@@ -9,6 +9,8 @@ Issues and specs for this repo live as markdown files in `.scratch/`.
 - Implementation issues are one file per ticket at `.scratch/<feature-slug>/issues/<NN>-<slug>.md`, numbered from `01`, never a single combined tickets file
 - Triage state is recorded as a `Status:` line near the top of each issue file (see `triage-labels.md` for the role strings)
 - Comments and conversation history append to the bottom of the file under a `## Comments` heading
+- **Tick acceptance criteria**: edit the ticket file and change each verified `- [ ]` to `- [x]`, leaving the criterion text unchanged. Only verified criteria are ticked; the closing comment never carries a second checklist.
+- **Close completed work**: follow the `close-issue` skill. Tick the ticket file's criteria, append the one closing comment under `## Comments`, then set `Status: closed`.
 
 ## When a skill says "publish to the issue tracker"
 

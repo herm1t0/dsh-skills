@@ -56,6 +56,7 @@ try {
 
   const snapshot = await ctx.skills.snapshot({ cwd });
   const tdd = await ctx.skills.get("tdd", { cwd });
+  const closeIssue = await ctx.skills.get("close-issue", { cwd });
   const result = {
     profileDir: profile.dir,
     skippedBundles: profile.skippedBundles.length,
@@ -79,6 +80,16 @@ try {
           provider: tdd.provider,
           invocation: tdd.invocation,
           hasTddHeading: tdd.content.includes("# Test-Driven Development"),
+        },
+    closeIssue: closeIssue === undefined
+      ? null
+      : {
+          name: closeIssue.name,
+          provider: closeIssue.provider,
+          invocation: closeIssue.invocation,
+          hasClosingProcedurePointer: closeIssue.content.includes(
+            "references/procedures/close-issue.md",
+          ),
         },
   };
   process.stdout.write(`__DSH_SKILLS_PROBE__${JSON.stringify(result)}\n`);

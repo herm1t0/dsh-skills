@@ -7,9 +7,10 @@ Issues and specs for this repo live as GitLab issues. Use the [`glab`](https://g
 - **Create an issue**: `glab issue create --title "..." --description "..."`. Use a heredoc for multi-line descriptions. Pass `--description -` to open an editor.
 - **Read an issue**: `glab issue view <number> --comments`. Use `-F json` for machine-readable output.
 - **List issues**: `glab issue list -O json` with appropriate `--label` filters.
+- **Tick acceptance criteria**: edit the issue description and change each verified `- [ ]` to `- [x]`, leaving the criterion text unchanged. Only verified criteria are ticked; the closing comment never carries a second checklist.
 - **Comment on an issue**: `glab issue note <number> --message "..."`. GitLab calls comments "notes".
 - **Apply / remove labels**: `glab issue update <number> --label "..."` / `--unlabel "..."`. Multiple labels can be comma-separated or by repeating the flag.
-- **Close**: `glab issue close <number>`. `glab issue close` does not accept a closing comment, so post the explanation first with `glab issue note <number> --message "..."`, then close.
+- **Close**: `glab issue close <number>`. `glab issue close` does not accept a closing comment, so post the one closing explanation first with `glab issue note <number> --message "..."`, then close. For completed work, that explanation is the closing comment defined by `close-issue`.
 - **Merge requests**: GitLab calls PRs "merge requests". Use `glab mr create`, `glab mr view`, `glab mr note create`, etc.: `gh pr ...` with `mr` in place of `pr`, and `note create --message` in place of `comment --body`.
 
 Infer the repo from `git remote -v`; `glab` does this automatically when run inside a clone.

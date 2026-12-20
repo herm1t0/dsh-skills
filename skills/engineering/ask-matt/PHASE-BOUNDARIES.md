@@ -53,3 +53,7 @@ This is why question 1 comes first. You only pay the lossiness when staying cost
 ## These are judgement calls
 
 The questions are not objective: each has taste in it, and the same boundary can go two ways on two days. The value is in asking them **in order**, at the boundary rather than in the middle of the work.
+
+## Closing the issue is an explicit step
+
+`/implement` ends at verified, reviewed commits on the current branch; closing is not part of it. After the work has landed, the user triggers the model-invoked `close-issue` skill with a request or `/close-issue #N`. Treat closing as its own phase at the boundary: continue when this session holds the verification evidence you would otherwise repeat, or start a new session when the issue, its acceptance criteria, and the landed commits are enough to verify it afresh. When implementation is done and the user has not asked to close, stop there.

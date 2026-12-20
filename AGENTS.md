@@ -54,6 +54,14 @@ Run `npm test` from the repository root before committing. It runs the repositor
 
 ## Agent skills
 
+### Issue tracker
+
+Issues and specs live in GitHub Issues on `herm1t0/dsh-skills`. See [docs/agents/issue-tracker.md](./docs/agents/issue-tracker.md).
+
 ### Triage labels
 
-Canonical names, unchanged. See [docs/agents/triage-labels.md](./docs/agents/triage-labels.md).
+The five canonical triage roles use the same label strings. See [docs/agents/triage-labels.md](./docs/agents/triage-labels.md).
+
+### Domain docs
+
+Single-context: one root glossary and ADRs under `.agents/adr/`. See [docs/agents/domain.md](./docs/agents/domain.md).

@@ -1,6 +1,6 @@
 # Close work as an explicit step
 
-`/implement` ends with verified and reviewed commits on the current branch. It does not push, tick acceptance criteria, write a closing comment, or close the issue on its own. Closing completed work is an explicit, user-triggered step governed by the model-invoked `close-issue` skill and its canonical procedure. `/implement-spec` runs that same procedure at its finale, once the work has actually landed.
+`/implement` ends with verified and reviewed commits on the current branch. It does not push, tick acceptance criteria, write a closing comment, or close the issue on its own. Closing completed work is an explicit step governed by the model-invoked `close-issue` skill and its canonical procedure. The user asks for it, or `/implement-spec` calls it at its finale; in both cases the procedure applies the repository's landing gate before it marks or closes anything.
 
 The split keeps "implemented and verified" distinct from "landed and closed". Push policy, branch protection, and pull-request workflows belong to the repository, not to implementation. Making closure automatic would either bypass those rules or make `/implement` unusable where work lands through a pull request. A pull request that auto-closes its issues carries its evidence in the pull request body; an issue closing comment belongs to the explicit comment-then-close path.
 

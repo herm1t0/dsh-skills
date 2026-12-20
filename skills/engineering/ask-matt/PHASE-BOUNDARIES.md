@@ -56,4 +56,6 @@ The questions are not objective: each has taste in it, and the same boundary can
 
 ## Closing the issue is an explicit step
 
-`/implement` ends at verified, reviewed commits on the current branch; closing is not part of it. After the work has landed, the user triggers the model-invoked `close-issue` skill with a request or `/close-issue #N`. Treat closing as its own phase at the boundary: continue when this session holds the verification evidence you would otherwise repeat, or start a new session when the issue, its acceptance criteria, and the landed commits are enough to verify it afresh. When implementation is done and the user has not asked to close, stop there.
+`/implement` ends at verified, reviewed commits on the current branch; closing is not part of it. Closing is a separate phase after implementation and final review. The user triggers the model-invoked `close-issue` skill with a request or `/close-issue #N`; in the direct-landing path with no draft PR, `/implement-spec` calls it at its finale. The procedure lands the verified work as the tracker instructions allow before it ticks criteria, posts the closing comment, or closes anything.
+
+Treat closing as its own phase at the boundary: continue when this session holds the verification evidence you would otherwise repeat, or start a new session when the issue, its acceptance criteria, and the commits are enough to verify it afresh. When implementation is done and the user has not asked to close, stop there.

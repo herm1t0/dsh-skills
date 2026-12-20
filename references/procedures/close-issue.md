@@ -1,6 +1,6 @@
 # Close an issue
 
-Close only an **Issue** whose work is complete and verified: a ticket or a spec after `/implement` or `/implement-spec`. This procedure does not cover `wontfix`, duplicates, wayfinder decision tickets, other closure reasons, or an issue that a merged pull request auto-closes.
+Close only an **Issue** whose work is complete and verified: a work **Issue** or a spec after `/implement` or `/implement-spec`. This procedure does not cover `wontfix`, duplicates, wayfinder decision tickets, other closure reasons, or an issue that a merged pull request auto-closes.
 
 The issue tracker instructions should have been provided to you. If not, tell the user to run `/setup-matt-pocock-skills`.
 
@@ -10,9 +10,9 @@ The issue tracker instructions should have been provided to you. If not, tell th
 
 Read the issue, its state, and the repository's issue tracker instructions. If the issue reference is ambiguous, ask. If the issue is already closed, report it and leave it untouched.
 
-- For a **ticket**, read every acceptance criterion from the issue body exactly as written. If the issue has no acceptance criteria, stop and report that the ticket cannot pass the closing gate.
+- For a work **Issue**, read every acceptance criterion from the issue body exactly as written. If the issue has no acceptance criteria, stop and report that it cannot pass the closing gate.
 - For a **spec**, read every child issue. Do not invent acceptance criteria for the spec.
-- Follow the tracker instructions for how work lands. If the issue closes through a pull request that auto-closes it on merge, do not tick criteria, post a closing comment, or close the issue before the merge. The pull request body shaped by `/pr` and its closing references own that path. In a PR-based repository, a spec and its tickets close on merge, never when a draft becomes ready.
+- Follow the tracker instructions for how work lands. If the issue closes through a pull request that auto-closes it on merge, do not tick criteria, post a closing comment, or close the issue before the merge. The pull request body shaped by `/pr` and its closing references own that path. In a PR-based repository, a spec and its child issues close on merge, never when a draft becomes ready.
 
 ### 2. Land the verified work
 
@@ -26,7 +26,7 @@ Nothing is marked or closed until the work is on the branch the tracker treats a
 
 Evidence comes from the closing commit, after the last change to the code. A green run from before later edits is stale and cannot close the issue. Use only observations you actually have for that commit.
 
-For a ticket, verify every acceptance criterion against the landed work. For each criterion, record an observation and its result:
+For a work **Issue**, verify every acceptance criterion against the landed work. For each criterion, record an observation and its result:
 
 - **Executable check:** name the exact command or test and give the result, for example `` `npm test` -> 67 passed, 0 failed ``. "Tests passed" or "all green" is not evidence.
 - **Inspection:** name the artifact inspected, such as a file path or a diff, and state what you observed at the named commit. "Verified" or "checked" alone is not evidence.
@@ -38,11 +38,11 @@ Keep each acceptance criterion exactly as written. If a criterion cannot be veri
 
 For a spec, verify every child issue is closed and that the final integrated verification passes on the final HEAD. Final verification proves the integration that closing each child separately does not prove. If any child is open or the final verification fails, leave the spec open and report the remaining work.
 
-### 4. Tick the ticket's acceptance criteria
+### 4. Tick the work Issue's acceptance criteria
 
 Use the issue body as the only place that holds acceptance status. The closing comment never repeats checkboxes.
 
-For each verified criterion, change its issue body box from `[ ]` to `[x]` by editing the issue. Keep the criterion text exactly as written. On GitHub and GitLab this means editing the issue description; on local markdown it means editing the ticket file, as the tracker instructions describe.
+For each verified criterion, change its issue body box from `[ ]` to `[x]` by editing the issue. Keep the criterion text exactly as written. On GitHub and GitLab this means editing the issue description; on local markdown it means editing the issue file, as the tracker instructions describe.
 
 Tick a criterion only after it is verified on the closing commit. Leave every failed or unverifiable criterion unticked.
 
@@ -54,10 +54,10 @@ An issue has exactly one closing comment. Check the existing comments first. If 
 
 The closing comment uses the fixed skeleton for its kind. The headings, their order, and their markup are fixed. Wording inside a section is free. Do not add other level-two headings.
 
-A ticket's closing comment has four level-two headings, in this order: `Summary`, `Acceptance criteria`, `Verification`, `Commits`.
+A work **Issue**'s closing comment has four level-two headings, in this order: `Summary`, `Acceptance criteria`, `Verification`, `Commits`.
 
 - `Summary`: state what changed in one or two sentences.
-- `Acceptance criteria`: quote every acceptance criterion verbatim, in the ticket's order, as a plain bullet. It is not a second task list and carries no checkboxes. Directly beneath each criterion, add a nested bullet beginning `**Evidence:**` that gives the observation and its result.
+- `Acceptance criteria`: quote every acceptance criterion verbatim, in the issue's order, as a plain bullet. It is not a second task list and carries no checkboxes. Directly beneath each criterion, add a nested bullet beginning `**Evidence:**` that gives the observation and its result.
 - `Verification`: list whole-change checks, not per-criterion evidence, such as the full test run and the code-review result. Use bullets of the form `` `<command>` on `<short sha>`: <result> `` and a code-review bullet.
 - `Commits`: list the landed commits as Markdown links: `[<short sha>](<commit URL>) <subject>`.
 
@@ -87,7 +87,7 @@ A spec's closing comment has four level-two headings, in this order: `Summary`, 
 - `Summary`: state what the spec delivered.
 - `Child issues`: list every child issue as `- #N <title>: <link to its closing comment>`. Do not copy child evidence; the link is the pointer to it.
 - `Final verification`: record the integrated checks on the final HEAD as bullets of the form `` `<command>` on `<short sha>`: <result> ``, plus the code-review result.
-- `Commits`: use the same linked-commit form as a ticket.
+- `Commits`: use the same linked-commit form as a work **Issue**.
 
 ```markdown
 ## Summary
@@ -117,7 +117,7 @@ Close only after the closing comment is posted successfully. Follow the tracker 
 
 - On GitHub, post with `gh issue comment` first, then close with `gh issue close`. Do not use a form that drops the comment on an already-closed issue.
 - On GitLab, post the note first, then close.
-- On local markdown, tick the ticket file's criteria, append the closing comment under `## Comments`, and set `Status: closed`.
+- On local markdown, tick the criteria in the issue file, append the closing comment under `## Comments`, and set `Status: closed`.
 
 For any other tracker, follow its issue tracker instructions. If that tracker cannot keep a closing comment and an explicit closed state, say the standard cannot be applied and do not imitate it.
 
@@ -131,9 +131,9 @@ Typos and incorrect links are corrected by editing the same closing comment. New
 
 Do not post or close until every applicable check passes:
 
-- The issue is open, and this is a completed ticket or spec, not a `wontfix`, duplicate, decision ticket, other closure reason, or pull-request auto-closure.
+- The issue is open, and this is a completed work **Issue** or spec, not a `wontfix`, duplicate, decision ticket, other closure reason, or pull-request auto-closure.
 - The work is landed on the closing commit, and the landing gate did not fail.
-- The ticket's criteria are quoted verbatim and in order, and its issue body boxes are ticked only for verified criteria.
+- The work **Issue**'s criteria are quoted verbatim and in order; every verified criterion is ticked in the issue body, and no unverified criterion is ticked.
 - Every criterion has its own evidence line with an observation and a result from the closing commit.
 - Shared checks are repeated under every criterion they prove, with what each establishes.
 - Verification names each command and its short SHA and result, and records the code-review result. Commits are linked.

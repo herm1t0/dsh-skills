@@ -43,7 +43,7 @@ A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* 
 A falsifiable statement attached to an **Issue** that names an observation proving the delivered work satisfies it.
 
 **Closing comment**:
-The single comment on an **Issue** that records evidence that its work is complete and precedes closure. A ticket's closing comment pairs each **Acceptance criterion** with the observation that proves it; a spec's closing comment rolls up its child **Issues** and the final integration verification.
+The single comment on an **Issue** that records evidence that its work is complete and precedes an explicit closure. A work **Issue**'s closing comment pairs each **Acceptance criterion** with the observation that proves it; a spec's closing comment rolls up its child **Issues** and the final integration verification.
 
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-agent`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
@@ -56,7 +56,7 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
-- A work **Issue** that closes as complete carries one **Closing comment**
+- A work **Issue** that closes through the explicit closing procedure carries one **Closing comment**
 
 ## Flagged ambiguities
 

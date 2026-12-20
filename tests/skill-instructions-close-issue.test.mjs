@@ -32,8 +32,10 @@ test("close-issue is a model-invoked entry point over one canonical closing proc
     "close-issue must stay model-invoked",
   );
   assert.equal(frontmatter["user-invocable"], undefined, "close-issue must stay user-invocable");
-  assert.match(frontmatter.description, /explicitly asks to close/i);
-  assert.match(frontmatter.description, /automatic tail of implementation/i);
+  assert.match(frontmatter.description, /explicitly asks to close completed work/i);
+  assert.match(frontmatter.description, /\/implement-spec[\s\S]{0,100}no-draft-PR finale/i);
+  assert.match(frontmatter.description, /Never auto-close from `\/implement`/i);
+  assert.match(frontmatter.description, /work issue or spec/i);
   assert.ok(frontmatter.description.length <= 500, "description must fit the model catalog limit");
   assert.ok(pointer.length < 250, "the skill body must stay a small pointer");
   assert.ok(pointer.includes("../../../references/procedures/close-issue.md"));
@@ -87,14 +89,14 @@ test("close-issue gates landing before marks and requires per-criterion evidence
   assert.match(procedure, /Tick a criterion only after it is verified on the closing commit/i);
 });
 
-test("close-issue fixes the ticket and spec closing comment skeletons", () => {
+test("close-issue fixes the work Issue and spec closing comment skeletons", () => {
   const procedure = readProcedure("close-issue");
-  const ticket = fencedBlock(procedure, "## Acceptance criteria");
+  const workIssue = fencedBlock(procedure, "## Acceptance criteria");
   const spec = fencedBlock(procedure, "## Child issues");
 
-  assert.ok(ticket, "the ticket closing comment template must be present");
+  assert.ok(workIssue, "the work Issue closing comment template must be present");
   assert.ok(spec, "the spec closing comment template must be present");
-  assert.deepEqual(ticket.match(/^## .+$/gm), [
+  assert.deepEqual(workIssue.match(/^## .+$/gm), [
     "## Summary",
     "## Acceptance criteria",
     "## Verification",
@@ -107,12 +109,12 @@ test("close-issue fixes the ticket and spec closing comment skeletons", () => {
     "## Commits",
   ]);
 
-  assert.match(ticket, /^- <criterion verbatim>$/m);
-  assert.match(ticket, /^  - \*\*Evidence:\*\* <observation> -> <result>$/m);
-  assert.match(ticket, /^- `<command>` on `<short sha>`: <result>$/m);
-  assert.match(ticket, /^- Code review: <result>$/m);
-  assert.match(ticket, /^- \[<short sha>\]\(<commit URL>\) <subject>$/m);
-  assert.doesNotMatch(ticket, /^- \[[ x]\]/m, "the comment must not add a second checklist");
+  assert.match(workIssue, /^- <criterion verbatim>$/m);
+  assert.match(workIssue, /^  - \*\*Evidence:\*\* <observation> -> <result>$/m);
+  assert.match(workIssue, /^- `<command>` on `<short sha>`: <result>$/m);
+  assert.match(workIssue, /^- Code review: <result>$/m);
+  assert.match(workIssue, /^- \[<short sha>\]\(<commit URL>\) <subject>$/m);
+  assert.doesNotMatch(workIssue, /^- \[[ x]\]/m, "the comment must not add a second checklist");
 
   assert.match(spec, /^- #N <title>: <link to its closing comment>$/m);
   assert.match(spec, /^- `<command>` on `<short sha>`: <result>$/m);
@@ -121,7 +123,7 @@ test("close-issue fixes the ticket and spec closing comment skeletons", () => {
 
   assert.match(procedure, /The headings, their order, and their markup are fixed/i);
   assert.match(procedure, /Do not add other level-two headings/i);
-  assert.match(procedure, /quote every acceptance criterion verbatim, in the ticket's order, as a plain bullet/i);
+  assert.match(procedure, /quote every acceptance criterion verbatim, in the issue's order, as a plain bullet/i);
   assert.match(procedure, /It is not a second task list and carries no checkboxes/i);
   assert.match(procedure, /Verify every child issue is closed and that the final integrated verification passes on the final HEAD/i);
   assert.match(procedure, /If any child is open or the final verification fails, leave the spec open/i);
@@ -146,6 +148,10 @@ test("close-issue keeps one record, the local convention, and instruction-only e
 
   assert.match(procedure, /## Self-check before posting/i);
   assert.match(procedure, /Do not post or close until every applicable check passes/i);
+  assert.match(
+    procedure,
+    /every verified criterion is ticked in the issue body, and no unverified criterion is ticked/i,
+  );
   assert.match(procedure, /The comment exists before the issue is closed/i);
   assert.match(
     procedure,
@@ -164,7 +170,7 @@ test("implement and implement-spec route explicit closure through close-issue wi
     /Do not push, tick acceptance criteria, post a closing comment, or close the issue on your own/i,
   );
   assert.match(implementSpec, /`skill` tool with "close-issue"/);
-  assert.match(implementSpec, /for each ticket, then once for the spec/i);
+  assert.match(implementSpec, /for each child issue, then once for the spec/i);
   assert.match(implementSpec, /Do not tick acceptance criteria or post closing comments for a PR/i);
   assert.match(implementSpec, /its body and closing references own that path/i);
   assert.doesNotMatch(
@@ -191,7 +197,7 @@ test("the tracker instructions carry the ticking and closing mechanics", () => {
     assert.match(
       text,
       /\[ \][\s\S]{0,80}\[x\]/,
-      `${name} must explain ticking criteria in the issue or ticket`,
+      `${name} must explain ticking criteria in the issue`,
     );
     assert.match(
       text,
@@ -218,22 +224,25 @@ test("the tracker instructions carry the ticking and closing mechanics", () => {
   assert.match(localSeed, /set `Status: closed`/i);
 });
 
-test("the router names close-issue as the explicit closing step after landing", () => {
+test("the router and phase guidance name close-issue as the explicit closing step", () => {
   const router = readSkill("ask-matt");
   const boundaries = readFileSync(
     join(repoRoot, "skills", "engineering", "ask-matt", "PHASE-BOUNDARIES.md"),
     "utf8",
   );
 
-  assert.match(router, /model-invoked \*\*`close-issue`\*\* skill records the closure/i);
-  assert.match(router, /It is an explicit step/i);
+  assert.match(router, /model-invoked \*\*`close-issue`\*\* skill runs the closing procedure/i);
+  assert.match(router, /Closing is an explicit step/i);
   assert.match(router, /`\/close-issue #N`/);
   assert.match(router, /`\/implement` never runs it on its own/i);
-  assert.match(
-    router,
-    /`\/implement-spec` calls it only at its finale when no draft PR exists/i,
-  );
+  assert.match(router, /`\/implement-spec` reaches its no-draft-PR finale/i);
+  assert.match(router, /It lands the verified work as the tracker instructions allow/i);
   assert.match(boundaries, /closing is not part of it/i);
   assert.match(boundaries, /model-invoked `close-issue` skill/i);
+  assert.match(boundaries, /`\/implement-spec` calls it at its finale/i);
+  assert.match(
+    boundaries,
+    /lands the verified work as the tracker instructions allow before it ticks criteria/i,
+  );
   assert.match(boundaries, /Treat closing as its own phase at the boundary/i);
 });

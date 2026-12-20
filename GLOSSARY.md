@@ -39,6 +39,12 @@ _Avoid_: ticket (use only when quoting external systems that call them tickets, 
 **Decision ticket**:
 A `wayfinder` unit: a child **Issue** of a `wayfinder:map` holding a *question* whose resolution is a decision, not a slice of a build to execute. The **decision** qualifier is what keeps it distinct from an implementation ticket; `wayfinder` introduces the term, then uses "ticket".
 
+**Acceptance criterion**:
+A falsifiable statement attached to an **Issue** that names an observation proving the delivered work satisfies it.
+
+**Closing comment**:
+The single comment on an **Issue** that records evidence that its work is complete and precedes closure. A ticket's closing comment pairs each **Acceptance criterion** with the observation that proves it; a spec's closing comment rolls up its child **Issues** and the final integration verification.
+
 **Triage role**:
 A canonical state-machine label applied to an **Issue** during triage (e.g. `needs-triage`, `ready-for-agent`). Each role maps to a real label string in the **Issue tracker** via `docs/agents/triage-labels.md`.
 
@@ -50,6 +56,7 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
+- A work **Issue** that closes as complete carries one **Closing comment**
 
 ## Flagged ambiguities
 

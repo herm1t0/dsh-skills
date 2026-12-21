@@ -1,8 +1,14 @@
 # dsh-skills
 
-Matt Pocock's agent skills, packaged as a configuration-only native bundle for DeepSeek Harness 0.3.0-rc.4.
+Matt Pocock's original agent skills and fork-local skills, packaged as a configuration-only native bundle for DeepSeek Harness 0.3.0-rc.4.
 
-This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mattpocock/skills). The original skills and their attribution remain under the MIT license; see [LICENSE](./LICENSE) and [PR credits](./skills/engineering/pr/CREDITS.md).
+This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mattpocock/skills). DSH-only describes the supported harness, not the origin of every skill in the bundle.
+
+### Fork-local skills
+
+A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships one fork-local skill: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record.
+
+The remaining promoted skills originate upstream. Matt Pocock holds copyright in the original skills, and herm1t holds copyright in the fork-local skills. Both categories are licensed under the [MIT license](./LICENSE); see [PR credits](./skills/engineering/pr/CREDITS.md) for upstream attribution.
 
 ## Installation
 

@@ -1,5 +1,7 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { FORK_LOCAL_SKILLS, PROMOTED_BUCKETS } from "../../tests/helpers/catalog.mjs";
+import { extractLinks } from "./markdown.mjs";
 
 function readRetained(ctx, rel) {
   const path = join(ctx.root, rel);
@@ -15,15 +17,26 @@ function readRetained(ctx, rel) {
   }
 }
 
+function markdownSection(text, heading, level) {
+  const marker = `${"#".repeat(level)} ${heading}`;
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((line) => line.trim() === marker);
+  if (start === -1) return undefined;
+  let end = lines.findIndex((line, index) => index > start && /^#{1,6}\s/.test(line));
+  if (end === -1) end = lines.length;
+  return lines.slice(start + 1, end).join("\n");
+}
+
 export function checkGovernance(ctx, skills) {
   const license = readRetained(ctx, "LICENSE");
   if (license !== undefined) {
     if (
       !license.includes("MIT License") ||
       !license.includes("Copyright (c) 2026 Matt Pocock") ||
+      !license.includes("Copyright (c) 2026 herm1t") ||
       !license.includes("Permission is hereby granted")
     ) {
-      ctx.fail("LICENSE: must retain the MIT license text and upstream copyright attribution");
+      ctx.fail("LICENSE: must retain the MIT license text and copyright attribution for Matt Pocock and herm1t");
     }
   }
 
@@ -35,6 +48,25 @@ export function checkGovernance(ctx, skills) {
       !/\bMIT\b/.test(readme)
     ) {
       ctx.fail("README.md: must retain upstream provenance (the mattpocock/skills fork and MIT license attribution)");
+    }
+    const disclosure = markdownSection(readme, "Fork-local skills", 3);
+    if (disclosure === undefined) {
+      ctx.fail('README.md: must include a "### Fork-local skills" disclosure section');
+    } else {
+      const links = extractLinks(disclosure);
+      for (const name of FORK_LOCAL_SKILLS) {
+        const bucket = Object.entries(PROMOTED_BUCKETS)
+          .find(([, names]) => names.includes(name))?.[0];
+        const expectedTarget = bucket === undefined ? undefined : `./skills/${bucket}/${name}/SKILL.md`;
+        if (expectedTarget === undefined || !links.includes(expectedTarget)) {
+          ctx.fail(`README.md: Fork-local skills disclosure must link to fork-local skill "${name}" at ${expectedTarget ?? "its promoted skill path"}`);
+        }
+      }
+      const attributesMatt = /Matt Pocock/.test(disclosure) && /copyright/i.test(disclosure);
+      const attributesHerm = /\bherm1t\b/.test(disclosure) && /copyright/i.test(disclosure);
+      if (!attributesMatt || !attributesHerm || !/\bMIT\b/.test(disclosure)) {
+        ctx.fail("README.md: Fork-local skills disclosure must map copyright to Matt Pocock and herm1t and state that both categories use the MIT license");
+      }
     }
     if (!/dsh plugin --profile/.test(readme) || !/github:herm1t0\/dsh-skills/.test(readme)) {
       ctx.fail("README.md: must document local and Git installation through dsh plugin --profile <profile> add");
@@ -92,6 +124,7 @@ export function checkGovernance(ctx, skills) {
       [/configuration-only/i, "configuration-only native bundle"],
       [/DeepSeek Harness 0\.3\.0-rc\.4/, "DeepSeek Harness 0.3.0-rc.4 target"],
       [/28 promoted/i, "28 promoted skills"],
+      [/\*\*Fork-local skill\*\*/, "Fork-local skill term"],
       [/\*\*User-invoked skill\*\*/, "User-invoked skill term"],
       [/\*\*Model-invoked skill\*\*/, "Model-invoked skill term"],
       [/\*\*Provider\*\*/, "Provider term"],
@@ -144,6 +177,18 @@ export function checkGovernance(ctx, skills) {
     ];
     for (const [pattern, label] of required) {
       if (!pattern.test(agents)) ctx.fail(`AGENTS.md: must retain ${label}`);
+    }
+    const provenance = markdownSection(agents, "Provenance", 2);
+    if (provenance === undefined) {
+      ctx.fail("AGENTS.md: must retain provenance guidance for fork-local skills");
+    } else if (
+      !/DSH-only/.test(provenance) ||
+      !/upstream/i.test(provenance) ||
+      !/fork-local/i.test(provenance) ||
+      !/README\.md/.test(provenance) ||
+      !/source-only/i.test(provenance)
+    ) {
+      ctx.fail("AGENTS.md: provenance guidance must define fork-local skills, separate DSH-only from upstream-only membership, require README disclosure, and preserve the source-only rule");
     }
   }
 }

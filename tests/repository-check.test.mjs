@@ -61,6 +61,101 @@ test("repository contract check passes on the current tree", () => {
   assert.match(result.stdout, /12 model-invoked/i);
 });
 
+test("repository contract check rejects a missing fork-local glossary term", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "GLOSSARY.md", (text) => text.replace("**Fork-local skill**", "**Local skill**"));
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a missing fork-local term:\n${outputOf(result)}`);
+  assert.match(result.stderr, /GLOSSARY\.md/);
+  assert.match(result.stderr, /Fork-local skill/);
+});
+
+test("repository contract check rejects a missing fork-local README disclosure", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "README.md", (text) => text.replace("### Fork-local skills", "### Local additions"));
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject a missing fork-local disclosure:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /Fork-local skills/);
+});
+
+test("repository contract check rejects a missing shipped fork-local skill in the README disclosure", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "README.md", (text) =>
+    text.replace("[close-issue](./skills/engineering/close-issue/SKILL.md)", "close-issue"),
+  );
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject an incomplete fork-local disclosure:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /close-issue/);
+});
+
+test("repository contract check rejects missing fork-local copyright or MIT attribution in README", (t) => {
+  for (const [label, mutate] of [
+    ["Matt Pocock copyright", (text) => text.replace("Matt Pocock holds copyright", "The original author holds copyright")],
+    ["herm1t copyright", (text) => text.replace("herm1t holds copyright", "The fork holds copyright")],
+    ["MIT license", (text) => text.replace("[MIT license](./LICENSE)", "project license")],
+  ]) {
+    const root = copyRepo();
+    t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+    mutateFile(root, "README.md", mutate);
+
+    const result = runCheck(root);
+    assert.equal(result.status, 1, `the check must reject missing ${label} attribution:\n${outputOf(result)}`);
+    assert.match(result.stderr, /README\.md/);
+    assert.match(result.stderr, /Fork-local skills disclosure/);
+  }
+});
+
+test("repository contract check rejects missing provenance guidance", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "AGENTS.md", (text) => text.replace("## Provenance", "## Origin notes"));
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject missing provenance guidance:\n${outputOf(result)}`);
+  assert.match(result.stderr, /AGENTS\.md/);
+  assert.match(result.stderr, /provenance/i);
+});
+
+test("repository contract check rejects a package description that erases fork-local provenance", (t) => {
+  const root = copyRepo();
+  t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+  mutateFile(root, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    pkg.description = "Matt Pocock's agent skills as a native DeepSeek Harness bundle";
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  const result = runCheck(root);
+  assert.equal(result.status, 1, `the check must reject exclusive upstream attribution in the package description:\n${outputOf(result)}`);
+  assert.match(result.stderr, /package\.json/);
+  assert.match(result.stderr, /description.*fork-local/i);
+});
+
+test("repository contract check rejects missing or altered license attribution", (t) => {
+  for (const [label, mutate] of [
+    ["fork-local copyright", (text) => text.replace(/^Copyright \(c\) 2026 herm1t\r?\n/m, "")],
+    ["upstream copyright", (text) => text.replace("Copyright (c) 2026 Matt Pocock", "Copyright (c) 2026 Someone Else")],
+    ["MIT license text", (text) => text.replace("MIT License", "Other License")],
+  ]) {
+    const root = copyRepo();
+    t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+    mutateFile(root, "LICENSE", mutate);
+
+    const result = runCheck(root);
+    assert.equal(result.status, 1, `the check must reject missing or altered ${label}:\n${outputOf(result)}`);
+    assert.match(result.stderr, /LICENSE/);
+    assert.match(result.stderr, /MIT license text and copyright attribution/);
+  }
+});
+
 test("repository contract check rejects runtime dependencies in the package manifest", (t) => {
   const root = copyRepo();
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));

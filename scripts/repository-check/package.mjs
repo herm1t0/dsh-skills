@@ -41,6 +41,10 @@ export function readPackage(ctx) {
 export function checkPackageManifest(ctx, pkg) {
   ctx.check(pkg.name === "dsh-skills", `package.json: name must be "dsh-skills", got ${JSON.stringify(pkg.name)}`);
   ctx.check(pkg.private === true, "package.json: must stay private so it is never published to npm");
+  ctx.check(
+    typeof pkg.description === "string" && /Matt Pocock/.test(pkg.description) && /fork-local/i.test(pkg.description),
+    "package.json: description must credit Matt Pocock's original skills and acknowledge fork-local skills",
+  );
   ctx.check(pkg.license === "MIT", `package.json: license must be "MIT", got ${JSON.stringify(pkg.license)}`);
   ctx.check(
     typeof pkg.repository?.url === "string" && pkg.repository.url.includes("github.com/herm1t0/dsh-skills"),

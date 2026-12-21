@@ -14,6 +14,10 @@ Skills live in bucket folders under `skills/`:
 
 The promoted buckets are exactly `engineering/` and `productivity/`. Every skill in a promoted bucket is shipped by the native bundle; bucket membership defines the shipped set of 28 skills. Skills in `misc/`, `in-progress/`, and `deprecated/` remain valid DSH skills but are source-only: never add them to the bundle, the top-level `README.md`, or the installed catalog.
 
+## Provenance
+
+DSH-only is the supported-harness boundary, not an upstream-only membership rule. A skill authored in this fork rather than inherited from the upstream repository is a **Fork-local skill**; editing an inherited skill does not make it fork-local. Every shipped fork-local skill must be disclosed in a dedicated section near the top of the top-level `README.md`, with a link to its skill file. Add future shipped fork-local skills to that disclosure when they enter a promoted bucket. Source-only skills remain absent from the top-level `README.md`.
+
 ## Native bundle contract
 
 The package is `dsh-skills`, a configuration-only native DSH bundle targeting 0.3.0-rc.4 through `engines.dsh`. It has no runtime entry point, private provider, or runtime dependencies. Its `cordis.patch.yml` inserts one independent host-level filesystem skill provider named `dsh-skills` (`@deepseek-ai/dsh-skill-filesystem`) with `includeDefaultRoots: false` and exactly two `customSkillDirs` that resolve package-anchored to `skills/engineering` and `skills/productivity` from one `!!js` expression resolving the package root once. [ADR 0002](./.agents/adr/0002-ship-as-a-dsh-native-bundle.md) records why this shape was chosen.

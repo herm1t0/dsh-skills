@@ -38,6 +38,9 @@ export const PROMOTED_BUCKETS = {
 
 export const EXPECTED_NAMES = Object.values(PROMOTED_BUCKETS).flat().sort();
 
+// Shipped skills authored in this fork rather than inherited from upstream.
+export const FORK_LOCAL_SKILLS = ["close-issue"];
+
 export const MODEL_INVOCABLE_NAMES = [
   "close-issue",
   "code-review",

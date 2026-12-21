@@ -7,6 +7,9 @@ dsh-skills is a DSH-only skills repository: a configuration-only native bundle f
 **Skill**:
 A directory containing a `SKILL.md` instruction file with DSH frontmatter. A skill is either user-invoked or model-invoked.
 
+**Fork-local skill**:
+A skill authored in this fork rather than inherited from the upstream repository. Editing or adapting an inherited skill does not make it fork-local. Fork-local skills follow the same bucket membership and invocation rules as every other skill.
+
 **Bucket**:
 A folder under `skills/` that classifies skills by role and promotion status: `engineering`, `productivity`, `misc`, `in-progress`, or `deprecated`.
 

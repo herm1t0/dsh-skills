@@ -1,5 +1,6 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { UPSTREAM_COPYRIGHT_HOLDER } from "../../tests/helpers/catalog.mjs";
 
 export const PACKAGE_FILES = [
   "LICENSE",
@@ -42,8 +43,10 @@ export function checkPackageManifest(ctx, pkg) {
   ctx.check(pkg.name === "dsh-skills", `package.json: name must be "dsh-skills", got ${JSON.stringify(pkg.name)}`);
   ctx.check(pkg.private === true, "package.json: must stay private so it is never published to npm");
   ctx.check(
-    typeof pkg.description === "string" && /Matt Pocock/.test(pkg.description) && /fork-local/i.test(pkg.description),
-    "package.json: description must credit Matt Pocock's original skills and acknowledge fork-local skills",
+    typeof pkg.description === "string" &&
+      pkg.description.includes(UPSTREAM_COPYRIGHT_HOLDER) &&
+      /fork-local/i.test(pkg.description),
+    `package.json: description must credit ${UPSTREAM_COPYRIGHT_HOLDER}'s original skills and acknowledge fork-local skills`,
   );
   ctx.check(pkg.license === "MIT", `package.json: license must be "MIT", got ${JSON.stringify(pkg.license)}`);
   ctx.check(

@@ -1,7 +1,128 @@
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { FORK_LOCAL_SKILLS, PROMOTED_BUCKETS } from "../../tests/helpers/catalog.mjs";
-import { extractLinks } from "./markdown.mjs";
+import {
+  FORK_LOCAL_COPYRIGHT_HOLDER,
+  FORK_LOCAL_SKILLS,
+  UPSTREAM_COPYRIGHT_HOLDER,
+  promotedBucketOf,
+} from "../../tests/helpers/catalog.mjs";
+import { extractLinks, markdownSection } from "./markdown.mjs";
+
+const COPYRIGHT_HOLDERS = [UPSTREAM_COPYRIGHT_HOLDER, FORK_LOCAL_COPYRIGHT_HOLDER];
+const ORIGINAL_SKILL_CATEGORY = /\b(?:original|upstream)[\s-]+(?:agent[\s-]+)?skills?\b/i;
+const FORK_LOCAL_SKILL_CATEGORY = /\bfork-local[\s-]+(?:agent[\s-]+)?skills?\b/i;
+
+const REQUIRED_MIT_LICENSE = `MIT License
+
+Copyright (c) 2026 ${UPSTREAM_COPYRIGHT_HOLDER}
+Copyright (c) 2026 ${FORK_LOCAL_COPYRIGHT_HOLDER}
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.`;
+
+function escapeRegExp(text) {
+  return text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function sentences(text) {
+  return text.split(/(?<=[.!?])\s+/).map((sentence) => sentence.trim()).filter(Boolean);
+}
+
+function attributionClauses(text) {
+  const holderPattern = COPYRIGHT_HOLDERS.map(escapeRegExp).join("|");
+  const separator = new RegExp(
+    `(?:[.;]|,\\s*(?:and|while|whereas|but)\\b|\\band\\b(?=\\s+(?:${holderPattern})\\b))`,
+    "i",
+  );
+  return text.split(separator).map((clause) => clause.trim()).filter(Boolean);
+}
+
+function attributesCopyright(text, holder, category) {
+  const holderPattern = new RegExp(`\\b${escapeRegExp(holder)}\\b`, "i");
+  const otherHolderPatterns = COPYRIGHT_HOLDERS
+    .filter((candidate) => candidate !== holder)
+    .map((candidate) => new RegExp(`\\b${escapeRegExp(candidate)}\\b`, "i"));
+  return attributionClauses(text).some((clause) =>
+    holderPattern.test(clause) &&
+    /\bcopyright\b/i.test(clause) &&
+    category.test(clause) &&
+    !otherHolderPatterns.some((pattern) => pattern.test(clause)) &&
+    !/\b(?:not|never|no)\b/i.test(clause),
+  );
+}
+
+function licensesBothCategoriesUnderMit(text) {
+  return text.split(/(?<=[.!?])\s+|;\s*/).map((clause) => clause.trim()).filter(Boolean)
+    .some((clause) =>
+      /\bMIT\b/.test(clause) &&
+      !/\b(?:not|never|except|excluding)\b/i.test(clause) &&
+      (/\bboth\b/i.test(clause) ||
+        (ORIGINAL_SKILL_CATEGORY.test(clause) && FORK_LOCAL_SKILL_CATEGORY.test(clause))),
+    );
+}
+
+function hasForkLocalDefinition(text) {
+  const origin = /(?:\b(?:authored|written|created|originated)\b[^.]{0,80}\bin this fork\b|\bin this fork\b[^.]{0,80}\b(?:authored|written|created|originated)\b)/i;
+  const inherited = /\binherited\b[^.]{0,80}\bupstream\b/i;
+  const editCaveat = /\b(?:editing|adapting|modifying)\b[^.]{0,100}\binherited\b[^.]{0,100}\b(?:does not|never|must not)\b[^.]{0,80}\b(?:make|makes|classify|reclassify)\b[^.]{0,60}\bfork-local\b/i;
+  return origin.test(text) && inherited.test(text) && editCaveat.test(text);
+}
+
+function glossaryDefinition(text, term) {
+  const lines = text.split(/\r?\n/);
+  const marker = `**${term}**:`;
+  const start = lines.findIndex((line) => line.trim() === marker);
+  if (start === -1) return undefined;
+  let end = start + 1;
+  while (end < lines.length) {
+    const trimmed = lines[end].trim();
+    if (trimmed === "" || /^\*\*[^*]+\*\*:$/.test(trimmed)) break;
+    end += 1;
+  }
+  return lines.slice(start + 1, end).join(" ").trim();
+}
+
+function hasProvenanceRule(text) {
+  const parts = sentences(text);
+  const dshBoundary = parts.some((sentence) =>
+    /DSH-only/.test(sentence) &&
+    /\b(?:not|never)\b/i.test(sentence) &&
+    /\bupstream\b/i.test(sentence),
+  );
+  const requiresDisclosure = parts.some((sentence) =>
+    /\bshipped fork-local skills?\b/i.test(sentence) &&
+    /\b(?:must be|are|is|should be)\s+(?:disclosed|listed)\b/i.test(sentence) &&
+    /README\.md/.test(sentence),
+  );
+  const futureInstruction = parts.some((sentence) =>
+    /\bfuture\b/i.test(sentence) &&
+    /\bshipped fork-local\b/i.test(sentence) &&
+    /\bdisclosure\b/i.test(sentence) &&
+    /\b(?:add|include|list|record)\b/i.test(sentence) &&
+    !/\b(?:not|never|do not)\b/i.test(sentence),
+  );
+  const sourceOnlyRule = parts.some((sentence) =>
+    /\bsource-only\b/i.test(sentence) &&
+    /README\.md/.test(sentence) &&
+    /\b(?:remains? absent|never appears?|(?:do|does|must|should) not appear|(?:is|are) excluded)\b/i.test(sentence),
+  );
+  return dshBoundary && requiresDisclosure && futureInstruction && sourceOnlyRule && hasForkLocalDefinition(text);
+}
 
 function readRetained(ctx, rel) {
   const path = join(ctx.root, rel);
@@ -17,25 +138,10 @@ function readRetained(ctx, rel) {
   }
 }
 
-function markdownSection(text, heading, level) {
-  const marker = `${"#".repeat(level)} ${heading}`;
-  const lines = text.split(/\r?\n/);
-  const start = lines.findIndex((line) => line.trim() === marker);
-  if (start === -1) return undefined;
-  let end = lines.findIndex((line, index) => index > start && /^#{1,6}\s/.test(line));
-  if (end === -1) end = lines.length;
-  return lines.slice(start + 1, end).join("\n");
-}
-
 export function checkGovernance(ctx, skills) {
   const license = readRetained(ctx, "LICENSE");
   if (license !== undefined) {
-    if (
-      !license.includes("MIT License") ||
-      !license.includes("Copyright (c) 2026 Matt Pocock") ||
-      !license.includes("Copyright (c) 2026 herm1t") ||
-      !license.includes("Permission is hereby granted")
-    ) {
+    if (license.replace(/\r\n/g, "\n").trim() !== REQUIRED_MIT_LICENSE) {
       ctx.fail("LICENSE: must retain the MIT license text and copyright attribution for Matt Pocock and herm1t");
     }
   }
@@ -49,22 +155,29 @@ export function checkGovernance(ctx, skills) {
     ) {
       ctx.fail("README.md: must retain upstream provenance (the mattpocock/skills fork and MIT license attribution)");
     }
-    const disclosure = markdownSection(readme, "Fork-local skills", 3);
+    const disclosure = markdownSection(readme, 3, (heading) => /fork-local/i.test(heading));
     if (disclosure === undefined) {
-      ctx.fail('README.md: must include a "### Fork-local skills" disclosure section');
+      ctx.fail('README.md: must include a level-three disclosure section labeled "Fork-local"');
     } else {
       const links = extractLinks(disclosure);
       for (const name of FORK_LOCAL_SKILLS) {
-        const bucket = Object.entries(PROMOTED_BUCKETS)
-          .find(([, names]) => names.includes(name))?.[0];
+        const bucket = promotedBucketOf(name);
         const expectedTarget = bucket === undefined ? undefined : `./skills/${bucket}/${name}/SKILL.md`;
         if (expectedTarget === undefined || !links.includes(expectedTarget)) {
           ctx.fail(`README.md: Fork-local skills disclosure must link to fork-local skill "${name}" at ${expectedTarget ?? "its promoted skill path"}`);
         }
       }
-      const attributesMatt = /Matt Pocock/.test(disclosure) && /copyright/i.test(disclosure);
-      const attributesHerm = /\bherm1t\b/.test(disclosure) && /copyright/i.test(disclosure);
-      if (!attributesMatt || !attributesHerm || !/\bMIT\b/.test(disclosure)) {
+      const attributesUpstream = attributesCopyright(
+        disclosure,
+        UPSTREAM_COPYRIGHT_HOLDER,
+        ORIGINAL_SKILL_CATEGORY,
+      );
+      const attributesForkLocal = attributesCopyright(
+        disclosure,
+        FORK_LOCAL_COPYRIGHT_HOLDER,
+        FORK_LOCAL_SKILL_CATEGORY,
+      );
+      if (!attributesUpstream || !attributesForkLocal || !licensesBothCategoriesUnderMit(disclosure)) {
         ctx.fail("README.md: Fork-local skills disclosure must map copyright to Matt Pocock and herm1t and state that both categories use the MIT license");
       }
     }
@@ -132,6 +245,10 @@ export function checkGovernance(ctx, skills) {
     for (const [pattern, label] of required) {
       if (!pattern.test(glossary)) ctx.fail(`GLOSSARY.md: must retain the ${label} definition`);
     }
+    const definition = glossaryDefinition(glossary, "Fork-local skill");
+    if (definition === undefined || !hasForkLocalDefinition(definition)) {
+      ctx.fail("GLOSSARY.md: Fork-local skill definition must distinguish skills authored in this fork from inherited upstream skills and state that editing an inherited skill does not make it fork-local");
+    }
   }
 
   const adr = readRetained(ctx, ".agents/adr/0002-ship-as-a-dsh-native-bundle.md");
@@ -178,16 +295,10 @@ export function checkGovernance(ctx, skills) {
     for (const [pattern, label] of required) {
       if (!pattern.test(agents)) ctx.fail(`AGENTS.md: must retain ${label}`);
     }
-    const provenance = markdownSection(agents, "Provenance", 2);
+    const provenance = markdownSection(agents, 2, (heading) => /provenance/i.test(heading));
     if (provenance === undefined) {
       ctx.fail("AGENTS.md: must retain provenance guidance for fork-local skills");
-    } else if (
-      !/DSH-only/.test(provenance) ||
-      !/upstream/i.test(provenance) ||
-      !/fork-local/i.test(provenance) ||
-      !/README\.md/.test(provenance) ||
-      !/source-only/i.test(provenance)
-    ) {
+    } else if (!hasProvenanceRule(provenance)) {
       ctx.fail("AGENTS.md: provenance guidance must define fork-local skills, separate DSH-only from upstream-only membership, require README disclosure, and preserve the source-only rule");
     }
   }

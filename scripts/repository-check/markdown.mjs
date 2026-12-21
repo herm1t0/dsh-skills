@@ -34,6 +34,20 @@ export function nonFencedLines(text) {
   return lines;
 }
 
+export function markdownSection(text, level, headingMatches) {
+  const lines = nonFencedLines(text);
+  const headingPattern = new RegExp(`^#{${level}}\\s+(.+?)\\s*$`);
+  const nextSectionPattern = new RegExp(`^#{1,${level}}\\s`);
+  const start = lines.findIndex((line) => {
+    const match = line.match(headingPattern);
+    return match !== null && headingMatches(match[1]);
+  });
+  if (start === -1) return undefined;
+  const relativeEnd = lines.slice(start + 1).findIndex((line) => nextSectionPattern.test(line));
+  const end = relativeEnd === -1 ? lines.length : start + 1 + relativeEnd;
+  return lines.slice(start + 1, end).join("\n");
+}
+
 function stripCode(text) {
   return nonFencedLines(text).map((line) => line.replace(/`[^`\n]*`/g, "")).join("\n");
 }

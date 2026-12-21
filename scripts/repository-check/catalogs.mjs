@@ -3,6 +3,7 @@ import { dirname, join, resolve } from "node:path";
 import {
   NON_PROMOTED_BUCKETS,
   PROMOTED_BUCKETS,
+  promotedBucketOf,
 } from "../../tests/helpers/catalog.mjs";
 import { extractLinks, nonFencedLines } from "./markdown.mjs";
 
@@ -31,13 +32,10 @@ function parseCatalog(text) {
 }
 
 function bucketOf(name) {
-  for (const [bucket, names] of Object.entries(PROMOTED_BUCKETS)) {
-    if (names.includes(name)) return bucket;
-  }
-  for (const [bucket, names] of Object.entries(NON_PROMOTED_BUCKETS)) {
-    if (names.includes(name)) return bucket;
-  }
-  return undefined;
+  const promoted = promotedBucketOf(name);
+  if (promoted !== undefined) return promoted;
+  return Object.keys(NON_PROMOTED_BUCKETS)
+    .find((bucket) => NON_PROMOTED_BUCKETS[bucket].includes(name));
 }
 
 function validateCatalog(ctx, {

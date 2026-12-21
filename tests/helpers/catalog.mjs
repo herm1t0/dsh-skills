@@ -40,6 +40,13 @@ export const EXPECTED_NAMES = Object.values(PROMOTED_BUCKETS).flat().sort();
 
 // Shipped skills authored in this fork rather than inherited from upstream.
 export const FORK_LOCAL_SKILLS = ["close-issue"];
+export const UPSTREAM_COPYRIGHT_HOLDER = "Matt Pocock";
+export const FORK_LOCAL_COPYRIGHT_HOLDER = "herm1t";
+
+export function promotedBucketOf(name) {
+  return Object.entries(PROMOTED_BUCKETS)
+    .find(([, names]) => names.includes(name))?.[0];
+}
 
 export const MODEL_INVOCABLE_NAMES = [
   "close-issue",
@@ -80,9 +87,8 @@ export const NON_PROMOTED_BUCKETS = {
 export const NON_PROMOTED_NAMES = Object.values(NON_PROMOTED_BUCKETS).flat();
 
 function bucketOf(name) {
-  for (const [bucket, names] of Object.entries(PROMOTED_BUCKETS)) {
-    if (names.includes(name)) return bucket;
-  }
+  const bucket = promotedBucketOf(name);
+  if (bucket !== undefined) return bucket;
   throw new Error(`${name} is not a promoted skill`);
 }
 

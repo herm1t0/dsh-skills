@@ -39,7 +39,7 @@ The route most work travels. You have an idea and want it built.
 
 ### Context hygiene
 
-Keep the grilling, `/to-spec`, and, for multi-session work, `/to-tickets` in **one unbroken context window** so they build on the same thinking. Each ticket-based `/implement` then starts fresh, working from the ticket and its spec; a single-session change keeps that context through `/implement`. Run `/retro` in the session it's looking back on; if you have already moved on, point it at that session's log instead.
+Keep the grilling, `/to-spec`, and, for multi-session work, `/to-tickets` in **one unbroken context window** so they build on the same thinking. Each `/implement` that works from an Issue starts fresh, working from the Issue and its spec; a single-session change keeps that context through `/implement`. Run `/retro` in the session it's looking back on; if you have already moved on, point it at that session's log instead.
 
 The limit on this is the **[smart zone](https://www.aihero.dev/ai-coding-dictionary/smart-zone)**: the window (~150k tokens on state-of-the-art models) within which the model still reasons sharply. If a session approaches it before `/to-tickets` or `/implement`, don't push on degraded; `/compact` at the nearest phase boundary and carry on (see Phase boundaries).
 

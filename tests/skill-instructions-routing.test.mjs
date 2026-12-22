@@ -46,9 +46,17 @@ test("ask-matt routes every completed grilling through to-spec before implementa
   const boundaries = readFileSync(join(repoRoot, "skills", "engineering", "ask-matt", "PHASE-BOUNDARIES.md"), "utf8");
 
   assert.match(router, /`\/to-spec`[\s\S]{0,80}after every completed grilling, even when the change fits one session/i);
-  assert.doesNotMatch(router, /\*\*No\*\*\s*→\s*\*\*`\/implement`\*\*/);
-  assert.match(router, /\*\*Multi-session\*\*[\s\S]{0,400}\/to-tickets[\s\S]{0,300}\/implement/);
-  assert.match(router, /\*\*Single-session\*\*[\s\S]{0,180}\/implement/);
+  const mainFlow = router.slice(router.indexOf("## The main flow"), router.indexOf("### Context hygiene"));
+  const stepThree = mainFlow.match(/^3\. [\s\S]*?(?=^4\. )/m)?.[0] ?? "";
+  const branches = stepThree
+    .split(/\r?\n/)
+    .filter((line) => line.startsWith("   - "))
+    .map((line) => line.match(/^   - \*\*(.+?)\*\*/)?.[1]);
+
+  assert.match(stepThree, /`\/to-spec`/);
+  assert.deepEqual(branches, ["Multi-session", "Single-session"]);
+  assert.match(stepThree, /\*\*Multi-session\*\*[\s\S]{0,200}\/to-tickets[\s\S]{0,300}\/implement/);
+  assert.match(stepThree, /\*\*Single-session\*\*[\s\S]{0,160}\/implement/);
   assert.match(
     router,
     /`\/grilling`[\s\S]{0,500}explicit summary[\s\S]{0,180}never implements or offers to implement[\s\S]{0,180}\/to-spec` handoff/i,

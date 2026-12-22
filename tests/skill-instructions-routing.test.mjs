@@ -41,6 +41,22 @@ test("ask-matt routes from public descriptions and uses DSH phase guidance", () 
   assert.match(boundaries, /takes no arguments/i);
 });
 
+test("ask-matt routes every completed grilling through to-spec before implementation", () => {
+  const router = readSkill("ask-matt");
+  const boundaries = readFileSync(join(repoRoot, "skills", "engineering", "ask-matt", "PHASE-BOUNDARIES.md"), "utf8");
+
+  assert.match(router, /`\/to-spec`[\s\S]{0,80}after every completed grilling, even when the change fits one session/i);
+  assert.doesNotMatch(router, /\*\*No\*\*\s*→\s*\*\*`\/implement`\*\*/);
+  assert.match(router, /\*\*Multi-session\*\*[\s\S]{0,400}\/to-tickets[\s\S]{0,300}\/implement/);
+  assert.match(router, /\*\*Single-session\*\*[\s\S]{0,180}\/implement/);
+  assert.match(
+    router,
+    /`\/grilling`[\s\S]{0,500}explicit summary[\s\S]{0,180}never implements or offers to implement[\s\S]{0,180}\/to-spec` handoff/i,
+  );
+  assert.doesNotMatch(boundaries, /Grilling\s*→\s*implementation is the standard yes/i);
+  assert.match(boundaries, /Grilling\s*→\s*`\/to-spec` is the standard yes/i);
+});
+
 test("skills invoke model-invocable dependencies through the lowercase skill tool", () => {
   const callers = [
     "grill-me",

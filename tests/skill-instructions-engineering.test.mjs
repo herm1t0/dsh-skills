@@ -41,7 +41,8 @@ test("grill-with-docs confirms both dependencies and carries the interview into 
 
   assert.match(interview, /confirm that both `grilling` and `domain-modeling` actually loaded/i);
   assert.match(interview, /stay in the same (?:context|conversation)/i);
-  assert.match(interview, /\/to-spec[\s\S]{0,120}\/implement/);
+  assert.match(interview, /tell the user to run `\/to-spec`[\s\S]{0,80}even when the change fits one session/i);
+  assert.doesNotMatch(interview, /\/implement/);
   assert.match(interview, /not a complete decision record/i);
   assert.match(interview, /re-read (?:a |the )?generated spec against (?:the|your) (?:interview )?answers/i);
 });

@@ -14,6 +14,19 @@ test("grilling stops for prototypes, follows the user's cadence, and lets answer
   assert.doesNotMatch(grilling, /recommendation sometimes argues against/i);
 });
 
+test("grilling starts with questions and stops after summarizing an empty frontier", () => {
+  const grilling = readSkill("grilling");
+  const openingGuard =
+    "This is an interview, not implementation: begin with the first round of questions even when the user's prompt asks for a change or creation.";
+
+  assert.ok(grilling.includes(openingGuard));
+  assert.ok(grilling.indexOf(openingGuard) < grilling.indexOf("Interview the user relentlessly"));
+  assert.match(grilling, /When the frontier is empty, explicitly summarize the agreed decisions and stop\./i);
+  assert.match(grilling, /Never execute the task or offer to execute it\./i);
+  assert.doesNotMatch(grilling, /Do not act on it until the user confirms you have reached a shared understanding/i);
+  assert.doesNotMatch(grilling, /\/to-spec/);
+});
+
 test("handoff returns a volatile path with a safe, honestly labelled handover", () => {
   const handoff = readSkill("handoff");
 

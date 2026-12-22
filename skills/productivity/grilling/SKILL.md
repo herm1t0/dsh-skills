@@ -3,6 +3,8 @@ name: grilling
 description: Grill the user relentlessly about a plan, decision, or idea. Use when the user wants to stress-test their thinking, or uses any 'grill' trigger phrases.
 ---
 
+This is an interview, not implementation: begin with the first round of questions even when the user's prompt asks for a change or creation.
+
 Interview the user relentlessly until you reach a shared understanding. Map this as a **design tree**: every decision branches into the decisions that hang off it.
 
 Work the tree in **rounds**. The **frontier** is every decision whose prerequisites are already settled: the questions you can ask _now_ without guessing at answers you haven't heard yet. Ask the whole frontier in one round: number each question and give your recommended answer. Then wait for the user's answers before the next round.
@@ -33,4 +35,4 @@ Some questions are **ungrillable**: conversation cannot settle them, especially 
 
 There is no fixed question or round cap. If the user asks to wrap up or stop, stop asking and summarize the shared understanding so far, naming what remains open.
 
-The session is done when the frontier is empty: every branch of the design tree visited, every fact looked up, nothing left silently assumed. Do not act on it until the user confirms you have reached a shared understanding.
+When the frontier is empty, explicitly summarize the agreed decisions and stop. Never execute the task or offer to execute it.

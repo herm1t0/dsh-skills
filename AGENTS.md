@@ -24,6 +24,10 @@ The package is `dsh-skills`, a configuration-only native DSH bundle targeting 0.
 
 Keep the base `skill-filesystem` provider row untouched: Web disables it and presets mount their own scoped providers, while the added host-level provider contributes to every preset scope. Do not point the provider at the shared `skills/` parent because DSH scans skill roots only one level deep. Removing or replacing the added provider must not disable project-level, user-level, or DSH-bundled skills from other providers.
 
+## Upstream sync
+
+When syncing with the upstream repository, merge `upstream/main` into `main`. The merge result keeps only content that fits the DSH-only bundle: changes to shipped skills can be accepted, while upstream artifacts this fork has excluded stay deleted even when their commits are recorded in ancestry. [ADR 0004](./.agents/adr/0004-preserve-dsh-only-boundary-when-syncing-upstream.md) records the policy.
+
 ## Catalogs
 
 The top-level `README.md` lists exactly the 28 promoted skills, grouped into `User-invoked` and `Model-invoked`, with each skill name linked to its `SKILL.md`. Each bucket `README.md` lists every skill in that bucket with a one-line description and a link from the skill name to its `SKILL.md`. Promoted bucket catalogs group entries into `User-invoked` and `Model-invoked`; source-only bucket catalogs use flat lists whose entries end with `User-invoked.` or `Model-invoked.` to match frontmatter. Source-only skills never appear in the top-level catalog.

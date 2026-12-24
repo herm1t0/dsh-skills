@@ -33,7 +33,7 @@ Stop without changing any file, commit, tag, or Release, and tell the user to ru
 
 Stop without changing any file, commit, tag, or Release, and tell the user to run `/setup-release`, when:
 
-- `docs/agents/releasing.md` is missing, lacks any required section `## Release plan`, `## Preflight`, `## Version selection`, `## Prepare`, `## Publish`, `## Verify`, or `## Do not`, or has a placeholder or missing repository-specific content in a required section.
+- `docs/agents/releasing.md` is missing, lacks any required section `## Release plan`, `## Preflight`, `## Version selection`, `## Prepare`, `## Publish`, `## Verify`, or `## Do not`, or has an unfilled template placeholder or missing repository-specific content in a required section.
 - `## Release plan` does not record one Versioned artifact, the target branch, the release channel, the manual trigger, and a release-notes source of `host-generated`, `maintainer-provided`, or `agent-drafted`.
 - The instruction file has no top-level `## Releases` section that points to `docs/agents/releasing.md`, or that section sits inside `## Agent skills`.
 - The runbook removes the Publish gate or weakens any global invariant in this skill.

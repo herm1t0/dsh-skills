@@ -35,6 +35,15 @@ test("setup-release states the no-mutation rule", () => {
   assert.match(skill, /does not prepare or publish a Release/i);
 });
 
+test("setup-release records the global safety invariants its runbook cannot weaken", () => {
+  const skill = readSkill("setup-release");
+
+  assert.match(skill, /releases stay manual/i);
+  assert.match(skill, /published tags and Releases are never moved or deleted/i);
+  assert.match(skill, /a publish never happens without the Publish gate/i);
+  assert.match(skill, /never retried, resumed, or rolled back/i);
+});
+
 test("setup-release hard-requires the Versioning policy and versioning pointer before writing", () => {
   const skill = readSkill("setup-release");
 

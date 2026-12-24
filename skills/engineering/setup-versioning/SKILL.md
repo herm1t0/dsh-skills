@@ -19,7 +19,7 @@ Inspect the repository and summarise what you found. Do not assume:
 - **Versioned artifacts**: packages, applications, images, and other release artifacts that carry a Version or are intended to carry one. Look at manifests and build or publish configuration. In a repository with several artifacts, note how one differs from the others rather than building a full package inventory.
 - **Version sources**: manifest `version` fields, `VERSION` files, or Versions that exist only as tags. Note any locating convention, such as each artifact's own manifest.
 - **Existing tags and Releases**: the tag format and prefix (`v1.2.3`, `release-1.2.3`, or none), the newest Version, and any published Releases. Read them; do not create, move, or delete them.
-- **Release plans**: release tags, publish or deploy configuration, release workflows, changelogs, and documented release processes. If none of these appear, the current conversation can supply the plan, but do not invent one.
+- **Release plans**: release tags, publish or deploy configuration, release workflows, changelogs, and documented release steps. If none of these appear, the current conversation can supply the plan, but do not invent one.
 - **Ecosystem constraints**: the package manager or distribution ecosystem for each Versioned artifact, and the Version formats it can store.
 - **Existing policy and pointer**: `docs/agents/versioning.md`, the instruction file (`AGENTS.md`, otherwise `CLAUDE.md`, otherwise a new `AGENTS.md`), any `## Agent skills` block, and any top-level `## Versioning` section.
 - **Agent-doc language**: the language of the target repository's existing agent docs. When there is no precedent, use the language of the current conversation.

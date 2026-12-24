@@ -8,7 +8,7 @@ Control is the point of the split. `/release` prepares and checks locally, stops
 
 ## Considered Options
 
-- **Put the full release procedure in `/release` and discover repository steps at run time**: rejected because release mechanics are repository-specific and a generic guess is unsafe.
+- **Put the full release mechanics in `/release` and discover repository steps at run time**: rejected because release mechanics are repository-specific and a generic guess is unsafe.
 - **Extend `/setup-versioning` to generate the runbook**: rejected because the Versioning policy answers which Version comes next, while the Release runbook answers how this repository releases it. Keeping both in one setup skill would blur two contracts.
 - **Let `/release` generate the runbook on first use**: rejected because setup and execution are different phases; the maintainer invokes `/release` expecting a release, not a configuration interview.
 - **Rely only on a hand-written runbook**: rejected because the template contract would go unvalidated and every repository would rebuild the same setup.

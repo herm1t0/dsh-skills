@@ -111,7 +111,7 @@ The runbook has these required sections:
 <repository-specific prohibitions; they may add stricter rules but never weaken the global safety invariants>
 ```
 
-Write the prose inside each section in the target repository's language. Keep the headings and field labels as shown. Include every required section and fill it with repository-specific content; do not leave a placeholder. The runbook may add optional sections for stricter repository gates, but it cannot weaken the global safety invariants: releases stay manual, published tags and Releases are never moved or deleted, and a publish never happens without the Publish gate.
+Write the prose inside each section in the target repository's language. Keep the headings and field labels as shown. Include every required section and fill it with repository-specific content; do not leave a placeholder. The runbook may add optional sections for stricter repository gates, but it cannot weaken the global safety invariants: releases stay manual, published tags and Releases are never moved or deleted, a publish never happens without the Publish gate, and a failed publish is never retried, resumed, or rolled back.
 
 #### Instruction-file block
 

@@ -11,6 +11,16 @@ export const PACKAGE_FILES = [
   "skills/productivity",
 ];
 
+const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
+const ROOT_LIFECYCLE_SCRIPTS = [
+  "preinstall",
+  "install",
+  "postinstall",
+  "prepare",
+  "prepublish",
+  "prepublishOnly",
+];
+
 const RUNTIME_FIELDS = [
   "main",
   "exports",
@@ -40,7 +50,11 @@ export function readPackage(ctx) {
 }
 
 export function checkPackageManifest(ctx, pkg) {
-  ctx.check(pkg.name === "dsh-skills", `package.json: name must be "dsh-skills", got ${JSON.stringify(pkg.name)}`);
+  ctx.check(pkg.name === "@herm1t/dsh-skills", `package.json: name must be "@herm1t/dsh-skills", got ${JSON.stringify(pkg.name)}`);
+  ctx.check(
+    typeof pkg.version === "string" && VERSION_PATTERN.test(pkg.version),
+    `package.json: version must be three numeric components (MAJOR.MINOR.PATCH or YYYY.M.D), got ${JSON.stringify(pkg.version)}`,
+  );
   ctx.check(pkg.private === true, "package.json: must stay private so it is never published to npm");
   ctx.check(
     typeof pkg.description === "string" &&
@@ -85,6 +99,12 @@ export function checkPackageManifest(ctx, pkg) {
   }
 
   const scripts = pkg.scripts ?? {};
+  for (const script of ROOT_LIFECYCLE_SCRIPTS) {
+    ctx.check(
+      scripts[script] === undefined,
+      `package.json: root lifecycle script "${script}" must be absent so the update-checker install path runs no root scripts`,
+    );
+  }
   for (const script of ["changeset", "version", "check-plugin-version"]) {
     ctx.check(scripts[script] === undefined, `package.json: release-only script "${script}" must be removed`);
   }

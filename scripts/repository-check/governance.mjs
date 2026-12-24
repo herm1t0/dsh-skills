@@ -185,7 +185,13 @@ export function checkGovernance(ctx, skills) {
       ctx.fail("README.md: must document local and Git installation through dsh plugin --profile <profile> add");
     }
     if (!/no npm package/i.test(readme)) {
-      ctx.fail("README.md: must state that there is no npm package or other distribution channel");
+      ctx.fail("README.md: must state that there is no npm package");
+    }
+    if (!/GitHub Releases/i.test(readme)) {
+      ctx.fail("README.md: must explain that GitHub Releases are the update channel");
+    }
+    if (/\bno npm package\b,?\s*(?:or|and)\s+(?:any\s+|no\s+)?(?:other\s+)?distribution channel\b/i.test(readme)) {
+      ctx.fail("README.md: the no-npm statement must not deny the GitHub Releases update channel");
     }
   }
 

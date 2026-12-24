@@ -120,7 +120,16 @@ export function checkBundle(ctx, pkg) {
   const previousCwd = process.cwd();
   const temporary = mkdtempSync(join(tmpdir(), "dsh-skills-contract-roots-"));
   try {
-    const installedPackage = join(temporary, "node_modules", "dsh-skills");
+    const packageSegments = typeof pkg.name === "string" ? pkg.name.split("/") : [];
+    if (
+      packageSegments.length === 0 ||
+      packageSegments.length > 2 ||
+      packageSegments.some((segment) => segment === "" || segment === "." || segment === "..")
+    ) {
+      // checkPackageManifest reports the invalid package name before this probe.
+      return;
+    }
+    const installedPackage = join(temporary, "node_modules", ...packageSegments);
     mkdirSync(dirname(installedPackage), { recursive: true });
     copyTree(ctx.root, installedPackage);
 

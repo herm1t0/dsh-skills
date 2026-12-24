@@ -1,6 +1,6 @@
 # dsh-skills
 
-Matt Pocock's original agent skills and fork-local skills, packaged as a configuration-only native bundle for DeepSeek Harness 0.3.0-rc.4.
+Matt Pocock's original agent skills and fork-local skills, packaged as the configuration-only native bundle `@herm1t/dsh-skills` for DeepSeek Harness 0.3.0-rc.4.
 
 This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mattpocock/skills). DSH-only describes the supported harness, not the origin of every skill in the bundle.
 
@@ -12,7 +12,7 @@ The remaining promoted skills originate upstream. Matt Pocock holds copyright in
 
 ## Installation
 
-Install the bundle into a DSH profile with the standard plugin manager. `dsh plugin` forwards its arguments to pnpm in the profile directory, so `pnpm` must be available on `PATH`.
+Install `@herm1t/dsh-skills` into a DSH profile with the standard plugin manager. `dsh plugin` forwards its arguments to pnpm in the profile directory, so `pnpm` must be available on `PATH`.
 
 ### Local checkout
 
@@ -40,13 +40,28 @@ To pin a revision, append a full commit SHA:
 dsh plugin --profile <profile> add github:herm1t0/dsh-skills#<full-sha>
 ```
 
+### Remove
+
 Remove the bundle from the profile with:
 
 ```sh
-dsh plugin --profile <profile> remove dsh-skills
+dsh plugin --profile <profile> remove @herm1t/dsh-skills
 ```
 
-There is no npm package or other distribution channel.
+### Migrate from the unscoped package
+
+Earlier profiles installed the bundle under the unscoped package name `dsh-skills`. The update checker does not rename an already-installed package, so remove the old package and add the Git spec again:
+
+```sh
+dsh plugin --profile <profile> remove dsh-skills
+dsh plugin --profile <profile> add github:herm1t0/dsh-skills
+```
+
+## Updating
+
+There is no npm package for this repository. GitHub Releases are the update signal: `dsh-update-checker` compares the installed `@herm1t/dsh-skills` Version with the latest published GitHub Release and offers the newer Release as an update. The bundle stays installed from Git, and a Release adds no custom assets.
+
+To update an older scoped install, accept the `dsh-update-checker` offer or rerun the Git add command.
 
 ## Use
 

@@ -16,6 +16,7 @@ import {
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const probeScript = fileURLToPath(new URL("./support/inspect-installed-profile.mjs", import.meta.url));
 const PROBE_MARKER = "__DSH_SKILLS_PROBE__";
+const PACKAGE_NAME = "@herm1t/dsh-skills";
 
 function outputOf(result) {
   return [
@@ -122,16 +123,16 @@ test("packed local checkout installs and exposes the 29-skill catalog in an isol
     `the headless profile must be created under the temporary DSH home, expected ${profileDir}`,
   );
   const manifest = JSON.parse(await readFile(join(profileDir, "package.json"), "utf8"));
-  const dependency = manifest.dependencies?.["dsh-skills"];
+  const dependency = manifest.dependencies?.[PACKAGE_NAME];
   assert.equal(
     typeof dependency,
     "string",
-    "the profile must record the local checkout as the dsh-skills dependency",
+    `the profile must record the local checkout as the ${PACKAGE_NAME} dependency`,
   );
   assert.match(dependency, /^(?:link|file):/);
   assert.ok(
-    manifest.dsh?.profile?.bundles?.includes("dsh-skills"),
-    "the plugin manager must select the dsh-skills bundle",
+    manifest.dsh?.profile?.bundles?.includes(PACKAGE_NAME),
+    `the plugin manager must select the ${PACKAGE_NAME} bundle`,
   );
   assert.ok(
     manifest.dsh.profile.bundles.includes("@deepseek-ai/dsh-headless"),
@@ -141,7 +142,17 @@ test("packed local checkout installs and exposes the 29-skill catalog in an isol
     !manifest.dsh.profile.bundles.some((name) => name.startsWith("@deepseek-ai/dsh-web-app")),
     "the isolated profile must be headless",
   );
-  const installedPackageRoot = await realpath(join(profileDir, "node_modules", "dsh-skills"));
+  const installedPackageRoot = await realpath(
+    join(profileDir, "node_modules", ...PACKAGE_NAME.split("/")),
+  );
+  const installedManifest = JSON.parse(
+    await readFile(join(installedPackageRoot, "package.json"), "utf8"),
+  );
+  assert.equal(
+    installedManifest.name,
+    PACKAGE_NAME,
+    `the installed manifest must name the scoped package ${PACKAGE_NAME}`,
+  );
   const realProfileDir = await realpath(profileDir);
   const installedRelativeToProfile = relative(realProfileDir, installedPackageRoot);
   assert.ok(
@@ -190,7 +201,10 @@ test("packed local checkout installs and exposes the 29-skill catalog in an isol
 
   assert.equal(result.profileDir, profileDir);
   assert.equal(result.skippedBundles, 0, "the installed bundle must load without being skipped");
-  assert.ok(result.bundles.includes("dsh-skills"), "dsh-skills must be part of the booted profile layers");
+  assert.ok(
+    result.bundles.includes(PACKAGE_NAME),
+    `${PACKAGE_NAME} must be part of the booted profile layers`,
+  );
   assert.equal(result.resolvedDshHome, env.DSH_HOME);
   assert.equal(result.resolvedAgentsHome, env.DSH_AGENTS_HOME);
   assert.equal(result.complete, true, "the installed catalog observation must be complete");

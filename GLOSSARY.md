@@ -17,7 +17,7 @@ A folder under `skills/` that classifies skills by role and promotion status: `e
 The `engineering` or `productivity` bucket. Every skill in a promoted bucket is shipped by the bundle and listed in the top-level catalog. The `misc`, `in-progress`, and `deprecated` buckets are source-only and are never shipped.
 
 **Native bundle**:
-A DSH package that contributes configuration through the `dsh.bundle.patch` field of its package manifest, here `cordis.patch.yml`. `dsh-skills` is configuration-only: it adds no runtime entry point, private provider, or runtime dependency.
+A DSH package that contributes configuration through the `dsh.bundle.patch` field of its package manifest, here `cordis.patch.yml`. `@herm1t/dsh-skills` is configuration-only: it adds no runtime entry point, private provider, or runtime dependency.
 
 **Provider**:
 A DSH service that contributes skills to the skill registry. The bundle inserts a separate host-level filesystem provider named `dsh-skills` with default roots disabled and two package-anchored skill roots, so the base filesystem provider and other skill sources keep working.
@@ -49,6 +49,9 @@ The place where a **Versioned artifact**'s **Version** is recorded, such as a ma
 
 **Release**:
 A publication of a **Versioned artifact** at a particular **Version**.
+
+**Release plan**:
+The trigger and **Version** recording that turn a **Version** into a **Release**.
 
 **Final release**:
 A **Release** that is not a **Pre-release**.
@@ -95,6 +98,7 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - A **Router skill** names every user-reachable **Skill**
 - A **Versioning policy** assigns a default **Versioning scheme** to each **Versioned artifact** in a repository, with named exceptions
 - A **Version source** records the current **Version** of a **Versioned artifact**
+- A **Release plan** governs when a **Version** becomes a **Release**
 - **SemVer** and **ZeroVer** share a syntax, while **ZeroVer** keeps the major version at 0
 - A **Release** publishes one **Version** of a **Versioned artifact**
 - A **Pre-release** precedes its **Final release**

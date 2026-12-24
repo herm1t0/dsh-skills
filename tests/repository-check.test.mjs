@@ -231,6 +231,75 @@ test("repository contract check rejects a package description that erases fork-l
   assert.match(result.stderr, /description.*fork-local/i);
 });
 
+test("repository contract check rejects the unscoped package name", (t) => {
+  const result = runMutatedCheck(t, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    pkg.name = "dsh-skills";
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  assert.equal(result.status, 1, `the check must reject the unscoped package name:\n${outputOf(result)}`);
+  assert.match(result.stderr, /package\.json/);
+  assert.match(result.stderr, /@herm1t\/dsh-skills/);
+});
+
+test("repository contract check accepts a scoped package name and a date-based three-component Version", (t) => {
+  const result = runMutatedCheck(t, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    pkg.version = "2026.12.24";
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  assert.equal(result.status, 0, `a scoped package with a three-component CalVer Version must remain valid:\n${outputOf(result)}`);
+});
+
+test("repository contract check rejects a Version that is not three numeric components", (t) => {
+  for (const [label, mutate] of [
+    ["too few components", (pkg) => { pkg.version = "1.3"; }],
+    ["too many components", (pkg) => { pkg.version = "1.3.2.4"; }],
+    ["a non-numeric component", (pkg) => { pkg.version = "1.3.x"; }],
+    ["a missing Version", (pkg) => { delete pkg.version; }],
+  ]) {
+    const root = copyRepo();
+    t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+    mutateFile(root, "package.json", (text) => {
+      const pkg = JSON.parse(text);
+      mutate(pkg);
+      return `${JSON.stringify(pkg, null, 2)}\n`;
+    });
+
+    const result = runCheck(root);
+    assert.equal(result.status, 1, `the check must reject a Version with ${label}:\n${outputOf(result)}`);
+    assert.match(result.stderr, /package\.json/);
+    assert.match(result.stderr, /three numeric components/i);
+  }
+});
+
+test("repository contract check rejects root lifecycle scripts", (t) => {
+  for (const script of [
+    "preinstall",
+    "install",
+    "postinstall",
+    "prepare",
+    "prepublish",
+    "prepublishOnly",
+  ]) {
+    const root = copyRepo();
+    t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
+    mutateFile(root, "package.json", (text) => {
+      const pkg = JSON.parse(text);
+      pkg.scripts = { ...pkg.scripts, [script]: "echo blocked" };
+      return `${JSON.stringify(pkg, null, 2)}\n`;
+    });
+
+    const result = runCheck(root);
+    assert.equal(result.status, 1, `the check must reject the root lifecycle script ${script}:\n${outputOf(result)}`);
+    assert.match(result.stderr, /package\.json/);
+    assert.match(result.stderr, /lifecycle/i);
+    assert.match(result.stderr, new RegExp(script));
+  }
+});
+
 test("repository contract check rejects missing or altered license attribution", (t) => {
   for (const [label, mutate] of [
     ["fork-local copyright", (text) => text.replace(/^Copyright \(c\) 2026 herm1t\r?\n/m, "")],
@@ -519,6 +588,40 @@ test("repository contract check rejects broken reference-style relative links", 
   assert.equal(result.status, 1, `the check must reject a broken reference-style link:\n${outputOf(result)}`);
   assert.match(result.stderr, /AGENTS\.md/);
   assert.match(result.stderr, /does-not-exist\.md/);
+});
+
+test("repository contract check rejects a README that omits the GitHub Releases update channel", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replace(/GitHub Releases/g, "the release page"),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a README without the GitHub Releases update channel:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /GitHub Releases/);
+});
+
+test("repository contract check rejects a README that denies the GitHub Releases update channel", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replace(
+      "There is no npm package for this repository.",
+      "There is no npm package or other distribution channel.",
+    ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a no-npm statement that denies GitHub Releases:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /GitHub Releases/);
+});
+
+test("repository contract check accepts a truthful no-npm statement beside the GitHub Releases update channel", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replace(
+      "There is no npm package for this repository. GitHub Releases are the update signal: `dsh-update-checker` compares the installed `@herm1t/dsh-skills` Version with the latest published GitHub Release and offers the newer Release as an update. The bundle stays installed from Git, and a Release adds no custom assets.",
+      "There is no npm package, and GitHub Releases are the distribution channel for `dsh-update-checker`.",
+    ),
+  );
+
+  assert.equal(result.status, 0, `a truthful no-npm statement that names GitHub Releases must remain valid:\n${outputOf(result)}`);
 });
 
 test("repository contract check rejects missing or altered governance and attribution", (t) => {

@@ -57,16 +57,16 @@ Preserve an existing Versioning scheme, Version source, and tag convention by de
 
 #### Explicit scheme switches
 
-The existing Versioning scheme stays the default. Switch to another scheme only when the user explicitly chooses it, and never silently.
+A scheme switch happens only when the user explicitly chooses another scheme.
 
 On an explicit switch:
 
 - Record in the policy the previous Versioning scheme, the last Version issued under it, and the first Version under the new scheme when that value is fixed. For CalVer, record that the release date determines the first new-scheme Version.
-- Leave existing tags, Releases, and history unchanged, and do not convert old Version numbers to the new scheme.
+- Old Version numbers keep the scheme they were issued under, and are not converted to the new scheme.
 - If the current Version already conforms to the new scheme, keep it and do not reset it. Leaving ZeroVer for SemVer is the exception: recommend `1.0.0` as the first Version under SemVer.
 - Otherwise propose a first Version under the new scheme.
 - Check every proposed first Version, including the ZeroVer to SemVer recommendation, against existing tags and published Releases. If it is already used by a tag or published Release, reject it and ask the user to choose another value.
-- Let the user confirm or change the proposed first Version before writing the policy.
+- Let the user confirm or change the proposed first Version.
 
 #### Scheme rules
 

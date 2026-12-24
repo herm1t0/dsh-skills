@@ -4,6 +4,16 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { readFrontmatter, readSkill, readSkillRaw, repoRoot } from "./helpers/skills.mjs";
 
+function assertPolicyFields(skill, fields) {
+  for (const field of fields) {
+    assert.match(
+      skill,
+      new RegExp(`\\*\\*${field}:\\*\\*`),
+      `setup-versioning must define the ${field} policy field`,
+    );
+  }
+}
+
 test("codebase-design is a reference, not an autonomous driver", () => {
   const design = readSkill("codebase-design");
   const designItTwice = readFileSync(
@@ -250,20 +260,14 @@ test("setup-versioning recommends from evidence and rejects a silent SemVer defa
 test("setup-versioning writes the Default policy and an outside-Agent-skills pointer", () => {
   const skill = readSkill("setup-versioning");
 
-  for (const field of [
+  assertPolicyFields(skill, [
     "Versioning scheme",
     "Version source",
     "Tag format",
     "Pre-release convention",
     "Starting Version",
     "CalVer date timezone",
-  ]) {
-    assert.match(
-      skill,
-      new RegExp(`\\*\\*${field}:\\*\\*`),
-      `setup-versioning must define the ${field} policy field`,
-    );
-  }
+  ]);
   assert.match(skill, /propose the obvious one and mark it as planned/i);
   assert.match(skill, /Do not create or modify the file/i);
   assert.match(skill, /Without a chosen Version source, do not write the policy/i);
@@ -289,8 +293,7 @@ test("setup-versioning records explicit scheme switches without rewriting histor
   const skill = readSkill("setup-versioning");
 
   assert.match(skill, /explicit scheme switch/i);
-  assert.match(skill, /existing Versioning scheme stays the default/i);
-  assert.match(skill, /only when the user explicitly chooses it, and never silently/i);
+  assert.match(skill, /A scheme switch happens only when the user explicitly chooses another scheme/i);
   assert.match(
     skill,
     /previous Versioning scheme[\s\S]{0,120}last Version issued under it[\s\S]{0,160}first Version under the new scheme/i,
@@ -299,8 +302,10 @@ test("setup-versioning records explicit scheme switches without rewriting histor
     skill,
     /For CalVer[\s\S]{0,120}release date determines the first new-scheme Version/i,
   );
-  assert.match(skill, /Leave existing tags, Releases, and history unchanged/i);
-  assert.match(skill, /do not convert old Version numbers/i);
+  assert.match(
+    skill,
+    /Old Version numbers keep the scheme they were issued under, and are not converted to the new scheme/i,
+  );
   assert.match(skill, /current Version already conforms to the new scheme[\s\S]{0,60}keep it/i);
   assert.match(skill, /Leaving ZeroVer for SemVer[\s\S]{0,80}`1\.0\.0`/i);
   assert.match(skill, /proposed first Version[\s\S]{0,120}existing tags and published Releases/i);
@@ -310,17 +315,11 @@ test("setup-versioning records explicit scheme switches without rewriting histor
   );
   assert.match(skill, /confirm or change the proposed first Version/i);
 
-  for (const field of [
+  assertPolicyFields(skill, [
     "Previous Versioning scheme",
     "Last Version under previous scheme",
     "First Version under new scheme",
-  ]) {
-    assert.match(
-      skill,
-      new RegExp(`\\*\\*${field}:\\*\\*`),
-      `setup-versioning must define the ${field} policy field`,
-    );
-  }
+  ]);
   assert.match(skill, /Include the switch bullets only after an explicit scheme switch/i);
 });
 

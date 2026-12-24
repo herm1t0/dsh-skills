@@ -285,6 +285,45 @@ test("setup-versioning writes the Default policy and an outside-Agent-skills poi
   assert.match(skill, /Write only after they confirm/i);
 });
 
+test("setup-versioning records explicit scheme switches without rewriting history", () => {
+  const skill = readSkill("setup-versioning");
+
+  assert.match(skill, /explicit scheme switch/i);
+  assert.match(skill, /existing Versioning scheme stays the default/i);
+  assert.match(skill, /only when the user explicitly chooses it, and never silently/i);
+  assert.match(
+    skill,
+    /previous Versioning scheme[\s\S]{0,120}last Version issued under it[\s\S]{0,160}first Version under the new scheme/i,
+  );
+  assert.match(
+    skill,
+    /For CalVer[\s\S]{0,120}release date determines the first new-scheme Version/i,
+  );
+  assert.match(skill, /Leave existing tags, Releases, and history unchanged/i);
+  assert.match(skill, /do not convert old Version numbers/i);
+  assert.match(skill, /current Version already conforms to the new scheme[\s\S]{0,60}keep it/i);
+  assert.match(skill, /Leaving ZeroVer for SemVer[\s\S]{0,80}`1\.0\.0`/i);
+  assert.match(skill, /proposed first Version[\s\S]{0,120}existing tags and published Releases/i);
+  assert.match(
+    skill,
+    /already used by a tag or published Release[\s\S]{0,100}reject it and ask the user to choose another value/i,
+  );
+  assert.match(skill, /confirm or change the proposed first Version/i);
+
+  for (const field of [
+    "Previous Versioning scheme",
+    "Last Version under previous scheme",
+    "First Version under new scheme",
+  ]) {
+    assert.match(
+      skill,
+      new RegExp(`\\*\\*${field}:\\*\\*`),
+      `setup-versioning must define the ${field} policy field`,
+    );
+  }
+  assert.match(skill, /Include the switch bullets only after an explicit scheme switch/i);
+});
+
 test("setup-versioning stops without writing when there is no versioning work", () => {
   const skill = readSkill("setup-versioning");
 

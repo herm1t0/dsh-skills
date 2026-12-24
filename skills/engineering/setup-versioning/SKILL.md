@@ -55,6 +55,19 @@ Build metadata is not added to the policy unless the repository already uses it.
 
 Preserve an existing Versioning scheme, Version source, and tag convention by default. Existing tags, Releases, and history are left unchanged. Do not infer a new scheme from habit.
 
+#### Explicit scheme switches
+
+The existing Versioning scheme stays the default. Switch to another scheme only when the user explicitly chooses it, and never silently.
+
+On an explicit switch:
+
+- Record in the policy the previous Versioning scheme, the last Version issued under it, and the first Version under the new scheme when that value is fixed. For CalVer, record that the release date determines the first new-scheme Version.
+- Leave existing tags, Releases, and history unchanged, and do not convert old Version numbers to the new scheme.
+- If the current Version already conforms to the new scheme, keep it and do not reset it. Leaving ZeroVer for SemVer is the exception: recommend `1.0.0` as the first Version under SemVer.
+- Otherwise propose a first Version under the new scheme.
+- Check every proposed first Version, including the ZeroVer to SemVer recommendation, against existing tags and published Releases. If it is already used by a tag or published Release, reject it and ask the user to choose another value.
+- Let the user confirm or change the proposed first Version before writing the policy.
+
 #### Scheme rules
 
 - **SemVer**: `MAJOR.MINOR.PATCH` with the standard increment rules: MAJOR for breaking changes, MINOR for backwards-compatible features, PATCH for backwards-compatible fixes.
@@ -90,9 +103,12 @@ The policy's `Default` block records the repository-level choice:
 - **Pre-release convention:** <Not used, or the convention that applies>
 - **Starting Version:** <the starting Version for a new Versioned artifact>
 - **CalVer date timezone:** <timezone>
+- **Previous Versioning scheme:** <previous scheme>
+- **Last Version under previous scheme:** <last Version issued under the previous scheme>
+- **First Version under new scheme:** <fixed first Version, or `determined by the release date` for CalVer>
 ```
 
-Include the `CalVer date timezone` bullet only for CalVer.
+Include the `CalVer date timezone` bullet only for CalVer. Include the switch bullets only after an explicit scheme switch.
 
 #### Instruction-file block
 

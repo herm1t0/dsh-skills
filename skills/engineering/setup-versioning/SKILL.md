@@ -1,6 +1,6 @@
 ---
 name: setup-versioning
-description: "Configure this repo's Versioning policy: inspect existing Versions, tags, manifests, and release plans, recommend SemVer, CalVer, Sequential Versioning, or ZeroVer, then write the policy and an instruction-file pointer after confirmation."
+description: "Configure this repo's Versioning policy: inspect existing Versions, tags, manifests, and release plans, recommend SemVer, CalVer, Sequential Versioning, or ZeroVer, then write the Default policy, per-artifact Exceptions, and an instruction-file pointer after confirmation."
 disable-model-invocation: true
 ---
 
@@ -16,7 +16,7 @@ The skill records the policy only. It does not change Versions, manifests, tags,
 
 Inspect the repository and summarise what you found. Do not assume:
 
-- **Versioned artifacts**: packages, applications, images, and other release artifacts that carry a Version or are intended to carry one. Look at manifests and build or publish configuration.
+- **Versioned artifacts**: packages, applications, images, and other release artifacts that carry a Version or are intended to carry one. Look at manifests and build or publish configuration. In a repository with several artifacts, note how one differs from the others rather than building a full package inventory.
 - **Version sources**: manifest `version` fields, `VERSION` files, or Versions that exist only as tags. Note any locating convention, such as each artifact's own manifest.
 - **Existing tags and Releases**: the tag format and prefix (`v1.2.3`, `release-1.2.3`, or none), the newest Version, and any published Releases. Read them; do not create, move, or delete them.
 - **Release plans**: release tags, publish or deploy configuration, release workflows, changelogs, and documented release processes. If none of these appear, the current conversation can supply the plan, but do not invent one.
@@ -51,6 +51,8 @@ Ask only about decisions that repository facts and the recommendation do not set
 - **Starting Version**: for a new Versioned artifact, SemVer starts at `0.1.0`, with `1.0.0` only by explicit decision; ZeroVer starts at `0.1.0`; Sequential Versioning starts at `1`; CalVer starts at the date of the first Release. Existing Versions are not reset.
 - **CalVer date timezone**: for CalVer, record the timezone that applies. The date comes from UTC unless the repository documents another convention.
 
+Keep the `Default` repository-level and list only artifacts that differ as `Exceptions`. The Default Version source can be a convention such as the artifact's own manifest; record an exception only where an artifact stores its Version elsewhere or overrides another Default field. Do not require a full package inventory, and do not enumerate every package. Every Versioned artifact without an exception inherits the Default, and a new Versioned artifact inherits the Default unless an exception is added. An exception inherits every field it does not override. When an exception overrides the Versioning scheme, check that the inherited Starting Version, Pre-release convention, and CalVer date timezone still fit the new scheme, and record overrides for any that do not.
+
 Build metadata is not added to the policy unless the repository already uses it.
 
 Preserve an existing Versioning scheme, Version source, and tag convention by default. Existing tags, Releases, and history are left unchanged. Do not infer a new scheme from habit.
@@ -67,6 +69,8 @@ On an explicit switch:
 - Otherwise propose a first Version under the new scheme.
 - Check every proposed first Version, including the ZeroVer to SemVer recommendation, against existing tags and published Releases. If it is already used by a tag or published Release, reject it and ask the user to choose another value.
 - Let the user confirm or change the proposed first Version.
+
+Record these fields in the `Default` block when the switch applies to the repository Default. When an exception switches an artifact's scheme, record the previous scheme, the last Version under it, and the first new-scheme Version for that artifact in the `Exceptions` table, using the same field names.
 
 #### Scheme rules
 
@@ -98,7 +102,7 @@ The policy's `Default` block records the repository-level choice:
 ## Default
 
 - **Versioning scheme:** <SemVer | CalVer | Sequential Versioning | ZeroVer>
-- **Version source:** <path and field, tag, or locating convention; mark a proposed source as planned>
+- **Version source:** <path and field, tag, or locating convention such as each artifact's own manifest; mark a proposed source as planned>
 - **Tag format:** <tag format>
 - **Pre-release convention:** <Not used, or the convention that applies>
 - **Starting Version:** <the starting Version for a new Versioned artifact>
@@ -106,9 +110,19 @@ The policy's `Default` block records the repository-level choice:
 - **Previous Versioning scheme:** <previous scheme>
 - **Last Version under previous scheme:** <last Version issued under the previous scheme>
 - **First Version under new scheme:** <fixed first Version, or `determined by the release date` for CalVer>
+
+## Exceptions
+
+Versioned artifacts without an exception inherit the Default. New Versioned artifacts inherit the Default unless an exception is added.
+
+| Artifact path | Field | Override |
+| --- | --- | --- |
+| <artifact path> | <Default field> | <override value> |
 ```
 
 Include the `CalVer date timezone` bullet only for CalVer. Include the switch bullets only after an explicit scheme switch.
+
+Include the `Exceptions` section only when at least one Versioned artifact overrides the Default. List one row per overridden `Default` field, and only artifacts that override the Default; an exception can override the Versioning scheme, Version source, Tag format, Pre-release convention, Starting Version, CalVer date timezone, or the switch fields.
 
 #### Instruction-file block
 

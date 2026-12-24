@@ -289,6 +289,33 @@ test("setup-versioning writes the Default policy and an outside-Agent-skills poi
   assert.match(skill, /Write only after they confirm/i);
 });
 
+test("setup-versioning writes a Default plus an Exceptions table for artifacts that differ", () => {
+  const skill = readSkill("setup-versioning");
+
+  assert.match(skill, /## Exceptions/);
+  assert.match(skill, /\|\s*Artifact path\s*\|\s*Field\s*\|\s*Override\s*\|/);
+  assert.match(skill, /one row per overridden `Default` field/i);
+  assert.match(
+    skill,
+    /exception can override the Versioning scheme, Version source, Tag format, Pre-release convention, Starting Version, CalVer date timezone, or the switch fields/i,
+  );
+  assert.match(
+    skill,
+    /Include the `Exceptions` section only when at least one Versioned artifact overrides the Default/i,
+  );
+});
+
+test("setup-versioning records Exceptions without a full package inventory and lets new artifacts inherit", () => {
+  const skill = readSkill("setup-versioning");
+
+  assert.match(skill, /Versioned artifacts without an exception inherit the Default/i);
+  assert.match(skill, /New Versioned artifacts inherit the Default unless an exception is added/i);
+  assert.match(skill, /do not require a full package inventory/i);
+  assert.match(skill, /do not enumerate every package/i);
+  assert.match(skill, /Default Version source[^.]{0,120}convention such as the artifact's own manifest/i);
+  assert.match(skill, /exception[^.]{0,160}stores its Version elsewhere/i);
+});
+
 test("setup-versioning records explicit scheme switches without rewriting history", () => {
   const skill = readSkill("setup-versioning");
 
@@ -321,6 +348,26 @@ test("setup-versioning records explicit scheme switches without rewriting histor
     "First Version under new scheme",
   ]);
   assert.match(skill, /Include the switch bullets only after an explicit scheme switch/i);
+});
+
+test("setup-versioning keeps exception overrides consistent with the exception's scheme", () => {
+  const skill = readSkill("setup-versioning");
+
+  assert.match(skill, /exception inherits every field it does not override/i);
+  assert.match(
+    skill,
+    /exception overrides the Versioning scheme[\s\S]{0,200}Starting Version[\s\S]{0,120}Pre-release convention[\s\S]{0,120}CalVer date timezone/i,
+  );
+});
+
+test("setup-versioning records an exception's scheme switch beside that artifact", () => {
+  const skill = readSkill("setup-versioning");
+
+  assert.match(skill, /exception can override the Versioning scheme, Version source, Tag format, Pre-release convention, Starting Version, CalVer date timezone, or the switch fields/i);
+  assert.match(
+    skill,
+    /exception switches an artifact's scheme[\s\S]{0,200}previous scheme[\s\S]{0,200}first new-scheme Version[\s\S]{0,160}`Exceptions` table/i,
+  );
 });
 
 test("setup-versioning stops without writing when there is no versioning work", () => {

@@ -53,6 +53,14 @@ A publication of a **Versioned artifact** at a particular **Version**.
 **Release plan**:
 The trigger and **Version** recording that turn a **Version** into a **Release**.
 
+**Release runbook**:
+The repository-specific procedure for executing a **Release**, from its preflight checks through publication and verification. It implements the repository's **Release plan**.
+_Avoid_: release procedure, release process
+
+**Publish gate**:
+The explicit human decision that authorizes a prepared **Release** to publish.
+_Avoid_: approval step, release confirmation
+
 **Final release**:
 A **Release** that is not a **Pre-release**.
 
@@ -99,6 +107,8 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - A **Versioning policy** assigns a default **Versioning scheme** to each **Versioned artifact** in a repository, with named exceptions
 - A **Version source** records the current **Version** of a **Versioned artifact**
 - A **Release plan** governs when a **Version** becomes a **Release**
+- A **Release runbook** implements a repository's **Release plan**
+- A **Release** passes through a **Publish gate** before publication
 - **SemVer** and **ZeroVer** share a syntax, while **ZeroVer** keeps the major version at 0
 - A **Release** publishes one **Version** of a **Versioned artifact**
 - A **Pre-release** precedes its **Final release**
@@ -113,3 +123,4 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
 - "versioning type" and "versioning system". Resolved: use **Versioning scheme**.
 - "repository versioning" was loose language: a **Version** belongs to a **Versioned artifact**, while the **Versioning policy** is repository-wide. Resolved: use **Versioned artifact** for the thing that carries a version and **Versioning policy** for the repository-level choice.
+- "release procedure" and "release process" were used for the repository-specific steps. Resolved: use **Release runbook**, while **Release plan** remains the trigger and **Version** recording.

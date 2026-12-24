@@ -6,8 +6,20 @@ import { REQUIRED_RUNBOOK_HEADINGS } from "./helpers/release.mjs";
 import { repoRoot } from "./helpers/skills.mjs";
 import { markdownSection, nonFencedLines } from "../scripts/repository-check/markdown.mjs";
 
+function readRepoFile(...parts) {
+  return readFileSync(join(repoRoot, ...parts), "utf8").replace(/\r\n/g, "\n");
+}
+
 function readRunbook() {
-  return readFileSync(join(repoRoot, "docs", "agents", "releasing.md"), "utf8");
+  return readRepoFile("docs", "agents", "releasing.md");
+}
+
+function rawSection(markdown, heading) {
+  const lines = markdown.split("\n");
+  const start = lines.indexOf(`## ${heading}`);
+  assert.notEqual(start, -1, `the runbook must have the section ## ${heading}`);
+  const next = lines.findIndex((line, index) => index > start && /^##\s/.test(line));
+  return lines.slice(start + 1, next === -1 ? undefined : next).join("\n");
 }
 
 test("repository Release runbook uses the required template and records the Release plan", () => {
@@ -56,6 +68,12 @@ test("repository Release runbook preserves the GitHub Releases, CalVer, and no-r
   assert.match(runbook, /Never publish a Pre-release/i);
   assert.match(runbook, /do not pass `--prerelease`, do not pass `--draft`/i);
   assert.match(runbook, /Publish to npm or create an npm package placeholder/i);
+  assert.match(
+    runbook,
+    /Publish a Pre-release or leave a draft as the final Release state/i,
+  );
+  assert.match(runbook, /Publish more than one Final release for the same UTC date/i);
+  assert.match(runbook, /Upload custom Release assets/i);
   assert.match(runbook, /Publish a backport or an older Version after a newer Release/i);
   assert.match(runbook, /Move, delete, or rewrite an existing tag or Release/i);
   assert.match(
@@ -67,11 +85,68 @@ test("repository Release runbook preserves the GitHub Releases, CalVer, and no-r
     runbook,
     /Release automatically from a merge, CI, schedule, or other automatic path/i,
   );
+  assert.match(
+    runbook,
+    /Continue after a failed Publish or Verify step by retrying, resuming, or rolling back/i,
+  );
   assert.match(runbook, /dsh-update-checker/i);
 });
 
+test("repository Release runbook preserves the preflight, Version bump, commit, tag, publish, Verify, and update-checker steps", () => {
+  const runbook = readRunbook();
+  const steps = {
+    Preflight: [
+      `test "$(git branch --show-current)" = "main"`,
+      `test -z "$(git status --porcelain)"`,
+      `test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"`,
+      "npm test",
+      "gh release list --repo herm1t0/dsh-skills --limit 10",
+      "git tag --list 'v*' --sort=-version:refname | head -n 10",
+    ],
+    "Version selection": [
+      `VERSION="$(node -p "(() => { const d = new Date(); return d.getUTCFullYear() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); })()")"`,
+      `TAG="v$VERSION"`,
+      `gh release view "$TAG" --repo herm1t0/dsh-skills`,
+    ],
+    Prepare: [
+      `npm pkg set version="$VERSION"`,
+      "npm install --package-lock-only --ignore-scripts",
+      "git diff -- package.json package-lock.json",
+      "git add package.json package-lock.json",
+      `git commit -m "Release $TAG"`,
+      "npm test",
+      "git show --stat --oneline HEAD",
+    ],
+    Publish: [
+      "git push origin main",
+      `git tag -a "$TAG" -m "Release $TAG"`,
+      `git push origin "$TAG"`,
+      `gh release create "$TAG" --repo herm1t0/dsh-skills --title "$TAG" --generate-notes`,
+    ],
+    Verify: [
+      `gh release view "$TAG" --repo herm1t0/dsh-skills --json tagName,isDraft,isPrerelease,assets,url`,
+      "dsh plugin --profile <scratch-profile> add github:herm1t0/dsh-skills#<older-scoped-ref>",
+      "dsh-update-checker",
+    ],
+  };
+
+  for (const [heading, commands] of Object.entries(steps)) {
+    const section = rawSection(runbook, heading);
+    for (const command of commands) {
+      assert.ok(
+        section.includes(command),
+        `the ## ${heading} section must keep: ${command}`,
+      );
+    }
+  }
+
+  const prepare = rawSection(runbook, "Prepare");
+  assert.doesNotMatch(prepare, /git push\b/, "Prepare must not push");
+  assert.doesNotMatch(prepare, /gh release create\b/, "Prepare must not publish");
+});
+
 test("repository instructions point to the Versioning policy and Release runbook at the top level", () => {
-  const agents = readFileSync(join(repoRoot, "AGENTS.md"), "utf8");
+  const agents = readRepoFile("AGENTS.md");
   const versioning = markdownSection(agents, 2, (heading) => heading === "Versioning");
   const releases = markdownSection(agents, 2, (heading) => heading === "Releases");
 
@@ -81,8 +156,14 @@ test("repository instructions point to the Versioning policy and Release runbook
   assert.match(releases, /docs\/agents\/releasing\.md/);
   assert.match(releases, /GitHub Releases only/i);
   assert.match(releases, /Publish gate/i);
+  const headings = nonFencedLines(agents)
+    .map((line) => line.match(/^##\s+(.+?)\s*$/)?.[1])
+    .filter((heading) => heading !== undefined);
+  const releasesIndex = headings.indexOf("Releases");
+  const agentSkillsIndex = headings.indexOf("Agent skills");
+  assert.notEqual(releasesIndex, -1, "AGENTS.md must have a top-level ## Releases heading");
   assert.ok(
-    agents.indexOf("\n## Releases\n") < agents.indexOf("\n## Agent skills\n"),
+    releasesIndex < agentSkillsIndex,
     "the Releases pointer must stay outside the Agent skills block",
   );
 });

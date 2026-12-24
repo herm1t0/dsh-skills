@@ -63,8 +63,8 @@ test("package test command runs the repository check, registry probe, and instal
 test("repository contract check passes on the current tree", () => {
   const result = runCheck(repoRoot);
   assert.equal(result.status, 0, `repository contract check failed:\n${outputOf(result)}`);
-  assert.match(result.stdout, /30 promoted/i);
-  assert.match(result.stdout, /18 user-invoked/i);
+  assert.match(result.stdout, /31 promoted/i);
+  assert.match(result.stdout, /19 user-invoked/i);
   assert.match(result.stdout, /12 model-invoked/i);
 });
 
@@ -110,7 +110,7 @@ test("repository contract check accepts a reworded fork-local disclosure heading
 });
 
 test("repository contract check rejects a missing shipped fork-local skill in the README disclosure", (t) => {
-  for (const name of ["close-issue", "setup-release", "setup-versioning"]) {
+  for (const name of ["close-issue", "release", "setup-release", "setup-versioning"]) {
     const result = runMutatedCheck(t, "README.md", (text) =>
       text.replace(`[${name}](./skills/engineering/${name}/SKILL.md)`, name),
     );
@@ -646,22 +646,34 @@ test("repository contract check rejects missing or altered governance and attrib
   assert.match(result.stderr, /provenance|attribution/i);
 });
 
-test("repository contract check rejects stale skill totals in invocation guidance and ADR 0002", (t) => {
+test("repository contract check rejects stale skill totals in governance files", (t) => {
   for (const [label, path, mutate, expected] of [
     [
       "invocation guidance",
       ".agents/invocation.md",
       (text) =>
         text
-          .replace("18 user-invoked skills", "17 user-invoked skills")
-          .replace("30 promoted skills", "29 promoted skills"),
+          .replace("19 user-invoked skills", "18 user-invoked skills")
+          .replace("31 promoted skills", "30 promoted skills"),
       /\.agents\/invocation\.md/,
     ],
     [
       "ADR 0002",
       ".agents/adr/0002-ship-as-a-dsh-native-bundle.md",
-      (text) => text.replace("30 promoted skills", "29 promoted skills"),
+      (text) => text.replace("31 promoted skills", "30 promoted skills"),
       /0002-ship-as-a-dsh-native-bundle\.md/,
+    ],
+    [
+      "GLOSSARY",
+      "GLOSSARY.md",
+      (text) => text.replace("31 promoted skills", "30 promoted skills"),
+      /GLOSSARY\.md/,
+    ],
+    [
+      "AGENTS guidance",
+      "AGENTS.md",
+      (text) => text.replace("31 promoted skills", "30 promoted skills"),
+      /AGENTS\.md/,
     ],
   ]) {
     const result = runMutatedCheck(t, path, mutate);

@@ -4,9 +4,9 @@ The DSH authoring rules have one home: [`writing-for-agents` SKILL-MECHANICS.md]
 
 In this repository:
 
-- **User-invoked** means user-only: set `disable-model-invocation: true` and leave user invocation permitted (omit `user-invocable`, which defaults to true). The 18 user-invoked skills are absent from the model catalog and hidden from the `skill` tool, and a human reaches them only by typing `/name`.
+- **User-invoked** means user-only: set `disable-model-invocation: true` and leave user invocation permitted (omit `user-invocable`, which defaults to true). The 19 user-invoked skills are absent from the model catalog and hidden from the `skill` tool, and a human reaches them only by typing `/name`.
 - **Model-invoked** means available to both: omit both invocation controls so model invocation and user invocation remain permitted. The 12 model-invoked skills are discoverable through `skill` and can also be typed as `/name`.
-- All 30 promoted skills remain user-invocable. Never set `user-invocable: false` on a promoted skill.
+- All 31 promoted skills remain user-invocable. Never set `user-invocable: false` on a promoted skill.
 - Invocation metadata lives in `SKILL.md` frontmatter as the single source of truth. The top-level and bucket catalogs mirror what the frontmatter declares; they do not create a second invocation list.
 
 ## Dependencies between them

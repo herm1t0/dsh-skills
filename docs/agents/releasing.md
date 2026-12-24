@@ -1,6 +1,14 @@
 # Release runbook
 
-This runbook is the maintainer procedure for releasing `@herm1t/dsh-skills` through GitHub Releases only. [ADR 0005](../../.agents/adr/0005-release-through-github-releases.md) fixes the channel and [the Versioning policy](./versioning.md) fixes the Versioning scheme. Releases are created manually; the repository has no GitHub Actions, changeset tooling, release helper, npm publication, or custom Release assets.
+This runbook is the maintainer procedure for releasing `@herm1t/dsh-skills` through GitHub Releases only. [ADR 0005](../../.agents/adr/0005-release-through-github-releases.md) fixes the channel and [the Versioning policy](./versioning.md) fixes the Versioning scheme. Releases are started manually by the maintainer. The repository has no GitHub Actions, changeset tooling, release helper, npm publication, or custom Release assets.
+
+## Release plan
+
+- **Versioned artifact:** `@herm1t/dsh-skills` at the repository root, with its Version in the root `package.json` `version` field.
+- **Target branch:** `main`
+- **Release channel:** GitHub Releases on `herm1t0/dsh-skills`, using the tag pushed to `origin`.
+- **Manual trigger:** The maintainer starts the Release manually; no merge, CI, schedule, or other automatic path starts it.
+- **Release-notes source:** `host-generated`
 
 ## Preflight
 
@@ -11,12 +19,12 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 1. Start from a clean `main` that matches the remote:
 
    ```sh
-   git switch main
-   git pull --ff-only origin main
+   test "$(git branch --show-current)" = "main"
    test -z "$(git status --porcelain)"
+   test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"
    ```
 
-   If any file is listed by the cleanliness check, stop and resolve it before continuing.
+   If any command fails, stop. If you are not on `main`, or `HEAD` differs from the remote `main`, resolve that outside `/release` and rerun; do not prepare a Release from a different branch or commit.
 
 2. Run the full test suite:
 
@@ -24,36 +32,44 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
    npm test
    ```
 
-   The Release must not be prepared unless every check passes.
+   Stop if any check fails.
 
-3. Review the existing Releases and tags:
+3. Review existing Releases and tags:
 
    ```sh
    gh release list --repo herm1t0/dsh-skills --limit 10
    git tag --list 'v*' --sort=-version:refname | head -n 10
    ```
 
-   The new Version must be later than the latest Release and tag. Choose the current UTC date in `YYYY.M.D` form without leading zeros:
+   The new Version must be later than the latest Release and tag. Stop if it is not.
 
-   ```sh
-   VERSION="$(node -p "(() => { const d = new Date(); return d.getUTCFullYear() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); })()")"
-   TAG="v$VERSION"
-   printf '%s\n' "$VERSION" "$TAG"
-   ```
+## Version selection
 
-   At most one Final release may use a given UTC date. If a Release or tag already uses that date, wait until the next UTC date.
+Use the recorded Versioning policy: CalVer in UTC `YYYY.M.D` form without leading zeros, with tag format `v<version>`, a Version source in the root `package.json` `version` field, and no Pre-release convention. Compute the next Version from the current UTC date:
 
-4. Confirm that the tag and Release do not already exist:
+```sh
+VERSION="$(node -p "(() => { const d = new Date(); return d.getUTCFullYear() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); })()")"
+TAG="v$VERSION"
+printf '%s\n' "$VERSION" "$TAG"
+```
 
-   ```sh
-   git tag --list "$TAG"
-   git ls-remote --tags origin "refs/tags/$TAG"
-   gh release view "$TAG" --repo herm1t0/dsh-skills
-   ```
+A given UTC date carries at most one Final release. If a Release or tag already uses that date, wait until the next UTC date. The Version must be newer than the latest Release and tag.
 
-   The local tag listing and remote tag lookup must be empty, and the Release lookup must fail with not found. Stop if either exists.
+Carry `VERSION` and `TAG` through Prepare, Publish, and Verify. Confirm that neither the local nor the remote tag exists and that the Release does not exist:
 
-5. Set the Version in the root manifest and sync the lockfile:
+```sh
+git tag --list "$TAG"
+git ls-remote --tags origin "refs/tags/$TAG"
+gh release view "$TAG" --repo herm1t0/dsh-skills
+```
+
+The local and remote tag listings must be empty, and the Release lookup must fail with not found. Stop if either exists.
+
+## Prepare
+
+Prepare changes the repository locally only. Do not push, tag, or publish in this section.
+
+1. Set the Version in the root manifest and sync the lockfile:
 
    ```sh
    npm pkg set version="$VERSION"
@@ -61,27 +77,45 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
    git diff -- package.json package-lock.json
    ```
 
-   Confirm that `package.json` and `package-lock.json` both carry the name `@herm1t/dsh-skills` and Version `$VERSION`. Stop if either file differs.
+   Confirm that `package.json` and `package-lock.json` both carry the name `@herm1t/dsh-skills` and the Version `$VERSION`. Stop if either file differs.
 
-6. Commit the Version bump on `main`:
+2. Commit the Version bump on `main`:
 
    ```sh
    git add package.json package-lock.json
    git commit -m "Release $TAG"
    test -z "$(git status --porcelain)"
-   git push origin main
    ```
 
-7. Verify the release commit before tagging:
+3. Verify the release commit before tagging:
 
    ```sh
    npm test
-   test -z "$(git status --porcelain)"
    ```
 
-   The full suite must pass again on the commit that will be tagged.
+   The full suite must pass again on the commit that will be tagged. Stop if it fails.
 
-8. Tag the release commit and push the tag:
+4. Build the plan and diff for the Publish gate:
+
+   ```sh
+   git show --stat --oneline HEAD
+   git diff HEAD^ HEAD -- package.json package-lock.json
+   ```
+
+   Note the target commit and changed files for the gate.
+
+## Publish
+
+Run these commands only after the maintainer confirms the Publish gate.
+
+1. Push the release commit:
+
+   ```sh
+   git push origin main
+   test "$(git rev-parse HEAD)" = "$(git rev-parse origin/main)"
+   ```
+
+2. Tag the release commit and push the tag:
 
    ```sh
    git tag -a "$TAG" -m "Release $TAG"
@@ -91,7 +125,7 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 
    Confirm that the tag resolves to the release commit on `main` before publishing.
 
-9. Publish the GitHub Release without custom assets:
+3. Publish the GitHub Release without custom assets:
 
    ```sh
    gh release create "$TAG" --repo herm1t0/dsh-skills --title "$TAG" --generate-notes
@@ -99,7 +133,11 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 
    Do not pass `--prerelease`, do not pass `--draft`, and do not pass any asset paths. The Release body carries the generated release notes.
 
-10. Verify the published Release:
+4. Stop at the first failed command and report the exact partial state. Do not retry, resume, or roll back. Do not move, delete, or rewrite a tag or Release. Fix forward with a new Version.
+
+## Verify
+
+1. Verify the published Release:
 
    ```sh
    gh release view "$TAG" --repo herm1t0/dsh-skills --json tagName,isDraft,isPrerelease,assets,url
@@ -107,13 +145,15 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 
    The Release must be published and not a Pre-release, its tag must equal `$TAG`, and its assets must be empty.
 
-11. Check the update path after the Release. In a scratch DSH Web profile with `dsh-update-checker` installed and enabled, install an older scoped package state. For a later Release, use the previous scoped Release tag. For the first Release, use the commit on `main` immediately before the Release commit, because the earlier SemVer tags predate the scoped bundle:
+2. Check the update path after the Release. In a scratch DSH Web profile with `dsh-update-checker` installed and enabled, install an older scoped package state. For a later Release, use the previous scoped Release tag. For the first Release, use the commit on `main` immediately before the Release commit, because the earlier SemVer tags predate the scoped bundle:
 
-    ```sh
-    dsh plugin --profile <scratch-profile> add github:herm1t0/dsh-skills#<older-scoped-ref>
-    ```
+   ```sh
+   dsh plugin --profile <scratch-profile> add github:herm1t0/dsh-skills#<older-scoped-ref>
+   ```
 
-    Start DSH and confirm that `dsh-update-checker` offers the new Version from the published GitHub Release. If the check fails, do not move or delete the tag or Release; fix forward with a new Version.
+   Start DSH and confirm that `dsh-update-checker` offers the new Version from the published GitHub Release. If the check fails, do not move or delete the tag or Release; fix forward with a new Version.
+
+3. Stop at the first failed verification and report the exact partial state. Do not retry, resume, or roll back.
 
 ## Do not
 
@@ -125,3 +165,5 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 - Upload custom Release assets.
 - Add GitHub Actions, changesets, a changelog, or a release helper.
 - Rewrite the existing tags or the earlier SemVer history, including `v1.3.2`.
+- Release automatically from a merge, CI, schedule, or other automatic path.
+- Continue after a failed Publish or Verify step by retrying, resuming, or rolling back.

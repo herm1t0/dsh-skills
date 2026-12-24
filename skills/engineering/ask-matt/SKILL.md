@@ -68,6 +68,7 @@ Not feature work, just upkeep.
 Standalone and on demand, outside the main flow.
 
 - **`/setup-release`** records the repository's Release runbook in `docs/agents/releasing.md` and adds a top-level `## Releases` pointer to the instruction file. It requires the Versioning policy recorded by `/setup-versioning` and stops to point you there when that setup is missing. Run it when the repository's Release runbook should be written down; it does not prepare or publish a Release.
+- **`/release`** prepares and publishes a Release through the Versioning policy and Release runbook. It validates the setup, selects the next Version, runs preflight, prepares the Version bump and local commit, and stops at one explicit Publish gate before any push, tag, or publication. It supports one Versioned artifact and Final releases only, never retries, resumes, or rolls back a failed publish, and stays standalone and on demand, outside the main flow. Run it only when you choose to release.
 
 ## Vocabulary underneath
 
@@ -106,4 +107,4 @@ Off the main flow entirely.
 
 **`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.
 
-**`/setup-versioning`** (optional for repositories that do not release): run when the repository needs an explicit Versioning policy. It records a repository Default plus per-artifact Exceptions for the scheme, Version source, tag format, Pre-release convention, and starting Version in `docs/agents/versioning.md` and points the instruction file at it. It needs no other setup to run, but `/setup-release` hard-depends on that policy and pointer and stops to point you at `/setup-versioning` when either is missing.
+**`/setup-versioning`** (optional for repositories that do not release): run when the repository needs an explicit Versioning policy. It records a repository Default plus per-artifact Exceptions for the scheme, Version source, tag format, Pre-release convention, and starting Version in `docs/agents/versioning.md` and points the instruction file at it. It needs no other setup to run, but `/setup-release` hard-depends on that policy and pointer and stops to point you at `/setup-versioning` when either is missing. `/release` also hard-depends on the Release runbook and the `## Releases` pointer recorded by `/setup-release` and stops to point you there when either is missing.

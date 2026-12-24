@@ -57,7 +57,7 @@ function validateCatalog(ctx, {
     const entryBucket = bucketOf(entry.name);
     if (mode === "top") {
       if (entryBucket === undefined) {
-        ctx.fail(`README.md: unexpected catalog entry "${entry.name}"; only the 30 promoted skills belong in the top-level catalog`);
+        ctx.fail(`README.md: unexpected catalog entry "${entry.name}"; only the 31 promoted skills belong in the top-level catalog`);
         continue;
       }
       if (!(entryBucket in PROMOTED_BUCKETS)) {

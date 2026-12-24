@@ -104,11 +104,12 @@ test("delegation and setup guidance describe current DSH behavior", () => {
   assert.doesNotMatch(retro, /CLAUDE\.md/);
 });
 
-test("setup-release hard-depends on setup-versioning and setup-matt points only to setup-versioning", () => {
+test("setup-release and release hard-depend on setup-versioning, and setup-matt points only to setup-versioning", () => {
   const setup = readSkill("setup-matt-pocock-skills");
   const router = readSkill("ask-matt");
   const versioning = readSkill("setup-versioning");
-  const release = readSkill("setup-release");
+  const setupRelease = readSkill("setup-release");
+  const release = readSkill("release");
 
   assert.match(
     setup,
@@ -127,9 +128,19 @@ test("setup-release hard-depends on setup-versioning and setup-matt points only 
     "setup-versioning must mention /setup-release as an optional next step",
   );
   assert.match(
-    release,
+    setupRelease,
     /`\/setup-versioning`/,
     "setup-release must carry an explicit /setup-versioning pointer",
+  );
+  assert.match(
+    release,
+    /`\/setup-versioning`/,
+    "release must carry an explicit /setup-versioning pointer",
+  );
+  assert.match(
+    release,
+    /`\/setup-release`/,
+    "release must carry an explicit /setup-release pointer",
   );
 
   const precondition = router.slice(router.indexOf("## Precondition"));
@@ -146,13 +157,26 @@ test("setup-release hard-depends on setup-versioning and setup-matt points only 
     /`\/setup-release`[\s\S]{0,300}`\/setup-versioning`|`\/setup-versioning`[\s\S]{0,300}`\/setup-release`/i,
   );
   assert.match(precondition, /hard/i);
+  assert.match(
+    precondition,
+    /`\/release`[\s\S]{0,80}hard-depends/i,
+    "ask-matt must record that /release hard-depends on the Versioning setup",
+  );
+  assert.match(
+    precondition,
+    /Release runbook[\s\S]{0,220}`\/setup-release`/i,
+    "ask-matt must record that /release hard-depends on the Release runbook",
+  );
 
   const releasingStart = router.indexOf("## Releasing");
   assert.notEqual(releasingStart, -1, "ask-matt must have a Releasing section");
   const nextHeading = router.indexOf("\n## ", releasingStart + 1);
   const releasing = router.slice(releasingStart, nextHeading === -1 ? undefined : nextHeading);
   assert.match(releasing, /`\/setup-release`/);
+  assert.match(releasing, /`\/release`/);
   assert.match(releasing, /standalone|on demand/i);
+  assert.match(releasing, /Versioning policy and Release runbook/i);
+  assert.match(releasing, /one explicit Publish gate/i);
 
   const mainFlow = router.slice(router.indexOf("## The main flow"), router.indexOf("## On-ramps"));
   assert.doesNotMatch(
@@ -160,12 +184,26 @@ test("setup-release hard-depends on setup-versioning and setup-matt points only 
     /\/setup-release\b/,
     "release setup must stay outside the main flow",
   );
+  assert.doesNotMatch(
+    mainFlow,
+    /\/release\b/,
+    "release execution must stay outside the main flow",
+  );
+
+  for (const name of ["retro", "implement-spec"]) {
+    assert.doesNotMatch(
+      readSkill(name),
+      /\/release\b/,
+      `${name} must not put /release in its flow`,
+    );
+  }
 
   const allowed = new Set([
     "setup-matt-pocock-skills",
     "ask-matt",
     "setup-versioning",
     "setup-release",
+    "release",
   ]);
   const files = [];
   for (const bucket of ["engineering", "productivity", "in-progress", "misc", "deprecated"]) {
@@ -184,6 +222,27 @@ test("setup-release hard-depends on setup-versioning and setup-matt points only 
       content,
       /\/setup-versioning\b/,
       `${relative(repoRoot, file)} must not depend on setup-versioning`,
+    );
+  }
+
+  const releaseAllowed = new Set(["ask-matt", "release"]);
+  const releaseFiles = [];
+  for (const bucket of ["engineering", "productivity", "in-progress", "misc", "deprecated"]) {
+    for (const name of bucketSkillNames(bucket)) {
+      if (releaseAllowed.has(name)) continue;
+      const directory = join(repoRoot, "skills", bucket, name);
+      releaseFiles.push(...markdownFiles(directory));
+    }
+  }
+  for (const name of procedureNames) {
+    releaseFiles.push(join(repoRoot, "references", "procedures", `${name}.md`));
+  }
+  for (const file of releaseFiles) {
+    const content = readFileSync(file, "utf8");
+    assert.doesNotMatch(
+      content,
+      /\/release\b/,
+      `${relative(repoRoot, file)} must not depend on /release`,
     );
   }
 });

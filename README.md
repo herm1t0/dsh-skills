@@ -6,7 +6,7 @@ This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mat
 
 ### Fork-local skills
 
-A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships three fork-local skills: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record, [setup-versioning](./skills/engineering/setup-versioning/SKILL.md), which records the repository's Versioning policy and instruction-file pointer, and [setup-release](./skills/engineering/setup-release/SKILL.md), which records the repository's Release runbook and a `## Releases` pointer.
+A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships four fork-local skills: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record, [setup-versioning](./skills/engineering/setup-versioning/SKILL.md), which records the repository's Versioning policy and instruction-file pointer, [setup-release](./skills/engineering/setup-release/SKILL.md), which records the repository's Release runbook and a `## Releases` pointer, and [release](./skills/engineering/release/SKILL.md), which prepares and publishes a Release through that runbook at one explicit Publish gate.
 
 The remaining promoted skills originate upstream. Matt Pocock holds copyright in the original skills, and herm1t holds copyright in the fork-local skills. Both categories are licensed under the [MIT license](./LICENSE); see [PR credits](./skills/engineering/pr/CREDITS.md) for upstream attribution.
 
@@ -65,17 +65,17 @@ To update an older scoped install, accept the `dsh-update-checker` offer or reru
 
 ## Use
 
-Start DSH with the profile you installed into. Run `/setup-matt-pocock-skills` once per repository to configure its issue tracker, triage labels, and domain docs, then run `/ask-matt` to choose a flow. When the repository releases Versioned artifacts, run the optional `/setup-versioning` to record its Versioning policy, then optionally run `/setup-release` to record its Release runbook.
+Start DSH with the profile you installed into. Run `/setup-matt-pocock-skills` once per repository to configure its issue tracker, triage labels, and domain docs, then run `/ask-matt` to choose a flow. When the repository releases Versioned artifacts, run the optional `/setup-versioning` to record its Versioning policy, then optionally run `/setup-release` to record its Release runbook. Run `/release` only when you choose to prepare and publish a Release through that runbook; it stops at one explicit Publish gate before any remote change.
 
 Every skill is user-invocable with `/name`. User-invoked skills are reachable only that way. Model-invoked skills can also be selected by the model through the `skill` tool.
 
 ## What ships
 
-The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 30 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
+The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 31 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
 
-The 30 skills split into 18 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
+The 31 skills split into 19 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
 
-The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 30-skill catalog.
+The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 31-skill catalog.
 
 ## User-invoked
 
@@ -88,6 +88,7 @@ Reachable only when you type them as `/name` (`disable-model-invocation: true` i
 - **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo before using the other engineering skills.
 - **[setup-versioning](./skills/engineering/setup-versioning/SKILL.md)**: Configure this repo's Versioning policy (a Default plus per-artifact Exceptions covering scheme, Version source, tag format, Pre-release convention, and starting Version). Optional setup step; needs no other setup to run.
 - **[setup-release](./skills/engineering/setup-release/SKILL.md)**: Configure this repo's Release runbook in `docs/agents/releasing.md` (Release plan, Preflight, Version selection, Prepare, Publish, Verify, and Do not) with a `## Releases` pointer. Requires the Versioning policy.
+- **[release](./skills/engineering/release/SKILL.md)**: Prepare and publish a Release through the repository's Versioning policy and Release runbook, with local preparation and one explicit Publish gate before any push, tag, or publication. Supports one Versioned artifact and Final releases only. Requires `/setup-versioning` and `/setup-release`.
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the current conversation into a spec and publish it to the issue tracker. No interview, just synthesizes what you've already discussed.
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
 - **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.

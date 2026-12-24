@@ -242,7 +242,7 @@ export function checkGovernance(ctx, skills) {
       [/DSH-only/i, "DSH-only repository"],
       [/configuration-only/i, "configuration-only native bundle"],
       [/DeepSeek Harness 0\.3\.0-rc\.4/, "DeepSeek Harness 0.3.0-rc.4 target"],
-      [/30 promoted/i, "30 promoted skills"],
+      [/31 promoted/i, "31 promoted skills"],
       [/\*\*Fork-local skill\*\*/, "Fork-local skill term"],
       [/\*\*User-invoked skill\*\*/, "User-invoked skill term"],
       [/\*\*Model-invoked skill\*\*/, "Model-invoked skill term"],
@@ -271,8 +271,8 @@ export function checkGovernance(ctx, skills) {
     for (const [pattern, label] of required) {
       if (!pattern.test(adr)) ctx.fail(`.agents/adr/0002-ship-as-a-dsh-native-bundle.md: must record ${label}`);
     }
-    if (!/30 promoted skills/i.test(adr) || !/11 non-promoted skills/i.test(adr)) {
-      ctx.fail(".agents/adr/0002-ship-as-a-dsh-native-bundle.md: must record the 30 promoted and 11 non-promoted skills");
+    if (!/31 promoted skills/i.test(adr) || !/11 non-promoted skills/i.test(adr)) {
+      ctx.fail(".agents/adr/0002-ship-as-a-dsh-native-bundle.md: must record the 31 promoted and 11 non-promoted skills");
     }
   }
 
@@ -288,8 +288,8 @@ export function checkGovernance(ctx, skills) {
         ctx.fail(`.agents/invocation.md: must retain DSH invocation guidance mentioning ${token}`);
       }
     }
-    if (!/18 user-invoked skills/.test(invocation) || !/30 promoted skills/.test(invocation)) {
-      ctx.fail(".agents/invocation.md: must record 18 user-invoked and 30 promoted skills");
+    if (!/19 user-invoked skills/.test(invocation) || !/31 promoted skills/.test(invocation)) {
+      ctx.fail(".agents/invocation.md: must record 19 user-invoked and 31 promoted skills");
     }
   }
 
@@ -298,8 +298,8 @@ export function checkGovernance(ctx, skills) {
     const required = [
       [/DSH-only native bundle/i, "DSH-only native bundle guidance"],
       [/DeepSeek Harness 0\.3\.0-rc\.4/, "DeepSeek Harness 0.3.0-rc.4 target"],
-      [/30/, "30 promoted skills"],
-      [/18 user-invoked/, "18 user-invoked skills"],
+      [/31 promoted/, "31 promoted skills"],
+      [/19 user-invoked/, "19 user-invoked skills"],
       [/12 model-invoked/, "12 model-invoked skills"],
       [/npm test/, "the npm test check"],
       [/cordis\.patch\.yml/, "the cordis.patch.yml bundle wiring"],

@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import {
+  bucketSkillNames,
   markdownFiles,
   procedureNames,
   readSkill,
@@ -120,17 +121,24 @@ test("setup-versioning is an optional setup step in setup-matt and ask-matt only
   assert.match(precondition, /no other skill depends on it/i);
 
   const allowed = new Set(["setup-matt-pocock-skills", "ask-matt", "setup-versioning"]);
-  for (const directory of skillDirectories()) {
-    const name = directory.split(/[\\/]/).at(-1);
-    if (allowed.has(name)) continue;
-    for (const file of markdownFiles(directory)) {
-      const content = readFileSync(file, "utf8");
-      assert.doesNotMatch(
-        content,
-        /\/setup-versioning\b/,
-        `${relative(repoRoot, file)} must not depend on setup-versioning`,
-      );
+  const files = [];
+  for (const bucket of ["engineering", "productivity", "in-progress", "misc", "deprecated"]) {
+    for (const name of bucketSkillNames(bucket)) {
+      if (allowed.has(name)) continue;
+      const directory = join(repoRoot, "skills", bucket, name);
+      files.push(...markdownFiles(directory));
     }
+  }
+  for (const name of procedureNames) {
+    files.push(join(repoRoot, "references", "procedures", `${name}.md`));
+  }
+  for (const file of files) {
+    const content = readFileSync(file, "utf8");
+    assert.doesNotMatch(
+      content,
+      /\/setup-versioning\b/,
+      `${relative(repoRoot, file)} must not depend on setup-versioning`,
+    );
   }
 });
 

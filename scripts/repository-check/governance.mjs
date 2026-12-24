@@ -265,6 +265,9 @@ export function checkGovernance(ctx, skills) {
     for (const [pattern, label] of required) {
       if (!pattern.test(adr)) ctx.fail(`.agents/adr/0002-ship-as-a-dsh-native-bundle.md: must record ${label}`);
     }
+    if (!/29 promoted skills/i.test(adr) || !/11 non-promoted skills/i.test(adr)) {
+      ctx.fail(".agents/adr/0002-ship-as-a-dsh-native-bundle.md: must record the 29 promoted and 11 non-promoted skills");
+    }
   }
 
   const dependencyAdr = readRetained(ctx, ".agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md");
@@ -278,6 +281,9 @@ export function checkGovernance(ctx, skills) {
       if (!invocation.includes(token)) {
         ctx.fail(`.agents/invocation.md: must retain DSH invocation guidance mentioning ${token}`);
       }
+    }
+    if (!/17 user-invoked skills/.test(invocation) || !/29 promoted skills/.test(invocation)) {
+      ctx.fail(".agents/invocation.md: must record 17 user-invoked and 29 promoted skills");
     }
   }
 

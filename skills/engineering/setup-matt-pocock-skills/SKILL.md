@@ -123,4 +123,4 @@ For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch us
 
 Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later. Re-running this skill is useful to switch issue trackers, restart from scratch, or refresh the `docs/agents/*.md` files from the installed skill's current seed templates after updating the skills. A re-run shows the draft before writing, so existing edits are not overwritten silently.
 
-If the repository releases Versioned artifacts, mention `/setup-versioning` as an optional next step when the repository's Versioning scheme is not settled. It records a Versioning policy and an instruction-file pointer without changing Versions, manifests, tags, or release automation. Do not run it automatically.
+If the repository releases Versioned artifacts, mention `/setup-versioning` as an optional next step to record the repository's Versioning policy. It adds a Versioning policy and an instruction-file pointer without changing Versions, manifests, tags, or release automation. Do not run it automatically.

@@ -16,7 +16,7 @@ The skill records the policy only. It does not change Versions, manifests, tags,
 
 Inspect the repository and summarise what you found. Do not assume:
 
-- **Versioned artifacts**: packages, applications, images, and other release artifacts that carry a Version. Look at manifests and build or publish configuration.
+- **Versioned artifacts**: packages, applications, images, and other release artifacts that carry a Version or are intended to carry one. Look at manifests and build or publish configuration.
 - **Version sources**: manifest `version` fields, `VERSION` files, or Versions that exist only as tags. Note any locating convention, such as each artifact's own manifest.
 - **Existing tags and Releases**: the tag format and prefix (`v1.2.3`, `release-1.2.3`, or none), the newest Version, and any published Releases. Read them; do not create, move, or delete them.
 - **Release plans**: release tags, publish or deploy configuration, release workflows, changelogs, and documented release processes. If none of these appear, the current conversation can supply the plan, but do not invent one.
@@ -26,7 +26,7 @@ Inspect the repository and summarise what you found. Do not assume:
 
 ### 2. Stop when there is no versioning work
 
-Stop without writing a Versioning policy or an instruction-file block when the repository has no Versioned artifacts, or when it has Versioned artifacts but no release plans.
+Stop without writing a Versioning policy or an instruction-file block when the repository has no Versioned artifacts, or when it has Versioned artifacts but no release plans from repository facts or the current conversation. A repository with a Versioned artifact but no Version source yet is not a stop case; propose the planned source in step 3.
 
 Say why you stopped and tell the user to run `/setup-versioning` again before the first versioned Release. Do not create `docs/agents/versioning.md` or add a `## Versioning` block on this path.
 
@@ -49,7 +49,7 @@ Ask only about decisions that repository facts and the recommendation do not set
 - **Tag format**: preserve the existing tag prefix or convention. Otherwise, default to `v<version>` for all four schemes. Manifests store the bare Version without `v`.
 - **Pre-release convention**: by default, record that Pre-releases are not used. If the repository uses them, SemVer and ZeroVer use `-alpha.N`, `-beta.N`, and `-rc.N`; CalVer uses `YYYY.M.D-rc.N`; Sequential Versioning has no universal Pre-release form, so the user must define one explicitly.
 - **Starting Version**: for a new Versioned artifact, SemVer starts at `0.1.0`, with `1.0.0` only by explicit decision; ZeroVer starts at `0.1.0`; Sequential Versioning starts at `1`; CalVer starts at the date of the first Release. Existing Versions are not reset.
-- **CalVer date timezone**: include this field only for CalVer. The date comes from UTC unless the repository documents another convention; record the timezone that applies.
+- **CalVer date timezone**: for CalVer, record the timezone that applies. The date comes from UTC unless the repository documents another convention.
 
 Build metadata is not added to the policy unless the repository already uses it.
 
@@ -89,10 +89,10 @@ The policy's `Default` block records the repository-level choice:
 - **Tag format:** <tag format>
 - **Pre-release convention:** <Not used, or the convention that applies>
 - **Starting Version:** <the starting Version for a new Versioned artifact>
-- **CalVer date timezone:** <timezone; include this bullet only for CalVer>
+- **CalVer date timezone:** <timezone>
 ```
 
-Omit the `CalVer date timezone` bullet when the scheme is not CalVer.
+Include the `CalVer date timezone` bullet only for CalVer.
 
 #### Instruction-file block
 

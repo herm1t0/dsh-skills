@@ -543,6 +543,30 @@ test("repository contract check rejects missing or altered governance and attrib
   assert.match(result.stderr, /provenance|attribution/i);
 });
 
+test("repository contract check rejects stale skill totals in invocation guidance and ADR 0002", (t) => {
+  for (const [label, path, mutate, expected] of [
+    [
+      "invocation guidance",
+      ".agents/invocation.md",
+      (text) =>
+        text
+          .replace("17 user-invoked skills", "16 user-invoked skills")
+          .replace("29 promoted skills", "28 promoted skills"),
+      /\.agents\/invocation\.md/,
+    ],
+    [
+      "ADR 0002",
+      ".agents/adr/0002-ship-as-a-dsh-native-bundle.md",
+      (text) => text.replace("29 promoted skills", "28 promoted skills"),
+      /0002-ship-as-a-dsh-native-bundle\.md/,
+    ],
+  ]) {
+    const result = runMutatedCheck(t, path, mutate);
+    assert.equal(result.status, 1, `the check must reject stale ${label} totals:\n${outputOf(result)}`);
+    assert.match(result.stderr, expected);
+  }
+});
+
 test("repository contract check rejects stale harness artifacts and references", (t) => {
   const root = copyRepo();
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));

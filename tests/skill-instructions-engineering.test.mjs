@@ -267,8 +267,8 @@ test("setup-versioning writes the Default policy and an outside-Agent-skills poi
   assert.match(skill, /propose the obvious one and mark it as planned/i);
   assert.match(skill, /Do not create or modify the file/i);
   assert.match(skill, /Without a chosen Version source, do not write the policy/i);
-  assert.match(skill, /fenced|```[\s\S]*## Default[\s\S]*```/i);
-  assert.match(skill, /include this bullet only for CalVer/i);
+  assert.match(skill, /```[\s\S]*## Default[\s\S]*```/);
+  assert.match(skill, /Include the `CalVer date timezone` bullet only for CalVer/i);
 
   assert.match(skill, /top-level `## Versioning` section outside any `## Agent skills` block/i);
   assert.match(skill, /If `AGENTS\.md` exists, edit it/i);
@@ -290,6 +290,8 @@ test("setup-versioning stops without writing when there is no versioning work", 
 
   assert.match(skill, /no Versioned artifacts/i);
   assert.match(skill, /no release plans/i);
+  assert.match(skill, /no release plans from repository facts or the current conversation/i);
+  assert.match(skill, /A repository with a Versioned artifact but no Version source yet is not a stop case/i);
   assert.match(skill, /Stop without writing a Versioning policy or an instruction-file block/i);
   assert.match(skill, /Do not create `docs\/agents\/versioning\.md` or add a `## Versioning` block on this path/i);
   assert.match(skill, /run `\/setup-versioning` again before the first versioned Release/i);

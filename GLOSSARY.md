@@ -1,6 +1,6 @@
 # dsh-skills glossary
 
-dsh-skills is a DSH-only skills repository: a configuration-only native bundle for DeepSeek Harness 0.3.0-rc.4. It ships the 29 promoted skills from the `engineering` and `productivity` buckets through a host-level filesystem skill provider. The collection is a fork of [mattpocock/skills](https://github.com/mattpocock/skills); the MIT license and upstream attribution remain in force.
+dsh-skills is a DSH-only skills repository: a configuration-only native bundle for DeepSeek Harness 0.3.0-rc.4. It ships the 30 promoted skills from the `engineering` and `productivity` buckets through a host-level filesystem skill provider. The collection is a fork of [mattpocock/skills](https://github.com/mattpocock/skills); the MIT license and upstream attribution remain in force.
 
 ## Language
 

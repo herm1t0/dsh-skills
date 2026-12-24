@@ -145,3 +145,5 @@ The block points to the policy, requires reading it before creating or changing 
 ### 5. Write and report
 
 Create `docs/agents/` when it is missing, and write `docs/agents/versioning.md`. Update the chosen instruction file in place. Do not change Versions, manifests, tags, or release automation, and do not create or modify a Version source. Report which files changed and what stayed untouched.
+
+If the repository releases Versioned artifacts, mention `/setup-release` as an optional next step to record its Release runbook. It requires this Versioning policy and adds a `## Releases` pointer. Do not run it automatically.

@@ -63,6 +63,12 @@ Not feature work, just upkeep.
 
 - **`/improve-codebase-architecture`** runs whenever you have a spare moment to keep the codebase good for agents to operate in. It surfaces **deepening opportunities** in an HTML report. Its **report-first path** stops after the report; otherwise, pick **one candidate per session** for it to grill and model, then take that decision into the main flow at **`/to-spec`** (or a ticket). It's the survey that finds the candidates; **`/codebase-design`** (below) is the bench you design the chosen one on.
 
+## Releasing
+
+Standalone and on demand, outside the main flow.
+
+- **`/setup-release`** records the repository's Release runbook in `docs/agents/releasing.md` and adds a top-level `## Releases` pointer to the instruction file. It requires the Versioning policy recorded by `/setup-versioning` and stops to point you there when that setup is missing. Run it when the repository's release procedure should be written down; it does not prepare or publish a Release.
+
 ## Vocabulary underneath
 
 Two model-invoked references that run *beneath* the other skills, each the single source of truth for its vocabulary. Reach for them directly when the **words**, not the process, are the problem; or let the skills above pull them in.
@@ -100,4 +106,4 @@ Off the main flow entirely.
 
 **`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.
 
-**`/setup-versioning`** (optional): run when the repository needs an explicit Versioning policy. It records a repository Default plus per-artifact Exceptions for the scheme, Version source, tag format, Pre-release convention, and starting Version in `docs/agents/versioning.md` and points the instruction file at it. It works standalone, and no other skill depends on it or on its policy.
+**`/setup-versioning`** (optional for repositories that do not release): run when the repository needs an explicit Versioning policy. It records a repository Default plus per-artifact Exceptions for the scheme, Version source, tag format, Pre-release convention, and starting Version in `docs/agents/versioning.md` and points the instruction file at it. It works standalone, but `/setup-release` hard-depends on that policy and pointer and stops to point you at `/setup-versioning` when either is missing.

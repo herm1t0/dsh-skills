@@ -58,6 +58,7 @@ try {
   const tdd = await ctx.skills.get("tdd", { cwd });
   const closeIssue = await ctx.skills.get("close-issue", { cwd });
   const setupVersioning = await ctx.skills.get("setup-versioning", { cwd });
+  const setupRelease = await ctx.skills.get("setup-release", { cwd });
   const result = {
     profileDir: profile.dir,
     skippedBundles: profile.skippedBundles.length,
@@ -99,6 +100,14 @@ try {
           provider: setupVersioning.provider,
           invocation: setupVersioning.invocation,
           hasVersioningHeading: setupVersioning.content.includes("# Setup Versioning"),
+        },
+    setupRelease: setupRelease === undefined
+      ? null
+      : {
+          name: setupRelease.name,
+          provider: setupRelease.provider,
+          invocation: setupRelease.invocation,
+          hasReleaseHeading: setupRelease.content.includes("# Setup Release"),
         },
   };
   process.stdout.write(`__DSH_SKILLS_PROBE__${JSON.stringify(result)}\n`);

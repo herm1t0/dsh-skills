@@ -63,8 +63,8 @@ test("package test command runs the repository check, registry probe, and instal
 test("repository contract check passes on the current tree", () => {
   const result = runCheck(repoRoot);
   assert.equal(result.status, 0, `repository contract check failed:\n${outputOf(result)}`);
-  assert.match(result.stdout, /29 promoted/i);
-  assert.match(result.stdout, /17 user-invoked/i);
+  assert.match(result.stdout, /30 promoted/i);
+  assert.match(result.stdout, /18 user-invoked/i);
   assert.match(result.stdout, /12 model-invoked/i);
 });
 
@@ -110,7 +110,7 @@ test("repository contract check accepts a reworded fork-local disclosure heading
 });
 
 test("repository contract check rejects a missing shipped fork-local skill in the README disclosure", (t) => {
-  for (const name of ["close-issue", "setup-versioning"]) {
+  for (const name of ["close-issue", "setup-release", "setup-versioning"]) {
     const result = runMutatedCheck(t, "README.md", (text) =>
       text.replace(`[${name}](./skills/engineering/${name}/SKILL.md)`, name),
     );
@@ -653,14 +653,14 @@ test("repository contract check rejects stale skill totals in invocation guidanc
       ".agents/invocation.md",
       (text) =>
         text
-          .replace("17 user-invoked skills", "16 user-invoked skills")
-          .replace("29 promoted skills", "28 promoted skills"),
+          .replace("18 user-invoked skills", "17 user-invoked skills")
+          .replace("30 promoted skills", "29 promoted skills"),
       /\.agents\/invocation\.md/,
     ],
     [
       "ADR 0002",
       ".agents/adr/0002-ship-as-a-dsh-native-bundle.md",
-      (text) => text.replace("29 promoted skills", "28 promoted skills"),
+      (text) => text.replace("30 promoted skills", "29 promoted skills"),
       /0002-ship-as-a-dsh-native-bundle\.md/,
     ],
   ]) {

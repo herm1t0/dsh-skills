@@ -104,23 +104,69 @@ test("delegation and setup guidance describe current DSH behavior", () => {
   assert.doesNotMatch(retro, /CLAUDE\.md/);
 });
 
-test("setup-versioning is an optional setup step in setup-matt and ask-matt only", () => {
+test("setup-release hard-depends on setup-versioning and setup-matt points only to setup-versioning", () => {
   const setup = readSkill("setup-matt-pocock-skills");
   const router = readSkill("ask-matt");
+  const versioning = readSkill("setup-versioning");
+  const release = readSkill("setup-release");
 
   assert.match(
     setup,
     /`\/setup-versioning`[\s\S]{0,200}optional next step|optional next step[\s\S]{0,200}`\/setup-versioning`/i,
   );
   assert.match(setup, /Do not run it automatically/i);
+  assert.doesNotMatch(
+    setup,
+    /\/setup-release\b/,
+    "setup-matt-pocock-skills must still point only to /setup-versioning",
+  );
+
+  assert.match(
+    versioning,
+    /`\/setup-release`[\s\S]{0,160}optional next step|optional next step[\s\S]{0,160}`\/setup-release`/i,
+    "setup-versioning must mention /setup-release as an optional next step",
+  );
+  assert.match(
+    release,
+    /`\/setup-versioning`/,
+    "setup-release must carry an explicit /setup-versioning pointer",
+  );
 
   const precondition = router.slice(router.indexOf("## Precondition"));
   assert.match(precondition, /`\/setup-versioning`/);
   assert.match(precondition, /optional/i);
   assert.match(precondition, /works standalone/i);
-  assert.match(precondition, /no other skill depends on it/i);
+  assert.doesNotMatch(
+    precondition,
+    /no other skill depends on it/i,
+    "ask-matt must not claim that no other skill depends on the Versioning policy",
+  );
+  assert.match(
+    precondition,
+    /`\/setup-release`[\s\S]{0,300}`\/setup-versioning`|`\/setup-versioning`[\s\S]{0,300}`\/setup-release`/i,
+  );
+  assert.match(precondition, /hard/i);
 
-  const allowed = new Set(["setup-matt-pocock-skills", "ask-matt", "setup-versioning"]);
+  const releasingStart = router.indexOf("## Releasing");
+  assert.notEqual(releasingStart, -1, "ask-matt must have a Releasing section");
+  const nextHeading = router.indexOf("\n## ", releasingStart + 1);
+  const releasing = router.slice(releasingStart, nextHeading === -1 ? undefined : nextHeading);
+  assert.match(releasing, /`\/setup-release`/);
+  assert.match(releasing, /standalone|on demand/i);
+
+  const mainFlow = router.slice(router.indexOf("## The main flow"), router.indexOf("## On-ramps"));
+  assert.doesNotMatch(
+    mainFlow,
+    /\/setup-release\b/,
+    "release setup must stay outside the main flow",
+  );
+
+  const allowed = new Set([
+    "setup-matt-pocock-skills",
+    "ask-matt",
+    "setup-versioning",
+    "setup-release",
+  ]);
   const files = [];
   for (const bucket of ["engineering", "productivity", "in-progress", "misc", "deprecated"]) {
     for (const name of bucketSkillNames(bucket)) {

@@ -69,7 +69,7 @@ function runNpm(args, options) {
   );
 }
 
-test("packed local checkout installs and exposes the 29-skill catalog in an isolated headless profile", async (t) => {
+test("packed local checkout installs and exposes the 30-skill catalog in an isolated headless profile", async (t) => {
   const dsh = findDshInstall();
   const tempRoot = await mkdtemp(join(tmpdir(), "dsh-skills-installed-"));
   t.after(() => rm(tempRoot, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 }));
@@ -251,4 +251,15 @@ test("packed local checkout installs and exposes the 29-skill catalog in an isol
     userInvocable: true,
   });
   assert.equal(result.setupVersioning.hasVersioningHeading, true);
+
+  assert.ok(
+    result.setupRelease,
+    "the installed profile must load the setup-release skill body through its provider",
+  );
+  assert.equal(result.setupRelease.provider, "dsh-skills");
+  assert.deepEqual(result.setupRelease.invocation, {
+    modelInvocable: false,
+    userInvocable: true,
+  });
+  assert.equal(result.setupRelease.hasReleaseHeading, true);
 });

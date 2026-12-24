@@ -18,6 +18,7 @@ export const PROMOTED_BUCKETS = {
     "research",
     "retro",
     "setup-matt-pocock-skills",
+    "setup-release",
     "setup-versioning",
     "tdd",
     "to-spec",
@@ -40,7 +41,7 @@ export const PROMOTED_BUCKETS = {
 export const EXPECTED_NAMES = Object.values(PROMOTED_BUCKETS).flat().sort();
 
 // Shipped skills authored in this fork rather than inherited from upstream.
-export const FORK_LOCAL_SKILLS = ["close-issue", "setup-versioning"];
+export const FORK_LOCAL_SKILLS = ["close-issue", "setup-release", "setup-versioning"];
 export const UPSTREAM_COPYRIGHT_HOLDER = "Matt Pocock";
 export const FORK_LOCAL_COPYRIGHT_HOLDER = "herm1t";
 
@@ -101,10 +102,10 @@ export function assertPromotedCatalog(
   const names = skills.map((skill) => skill.name);
   assert.equal(
     skills.length,
-    29,
-    `expected 29 shipped skills, got ${skills.length}: ${names.join(", ")}`,
+    30,
+    `expected 30 shipped skills, got ${skills.length}: ${names.join(", ")}`,
   );
-  assert.deepEqual(names, EXPECTED_NAMES, "shipped catalog names must match the 29 promoted skills");
+  assert.deepEqual(names, EXPECTED_NAMES, "shipped catalog names must match the 30 promoted skills");
 
   const modelInvocable = [];
   const userOnly = [];
@@ -126,11 +127,11 @@ export function assertPromotedCatalog(
     MODEL_INVOCABLE_NAMES,
     "the 12 model-invocable skills must keep their invocation profile",
   );
-  assert.equal(userOnly.length, 17, "the 17 user-only skills must stay user-only");
+  assert.equal(userOnly.length, 18, "the 18 user-only skills must stay user-only");
   assert.deepEqual(
     userOnly.sort(),
     USER_ONLY_NAMES,
-    "the 17 user-only skills must keep their invocation profile",
+    "the 18 user-only skills must keep their invocation profile",
   );
 
   for (const name of NON_PROMOTED_NAMES) {

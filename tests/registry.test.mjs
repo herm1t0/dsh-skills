@@ -18,7 +18,7 @@ async function writeDecoySkill(directory, name) {
   );
 }
 
-test("deterministic registry probe reports the 29-skill promoted catalog", async (t) => {
+test("deterministic registry probe reports the 30-skill promoted catalog", async (t) => {
   const dsh = findDshInstall();
   const [{ Context }, skillModule, filesystemModule] = await Promise.all([
     dsh.importPackage("@deepseek-ai/cordis"),
@@ -94,4 +94,12 @@ test("deterministic registry probe reports the 29-skill promoted catalog", async
   assert.equal(setupVersioning.invocation.modelInvocable, false);
   assert.equal(setupVersioning.invocation.userInvocable, true);
   assert.match(setupVersioning.content, /# Setup Versioning/);
+
+  const setupRelease = await ctx.skills.get("setup-release", { cwd: projectRoot });
+  assert.ok(setupRelease, "loading the setup-release skill body must succeed");
+  assert.equal(setupRelease.name, "setup-release");
+  assert.equal(setupRelease.provider, "dsh-skills");
+  assert.equal(setupRelease.invocation.modelInvocable, false);
+  assert.equal(setupRelease.invocation.userInvocable, true);
+  assert.match(setupRelease.content, /# Setup Release/);
 });

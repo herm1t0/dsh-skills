@@ -1,6 +1,6 @@
 # dsh-skills glossary
 
-dsh-skills is a DSH-only skills repository: a configuration-only native bundle for DeepSeek Harness 0.3.0-rc.4. It ships the 28 promoted skills from the `engineering` and `productivity` buckets through a host-level filesystem skill provider. The collection is a fork of [mattpocock/skills](https://github.com/mattpocock/skills); the MIT license and upstream attribution remain in force.
+dsh-skills is a DSH-only skills repository: a configuration-only native bundle for DeepSeek Harness 0.3.0-rc.4. It ships the 29 promoted skills from the `engineering` and `productivity` buckets through a host-level filesystem skill provider. The collection is a fork of [mattpocock/skills](https://github.com/mattpocock/skills); the MIT license and upstream attribution remain in force.
 
 ## Language
 
@@ -31,6 +31,43 @@ A skill whose invocation controls are left permitted. The model sees its descrip
 **Router skill**:
 A user-invoked skill that maps every user-reachable skill and when to use it. `ask-matt` is this repository's router. It routes from skill names and public descriptions and never reads hidden skill bodies.
 
+**Versioning scheme**:
+The numbering rule a **Versioned artifact** follows for its **Versions**. The four schemes are SemVer, CalVer, Sequential Versioning, and ZeroVer.
+_Avoid_: versioning type, versioning system
+
+**Versioned artifact**:
+A package, application, image, or other release artifact that carries a **Version**. A **Versioning policy** assigns it a **Versioning scheme**.
+
+**Versioning policy**:
+The repository-level choice of a default **Versioning scheme** and any explicit per-artifact exceptions.
+
+**Version**:
+The identifier a **Versioned artifact** receives under its **Versioning scheme**.
+
+**Version source**:
+The place where a **Versioned artifact**'s **Version** is recorded, such as a manifest field, a version file, or a tag.
+
+**Release**:
+A publication of a **Versioned artifact** at a particular **Version**.
+
+**Final release**:
+A **Release** that is not a **Pre-release**.
+
+**Pre-release**:
+A **Version** that marks a candidate before its **Final release**.
+
+**SemVer**:
+A **Versioning scheme** of numeric `MAJOR.MINOR.PATCH` components.
+
+**ZeroVer**:
+A **Versioning scheme** that uses SemVer syntax and commits to a major version of 0 permanently.
+
+**CalVer**:
+A **Versioning scheme** whose version components name a calendar date, preferably in the `YYYY.M.D` format without leading zeros.
+
+**Sequential Versioning**:
+A **Versioning scheme** of a single integer that increments by one per release.
+
 **Issue tracker**:
 The tool that hosts a repo's issues: GitHub Issues, Linear, a local `.scratch/` markdown convention, or similar. Skills like `to-tickets`, `to-spec`, and `triage` read from and write to it.
 _Avoid_: backlog manager, backlog backend, issue host
@@ -56,6 +93,11 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - A **Bucket** holds many **Skills**
 - A **Promoted bucket** ships every **Skill** in it through the **Native bundle**
 - A **Router skill** names every user-reachable **Skill**
+- A **Versioning policy** assigns a default **Versioning scheme** to each **Versioned artifact** in a repository, with named exceptions
+- A **Version source** records the current **Version** of a **Versioned artifact**
+- **SemVer** and **ZeroVer** share a syntax, while **ZeroVer** keeps the major version at 0
+- A **Release** publishes one **Version** of a **Versioned artifact**
+- A **Pre-release** precedes its **Final release**
 - An **Issue tracker** holds many **Issues**
 - An **Issue** carries one **Triage role** at a time
 - A **Decision ticket** is an **Issue** (a child of a `wayfinder:map`)
@@ -65,3 +107,5 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 
 - "backlog" was previously used to mean both the *tool* hosting issues and the *body of work* inside it. Resolved: the tool is the **Issue tracker**; "backlog" is no longer used as a domain term.
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
+- "versioning type" and "versioning system". Resolved: use **Versioning scheme**.
+- "repository versioning" was loose language: a **Version** belongs to a **Versioned artifact**, while the **Versioning policy** is repository-wide. Resolved: use **Versioned artifact** for the thing that carries a version and **Versioning policy** for the repository-level choice.

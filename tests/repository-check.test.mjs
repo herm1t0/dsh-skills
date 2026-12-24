@@ -63,8 +63,8 @@ test("package test command runs the repository check, registry probe, and instal
 test("repository contract check passes on the current tree", () => {
   const result = runCheck(repoRoot);
   assert.equal(result.status, 0, `repository contract check failed:\n${outputOf(result)}`);
-  assert.match(result.stdout, /28 promoted/i);
-  assert.match(result.stdout, /16 user-invoked/i);
+  assert.match(result.stdout, /29 promoted/i);
+  assert.match(result.stdout, /17 user-invoked/i);
   assert.match(result.stdout, /12 model-invoked/i);
 });
 
@@ -110,13 +110,19 @@ test("repository contract check accepts a reworded fork-local disclosure heading
 });
 
 test("repository contract check rejects a missing shipped fork-local skill in the README disclosure", (t) => {
-  const result = runMutatedCheck(t, "README.md", (text) =>
-    text.replace("[close-issue](./skills/engineering/close-issue/SKILL.md)", "close-issue"),
-  );
+  for (const name of ["close-issue", "setup-versioning"]) {
+    const result = runMutatedCheck(t, "README.md", (text) =>
+      text.replace(`[${name}](./skills/engineering/${name}/SKILL.md)`, name),
+    );
 
-  assert.equal(result.status, 1, `the check must reject an incomplete fork-local disclosure:\n${outputOf(result)}`);
-  assert.match(result.stderr, /README\.md/);
-  assert.match(result.stderr, /close-issue/);
+    assert.equal(
+      result.status,
+      1,
+      `the check must reject an incomplete fork-local disclosure for ${name}:\n${outputOf(result)}`,
+    );
+    assert.match(result.stderr, /README\.md/);
+    assert.match(result.stderr, new RegExp(name));
+  }
 });
 
 test("repository contract check rejects missing or misattributed fork-local copyright or MIT in README", (t) => {

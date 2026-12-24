@@ -6,7 +6,7 @@ This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mat
 
 ### Fork-local skills
 
-A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships one fork-local skill: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record.
+A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships two fork-local skills: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record, and [setup-versioning](./skills/engineering/setup-versioning/SKILL.md), which records the repository's Versioning policy and instruction-file pointer.
 
 The remaining promoted skills originate upstream. Matt Pocock holds copyright in the original skills, and herm1t holds copyright in the fork-local skills. Both categories are licensed under the [MIT license](./LICENSE); see [PR credits](./skills/engineering/pr/CREDITS.md) for upstream attribution.
 
@@ -50,17 +50,17 @@ There is no npm package or other distribution channel.
 
 ## Use
 
-Start DSH with the profile you installed into. Run `/setup-matt-pocock-skills` once per repository to configure its issue tracker, triage labels, and domain docs, then run `/ask-matt` to choose a flow.
+Start DSH with the profile you installed into. Run `/setup-matt-pocock-skills` once per repository to configure its issue tracker, triage labels, and domain docs, then run `/ask-matt` to choose a flow. When the repository releases Versioned artifacts, run the optional `/setup-versioning` to record its Versioning policy.
 
 Every skill is user-invocable with `/name`. User-invoked skills are reachable only that way. Model-invoked skills can also be selected by the model through the `skill` tool.
 
 ## What ships
 
-The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 28 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
+The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 29 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
 
-The 28 skills split into 16 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
+The 29 skills split into 17 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
 
-The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 28-skill catalog.
+The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 29-skill catalog.
 
 ## User-invoked
 
@@ -71,6 +71,7 @@ Reachable only when you type them as `/name` (`disable-model-invocation: true` i
 - **[triage](./skills/engineering/triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
 - **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo before using the other engineering skills.
+- **[setup-versioning](./skills/engineering/setup-versioning/SKILL.md)**: Configure this repo's Versioning policy (scheme, Version source, tag format, Pre-release convention, starting Version). Optional after setup, works standalone.
 - **[to-spec](./skills/engineering/to-spec/SKILL.md)**: Turn the current conversation into a spec and publish it to the issue tracker. No interview, just synthesizes what you've already discussed.
 - **[to-tickets](./skills/engineering/to-tickets/SKILL.md)**: Break any plan, spec, or conversation into a set of tracer-bullet tickets, each declaring its blocking edges, written as text in a local file, or as native blocking links on a real tracker.
 - **[implement](./skills/engineering/implement/SKILL.md)**: Build the work described by a spec or set of tickets, driving `/tdd` at pre-agreed seams and closing out with `/code-review` before committing.

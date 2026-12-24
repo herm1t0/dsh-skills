@@ -103,6 +103,37 @@ test("delegation and setup guidance describe current DSH behavior", () => {
   assert.doesNotMatch(retro, /CLAUDE\.md/);
 });
 
+test("setup-versioning is an optional setup step in setup-matt and ask-matt only", () => {
+  const setup = readSkill("setup-matt-pocock-skills");
+  const router = readSkill("ask-matt");
+
+  assert.match(
+    setup,
+    /`\/setup-versioning`[\s\S]{0,200}optional next step|optional next step[\s\S]{0,200}`\/setup-versioning`/i,
+  );
+  assert.match(setup, /Do not run it automatically/i);
+
+  const precondition = router.slice(router.indexOf("## Precondition"));
+  assert.match(precondition, /`\/setup-versioning`/);
+  assert.match(precondition, /optional/i);
+  assert.match(precondition, /works standalone/i);
+  assert.match(precondition, /no other skill depends on it/i);
+
+  const allowed = new Set(["setup-matt-pocock-skills", "ask-matt", "setup-versioning"]);
+  for (const directory of skillDirectories()) {
+    const name = directory.split(/[\\/]/).at(-1);
+    if (allowed.has(name)) continue;
+    for (const file of markdownFiles(directory)) {
+      const content = readFileSync(file, "utf8");
+      assert.doesNotMatch(
+        content,
+        /\/setup-versioning\b/,
+        `${relative(repoRoot, file)} must not depend on setup-versioning`,
+      );
+    }
+  }
+});
+
 test("shipped subagent guidance describes asynchronous completion", () => {
   const cases = [
     ["grilling", readSkill("grilling")],

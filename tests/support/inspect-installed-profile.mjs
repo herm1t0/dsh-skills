@@ -57,6 +57,7 @@ try {
   const snapshot = await ctx.skills.snapshot({ cwd });
   const tdd = await ctx.skills.get("tdd", { cwd });
   const closeIssue = await ctx.skills.get("close-issue", { cwd });
+  const setupVersioning = await ctx.skills.get("setup-versioning", { cwd });
   const result = {
     profileDir: profile.dir,
     skippedBundles: profile.skippedBundles.length,
@@ -90,6 +91,14 @@ try {
           hasClosingProcedurePointer: closeIssue.content.includes(
             "references/procedures/close-issue.md",
           ),
+        },
+    setupVersioning: setupVersioning === undefined
+      ? null
+      : {
+          name: setupVersioning.name,
+          provider: setupVersioning.provider,
+          invocation: setupVersioning.invocation,
+          hasVersioningHeading: setupVersioning.content.includes("# Setup Versioning"),
         },
   };
   process.stdout.write(`__DSH_SKILLS_PROBE__${JSON.stringify(result)}\n`);

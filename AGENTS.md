@@ -12,7 +12,7 @@ Skills live in bucket folders under `skills/`:
 - `in-progress/`: beta skills shared for feedback, source-only
 - `deprecated/`: retired skills, currently empty, source-only
 
-The promoted buckets are exactly `engineering/` and `productivity/`. Every skill in a promoted bucket is shipped by the native bundle; bucket membership defines the shipped set of 28 skills. Skills in `misc/`, `in-progress/`, and `deprecated/` remain valid DSH skills but are source-only: never add them to the bundle, the top-level `README.md`, or the installed catalog.
+The promoted buckets are exactly `engineering/` and `productivity/`. Every skill in a promoted bucket is shipped by the native bundle; bucket membership defines the shipped set of 29 skills. Skills in `misc/`, `in-progress/`, and `deprecated/` remain valid DSH skills but are source-only: never add them to the bundle, the top-level `README.md`, or the installed catalog.
 
 ## Provenance
 
@@ -30,13 +30,13 @@ When syncing with the upstream repository, merge `upstream/main` into `main`. Th
 
 ## Catalogs
 
-The top-level `README.md` lists exactly the 28 promoted skills, grouped into `User-invoked` and `Model-invoked`, with each skill name linked to its `SKILL.md`. Each bucket `README.md` lists every skill in that bucket with a one-line description and a link from the skill name to its `SKILL.md`. Promoted bucket catalogs group entries into `User-invoked` and `Model-invoked`; source-only bucket catalogs use flat lists whose entries end with `User-invoked.` or `Model-invoked.` to match frontmatter. Source-only skills never appear in the top-level catalog.
+The top-level `README.md` lists exactly the 29 promoted skills, grouped into `User-invoked` and `Model-invoked`, with each skill name linked to its `SKILL.md`. Each bucket `README.md` lists every skill in that bucket with a one-line description and a link from the skill name to its `SKILL.md`. Promoted bucket catalogs group entries into `User-invoked` and `Model-invoked`; source-only bucket catalogs use flat lists whose entries end with `User-invoked.` or `Model-invoked.` to match frontmatter. Source-only skills never appear in the top-level catalog.
 
 Canonical procedure bodies shared by skills and `ea` live as plain references under `references/procedures/` and ship through package `files`, outside the skill roots. Keep one canonical copy there. A skill that owns a shared procedure keeps its `SKILL.md` body as a small pointer; `close-issue` is model-invoked and points to its shared closing procedure. `ea` keeps small internal pointers under its own `references/` folder, and model workflows never load hidden user-invoked `SKILL.md` files.
 
 ## Invocation metadata
 
-DSH `SKILL.md` frontmatter is the single source of truth for invocation. A **user-invoked** skill sets `disable-model-invocation: true` and leaves `user-invocable` permitted; DSH hides it from the model catalog and the `skill` tool. A **model-invoked** skill omits both controls, so the model can load it through `skill` and the human can run it as `/name`. All promoted skills remain user-invocable; do not set `user-invocable: false` on them. The split is 16 user-invoked and 12 model-invoked skills.
+DSH `SKILL.md` frontmatter is the single source of truth for invocation. A **user-invoked** skill sets `disable-model-invocation: true` and leaves `user-invocable` permitted; DSH hides it from the model catalog and the `skill` tool. A **model-invoked** skill omits both controls, so the model can load it through `skill` and the human can run it as `/name`. All promoted skills remain user-invocable; do not set `user-invocable: false` on them. The split is 17 user-invoked and 12 model-invoked skills.
 
 See [.agents/invocation.md](./.agents/invocation.md) for hidden-target rules, lowercase `skill` calls, and delegation. [writing-for-agents mechanics](./skills/productivity/writing-for-agents/SKILL-MECHANICS.md) owns DSH's independent `disable-model-invocation` and `user-invocable` controls, the 500-character model-catalog description limit, and ignored metadata. Keep triggers in `description` and argument guidance in the instruction body.
 
@@ -50,7 +50,7 @@ Operative steps call the lowercase `skill` tool with one skill name per call, on
 
 ## Dependency policy
 
-The dependency policy in [ADR 0001](./.agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md) is retained. Skills with a hard dependency on per-repo setup config (`to-tickets`, `to-spec`, `triage`, `close-issue`) include an explicit `/setup-matt-pocock-skills` pointer. Soft-dependency skills reference the project's domain glossary and ADRs in general prose and degrade gracefully without them. Record new durable architecture decisions as ADRs under `.agents/adr/`.
+The dependency policy in [ADR 0001](./.agents/adr/0001-explicit-setup-pointer-only-for-hard-dependencies.md) is retained. Skills with a hard dependency on per-repo setup config (`to-tickets`, `to-spec`, `triage`, `close-issue`) include an explicit `/setup-matt-pocock-skills` pointer. Soft-dependency skills reference the project's domain glossary and ADRs in general prose and degrade gracefully without them. `setup-versioning` is optional and standalone: no other skill depends on the Versioning policy or on `/setup-versioning` running. Record new durable architecture decisions as ADRs under `.agents/adr/`.
 
 ## Prose rule
 

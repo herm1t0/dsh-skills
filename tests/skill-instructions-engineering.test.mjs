@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readSkill, repoRoot } from "./helpers/skills.mjs";
+import { readFrontmatter, readSkill, readSkillRaw, repoRoot } from "./helpers/skills.mjs";
 
 test("codebase-design is a reference, not an autonomous driver", () => {
   const design = readSkill("codebase-design");
@@ -167,6 +167,132 @@ test("setup-matt-pocock-skills provisions wayfinder labels and describes reruns 
   assert.match(setup, /refresh[\s\S]{0,120}seed templates/i);
   assert.match(setup, /switch issue trackers/i);
   assert.match(setup, /restart from scratch/i);
+});
+
+test("setup-versioning is user-invoked and records the policy without touching release state", () => {
+  const raw = readSkillRaw("setup-versioning");
+  const frontmatter = readFrontmatter(raw);
+  const skill = readSkill("setup-versioning");
+
+  assert.equal(frontmatter.name, "setup-versioning");
+  assert.equal(
+    frontmatter["disable-model-invocation"],
+    true,
+    "setup-versioning must stay user-invoked",
+  );
+  assert.equal(
+    frontmatter["user-invocable"],
+    undefined,
+    "setup-versioning must stay user-invocable",
+  );
+  assert.match(skill, /prompt-driven/i);
+  assert.match(skill, /adds no helper scripts/i);
+  assert.match(skill, /does not change Versions, manifests, tags, or release automation/i);
+  assert.match(skill, /works standalone/i);
+  assert.match(skill, /does not require `\/setup-matt-pocock-skills`/i);
+  assert.match(skill, /creates? the agent docs directory and instruction file/i);
+  assert.match(skill, /docs\/agents\/versioning\.md/);
+});
+
+test("setup-versioning defines all four schemes, tags, starting Versions, and Pre-release rules", () => {
+  const skill = readSkill("setup-versioning");
+
+  for (const scheme of ["SemVer", "CalVer", "Sequential Versioning", "ZeroVer"]) {
+    assert.ok(skill.includes(scheme), `setup-versioning must define ${scheme}`);
+  }
+
+  assert.match(skill, /SemVer[\s\S]{0,120}MAJOR\.MINOR\.PATCH[\s\S]{0,200}MAJOR for breaking changes, MINOR for backwards-compatible features, PATCH for backwards-compatible fixes/i);
+  assert.match(skill, /ZeroVer[\s\S]{0,160}major component permanently `0`/i);
+  assert.match(skill, /Increment MINOR for breaking changes and new features, and PATCH for fixes/i);
+  assert.match(skill, /move to `1\.0\.0` requires an explicit policy revision/i);
+  assert.match(skill, /Sequential Versioning[\s\S]{0,80}single integer that increments by one per Release/i);
+
+  assert.match(skill, /CalVer[\s\S]{0,160}`YYYY\.M\.D`[^.]{0,80}no leading zeros/i);
+  assert.match(skill, /UTC unless the repository documents another convention/i);
+  assert.match(skill, /at most one Final release/i);
+  assert.match(skill, /Pre-release Versions[^.]{0,160}share that date before the Final release/i);
+  assert.match(skill, /more than one Final release (?:in|per) (?:a )?day[\s\S]{0,160}reject date-only CalVer/i);
+
+  assert.match(skill, /Pre-releases are not used/i);
+  assert.match(skill, /`-alpha\.N`, `-beta\.N`, and `-rc\.N`/);
+  assert.match(skill, /`YYYY\.M\.D-rc\.N`/);
+  assert.match(skill, /Sequential Versioning has no universal Pre-release form/i);
+  assert.match(skill, /Build metadata is not added[^.]{0,120}unless the repository already uses it/i);
+
+  assert.match(skill, /default to `v<version>` for all four schemes/i);
+  assert.match(skill, /Manifests store the bare Version without `v`/i);
+  assert.match(skill, /preserve the existing tag prefix or convention/i);
+  assert.match(skill, /Existing tags, Releases, and history are left unchanged/i);
+
+  assert.match(skill, /SemVer starts at `0\.1\.0`, with `1\.0\.0` only by explicit decision/i);
+  assert.match(skill, /ZeroVer starts at `0\.1\.0`/i);
+  assert.match(skill, /Sequential Versioning starts at `1`/i);
+  assert.match(skill, /CalVer starts at the date of the first Release/i);
+  assert.match(skill, /Existing Versions are not reset/i);
+  assert.match(skill, /preserve an existing Versioning scheme, Version source, and tag convention by default/i);
+});
+
+test("setup-versioning recommends from evidence and rejects a silent SemVer default", () => {
+  const skill = readSkill("setup-versioning");
+
+  assert.match(skill, /public API or library with a compatibility promise[\s\S]{0,80}SemVer/i);
+  assert.match(skill, /date-driven product without an API compatibility promise[\s\S]{0,80}CalVer/i);
+  assert.match(skill, /single build number without a public API[\s\S]{0,80}Sequential Versioning/i);
+  assert.match(skill, /deliberate permanent major `0`[\s\S]{0,80}ZeroVer/i);
+  assert.match(skill, /explicit user preference outranks these heuristics/i);
+  assert.match(skill, /Conflicting signals or insufficient facts produce no invented default/i);
+  assert.match(skill, /SemVer is never a silent default/i);
+  assert.match(skill, /Ecosystem constraints are hard/i);
+  assert.match(skill, /exclude any scheme the ecosystem cannot store/i);
+  assert.match(skill, /ask the user to choose a valid alternative/i);
+});
+
+test("setup-versioning writes the Default policy and an outside-Agent-skills pointer", () => {
+  const skill = readSkill("setup-versioning");
+
+  for (const field of [
+    "Versioning scheme",
+    "Version source",
+    "Tag format",
+    "Pre-release convention",
+    "Starting Version",
+    "CalVer date timezone",
+  ]) {
+    assert.match(
+      skill,
+      new RegExp(`\\*\\*${field}:\\*\\*`),
+      `setup-versioning must define the ${field} policy field`,
+    );
+  }
+  assert.match(skill, /propose the obvious one and mark it as planned/i);
+  assert.match(skill, /Do not create or modify the file/i);
+  assert.match(skill, /Without a chosen Version source, do not write the policy/i);
+  assert.match(skill, /fenced|```[\s\S]*## Default[\s\S]*```/i);
+  assert.match(skill, /include this bullet only for CalVer/i);
+
+  assert.match(skill, /top-level `## Versioning` section outside any `## Agent skills` block/i);
+  assert.match(skill, /If `AGENTS\.md` exists, edit it/i);
+  assert.match(skill, /Else if `CLAUDE\.md` exists, edit it/i);
+  assert.match(skill, /If neither exists, create `AGENTS\.md`/i);
+  assert.match(skill, /Read that policy before creating or changing a Version/i);
+  assert.match(skill, /Use the recorded Versioning scheme; do not assume SemVer/i);
+  assert.match(skill, /Do not repeat the scheme, tag format, Pre-release convention, starting Versions/i);
+  assert.match(skill, /agent-doc language/i);
+  assert.match(skill, /Keep the structural heading `## Versioning` and the path `docs\/agents\/versioning\.md` in English/i);
+
+  assert.match(skill, /show a diff of the proposed changes/i);
+  assert.match(skill, /preserve the user's manual edits/i);
+  assert.match(skill, /Write only after they confirm/i);
+});
+
+test("setup-versioning stops without writing when there is no versioning work", () => {
+  const skill = readSkill("setup-versioning");
+
+  assert.match(skill, /no Versioned artifacts/i);
+  assert.match(skill, /no release plans/i);
+  assert.match(skill, /Stop without writing a Versioning policy or an instruction-file block/i);
+  assert.match(skill, /Do not create `docs\/agents\/versioning\.md` or add a `## Versioning` block on this path/i);
+  assert.match(skill, /run `\/setup-versioning` again before the first versioned Release/i);
 });
 
 test("tdd defers slow browser and end-to-end seams until the behavior works", () => {

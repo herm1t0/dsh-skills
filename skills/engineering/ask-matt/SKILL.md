@@ -99,3 +99,5 @@ Off the main flow entirely.
 ## Precondition
 
 **`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.
+
+**`/setup-versioning`** (optional): run when the repository needs an explicit Versioning policy. It records the scheme, Version source, tag format, Pre-release convention, and starting Version in `docs/agents/versioning.md` and points the instruction file at it. It works standalone, and no other skill depends on it or on its policy.

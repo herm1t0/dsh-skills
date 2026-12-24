@@ -14,19 +14,15 @@ function readRunbook() {
   return readRepoFile("docs", "agents", "releasing.md");
 }
 
-function rawSection(markdown, heading) {
-  const lines = markdown.split("\n");
-  const start = lines.indexOf(`## ${heading}`);
-  assert.notEqual(start, -1, `the runbook must have the section ## ${heading}`);
-  const next = lines.findIndex((line, index) => index > start && /^##\s/.test(line));
-  return lines.slice(start + 1, next === -1 ? undefined : next).join("\n");
+function levelTwoHeadings(markdown) {
+  return nonFencedLines(markdown)
+    .map((line) => line.match(/^##\s+(.+?)\s*$/)?.[1])
+    .filter((heading) => heading !== undefined);
 }
 
 test("repository Release runbook uses the required template and records the Release plan", () => {
   const runbook = readRunbook();
-  const headings = nonFencedLines(runbook)
-    .map((line) => line.match(/^##\s+(.+?)\s*$/)?.[1])
-    .filter((heading) => heading !== undefined);
+  const headings = levelTwoHeadings(runbook);
 
   let cursor = -1;
   for (const heading of REQUIRED_RUNBOOK_HEADINGS) {
@@ -92,7 +88,7 @@ test("repository Release runbook preserves the GitHub Releases, CalVer, and no-r
   assert.match(runbook, /dsh-update-checker/i);
 });
 
-test("repository Release runbook preserves the preflight, Version bump, commit, tag, publish, Verify, and update-checker steps", () => {
+test("repository Release runbook preserves the preflight, Version selection, Version bump, commit, tag, publish, Verify, and update-checker steps", () => {
   const runbook = readRunbook();
   const steps = {
     Preflight: [
@@ -131,7 +127,13 @@ test("repository Release runbook preserves the preflight, Version bump, commit, 
   };
 
   for (const [heading, commands] of Object.entries(steps)) {
-    const section = rawSection(runbook, heading);
+    const section = markdownSection(
+      runbook,
+      2,
+      (candidate) => candidate === heading,
+      { includeFenced: true },
+    );
+    assert.ok(section, `the runbook must have the section ## ${heading}`);
     for (const command of commands) {
       assert.ok(
         section.includes(command),
@@ -140,7 +142,13 @@ test("repository Release runbook preserves the preflight, Version bump, commit, 
     }
   }
 
-  const prepare = rawSection(runbook, "Prepare");
+  const prepare = markdownSection(
+    runbook,
+    2,
+    (candidate) => candidate === "Prepare",
+    { includeFenced: true },
+  );
+  assert.ok(prepare, "the runbook must have the section ## Prepare");
   assert.doesNotMatch(prepare, /git push\b/, "Prepare must not push");
   assert.doesNotMatch(prepare, /gh release create\b/, "Prepare must not publish");
 });
@@ -156,12 +164,15 @@ test("repository instructions point to the Versioning policy and Release runbook
   assert.match(releases, /docs\/agents\/releasing\.md/);
   assert.match(releases, /GitHub Releases only/i);
   assert.match(releases, /Publish gate/i);
-  const headings = nonFencedLines(agents)
-    .map((line) => line.match(/^##\s+(.+?)\s*$/)?.[1])
-    .filter((heading) => heading !== undefined);
+  const headings = levelTwoHeadings(agents);
   const releasesIndex = headings.indexOf("Releases");
   const agentSkillsIndex = headings.indexOf("Agent skills");
   assert.notEqual(releasesIndex, -1, "AGENTS.md must have a top-level ## Releases heading");
+  assert.notEqual(
+    agentSkillsIndex,
+    -1,
+    "AGENTS.md must have a top-level ## Agent skills heading",
+  );
   assert.ok(
     releasesIndex < agentSkillsIndex,
     "the Releases pointer must stay outside the Agent skills block",

@@ -18,7 +18,7 @@ export function walkFiles(directory) {
   return files;
 }
 
-export function nonFencedLines(text) {
+function scanLines(text) {
   const lines = [];
   let fence = null;
   for (const line of text.split(/\r?\n/)) {
@@ -27,25 +27,39 @@ export function nonFencedLines(text) {
       const kind = marker[1][0];
       if (fence === null) fence = kind;
       else if (kind === fence) fence = null;
+      lines.push({ text: line, fenced: true });
       continue;
     }
-    if (fence === null) lines.push(line);
+    lines.push({ text: line, fenced: fence !== null });
   }
   return lines;
 }
 
-export function markdownSection(text, level, headingMatches) {
-  const lines = nonFencedLines(text);
+export function nonFencedLines(text) {
+  return scanLines(text)
+    .filter((line) => !line.fenced)
+    .map((line) => line.text);
+}
+
+export function markdownSection(text, level, headingMatches, { includeFenced = false } = {}) {
+  const lines = scanLines(text);
   const headingPattern = new RegExp(`^#{${level}}\\s+(.+?)\\s*$`);
   const nextSectionPattern = new RegExp(`^#{1,${level}}\\s`);
   const start = lines.findIndex((line) => {
-    const match = line.match(headingPattern);
+    if (line.fenced) return false;
+    const match = line.text.match(headingPattern);
     return match !== null && headingMatches(match[1]);
   });
   if (start === -1) return undefined;
-  const relativeEnd = lines.slice(start + 1).findIndex((line) => nextSectionPattern.test(line));
+  const relativeEnd = lines
+    .slice(start + 1)
+    .findIndex((line) => !line.fenced && nextSectionPattern.test(line.text));
   const end = relativeEnd === -1 ? lines.length : start + 1 + relativeEnd;
-  return lines.slice(start + 1, end).join("\n");
+  return lines
+    .slice(start + 1, end)
+    .filter((line) => includeFenced || !line.fenced)
+    .map((line) => line.text)
+    .join("\n");
 }
 
 function stripCode(text) {

@@ -11,6 +11,7 @@ import { dirname, isAbsolute, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseDocument } from "yaml";
 import { copyTree } from "./copy-tree.mjs";
+import { PACKAGE_NAME } from "./package.mjs";
 
 function yamlValue(node) {
   const kind = node?.constructor?.name;
@@ -120,16 +121,9 @@ export function checkBundle(ctx, pkg) {
   const previousCwd = process.cwd();
   const temporary = mkdtempSync(join(tmpdir(), "dsh-skills-contract-roots-"));
   try {
-    const packageSegments = typeof pkg.name === "string" ? pkg.name.split("/") : [];
-    if (
-      packageSegments.length === 0 ||
-      packageSegments.length > 2 ||
-      packageSegments.some((segment) => segment === "" || segment === "." || segment === "..")
-    ) {
-      // checkPackageManifest reports the invalid package name before this probe.
-      return;
-    }
-    const installedPackage = join(temporary, "node_modules", ...packageSegments);
+    // checkPackageManifest reports a package name that is not the contract name.
+    if (pkg.name !== PACKAGE_NAME) return;
+    const installedPackage = join(temporary, "node_modules", ...PACKAGE_NAME.split("/"));
     mkdirSync(dirname(installedPackage), { recursive: true });
     copyTree(ctx.root, installedPackage);
 

@@ -47,10 +47,11 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 
    ```sh
    git tag --list "$TAG"
+   git ls-remote --tags origin "refs/tags/$TAG"
    gh release view "$TAG" --repo herm1t0/dsh-skills
    ```
 
-   The tag listing must be empty and the Release lookup must fail with not found. Stop if either exists.
+   The local tag listing and remote tag lookup must be empty, and the Release lookup must fail with not found. Stop if either exists.
 
 5. Set the Version in the root manifest and sync the lockfile:
 
@@ -71,16 +72,26 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
    git push origin main
    ```
 
-7. Tag the release commit and push the tag:
+7. Verify the release commit before tagging:
+
+   ```sh
+   npm test
+   test -z "$(git status --porcelain)"
+   ```
+
+   The full suite must pass again on the commit that will be tagged.
+
+8. Tag the release commit and push the tag:
 
    ```sh
    git tag -a "$TAG" -m "Release $TAG"
    git push origin "$TAG"
+   test "$(git rev-parse "$TAG^{commit}")" = "$(git rev-parse HEAD)"
    ```
 
    Confirm that the tag resolves to the release commit on `main` before publishing.
 
-8. Publish the GitHub Release without custom assets:
+9. Publish the GitHub Release without custom assets:
 
    ```sh
    gh release create "$TAG" --repo herm1t0/dsh-skills --title "$TAG" --generate-notes
@@ -88,7 +99,7 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 
    Do not pass `--prerelease`, do not pass `--draft`, and do not pass any asset paths. The Release body carries the generated release notes.
 
-9. Verify the published Release:
+10. Verify the published Release:
 
    ```sh
    gh release view "$TAG" --repo herm1t0/dsh-skills --json tagName,isDraft,isPrerelease,assets,url
@@ -96,10 +107,10 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 
    The Release must be published and not a Pre-release, its tag must equal `$TAG`, and its assets must be empty.
 
-10. Check the update path after the Release. In a scratch DSH profile with `dsh-update-checker` enabled, install an older scoped package state:
+11. Check the update path after the Release. In a scratch DSH Web profile with `dsh-update-checker` installed and enabled, install an older scoped package state. For a later Release, use the previous scoped Release tag. For the first Release, use the commit on `main` immediately before the Release commit, because the earlier SemVer tags predate the scoped bundle:
 
     ```sh
-    dsh plugin --profile <scratch-profile> add github:herm1t0/dsh-skills#<previous-tag>
+    dsh plugin --profile <scratch-profile> add github:herm1t0/dsh-skills#<older-scoped-ref>
     ```
 
     Start DSH and confirm that `dsh-update-checker` offers the new Version from the published GitHub Release. If the check fails, do not move or delete the tag or Release; fix forward with a new Version.

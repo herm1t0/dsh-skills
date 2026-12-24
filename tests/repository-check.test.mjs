@@ -404,7 +404,7 @@ test("repository contract check rejects relative package roots", (t) => {
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
   setCustomSkillDirs(
     root,
-    "['node_modules/dsh-skills/skills/engineering', 'node_modules/dsh-skills/skills/productivity']",
+    "['node_modules/@herm1t/dsh-skills/skills/engineering', 'node_modules/@herm1t/dsh-skills/skills/productivity']",
   );
 
   const result = runCheck(root);

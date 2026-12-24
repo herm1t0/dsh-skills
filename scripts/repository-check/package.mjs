@@ -11,6 +11,7 @@ export const PACKAGE_FILES = [
   "skills/productivity",
 ];
 
+export const PACKAGE_NAME = "@herm1t/dsh-skills";
 const VERSION_PATTERN = /^\d+\.\d+\.\d+$/;
 const ROOT_LIFECYCLE_SCRIPTS = [
   "preinstall",
@@ -50,7 +51,7 @@ export function readPackage(ctx) {
 }
 
 export function checkPackageManifest(ctx, pkg) {
-  ctx.check(pkg.name === "@herm1t/dsh-skills", `package.json: name must be "@herm1t/dsh-skills", got ${JSON.stringify(pkg.name)}`);
+  ctx.check(pkg.name === PACKAGE_NAME, `package.json: name must be "${PACKAGE_NAME}", got ${JSON.stringify(pkg.name)}`);
   ctx.check(
     typeof pkg.version === "string" && VERSION_PATTERN.test(pkg.version),
     `package.json: version must be three numeric components (MAJOR.MINOR.PATCH or YYYY.M.D), got ${JSON.stringify(pkg.version)}`,

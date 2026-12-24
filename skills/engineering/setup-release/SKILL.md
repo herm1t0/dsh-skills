@@ -6,15 +6,15 @@ disable-model-invocation: true
 
 # Setup Release
 
-Record the repository's Release runbook for its Versioned artifacts. This is a prompt-driven skill and adds no helper scripts. It works standalone: it does not require `/setup-matt-pocock-skills` to have run, and it creates the agent docs directory and instruction file when they are missing.
+Record the repository's Release runbook for its Versioned artifacts. This is a prompt-driven skill and adds no helper scripts. It does not require `/setup-matt-pocock-skills` to have run, but it requires the Versioning policy and pointer recorded by `/setup-versioning`.
 
-The skill records the release procedure only. It does not change Versions, manifests, tags, Releases, or release automation, and it does not prepare or publish a Release.
+The skill records the Release runbook only. It does not change Versions, manifests, tags, Releases, or release automation, and it does not prepare or publish a Release.
 
 ## Process
 
 ### 1. Require the Versioning policy
 
-Before exploring or writing anything, read `docs/agents/versioning.md` and the instruction file (`AGENTS.md`, otherwise `CLAUDE.md`, otherwise a missing `AGENTS.md`).
+Before exploring or writing anything, read `docs/agents/versioning.md` and the instruction file: `AGENTS.md`, otherwise `CLAUDE.md`, or nothing when neither exists.
 
 Stop without writing anything when:
 
@@ -28,28 +28,22 @@ On either stop path, tell the user to run `/setup-versioning` first. Do not crea
 Inspect the repository and summarise what you found. Do not assume:
 
 - **Versioned artifacts and their Version sources**: manifests, `VERSION` files, and build or publish configuration. The runbook covers the single Versioned artifact only.
-- **Release configuration**: release scripts, workflows, publish or deploy configuration, changelogs, and documented release processes.
+- **Release configuration**: release scripts, workflows, publish or deploy configuration, changelogs, and documented release steps.
 - **Existing tags and Releases**: the tag format and prefix, the newest Version, and any published Releases. Read them; do not create, move, or delete them.
 - **Current Release runbook**: `docs/agents/releasing.md`, if it exists, and the instruction file's top-level `## Releases` section.
 - **Release channel**: where Releases are published today, such as GitHub Releases from the repository remote, and which publish and verify commands the channel uses. Read the repository facts before recommending a channel.
 - **Agent-doc language**: the language of the target repository's existing agent docs. When there is no precedent, use the language of the current conversation.
 
-### 3. Stop when no release procedure can be established
-
-Stop without writing `docs/agents/releasing.md` or adding a `## Releases` pointer when the repository has no Versioned artifact, no target branch, no release channel, or no publish and verify commands for the channel. Also stop when the repository has several Versioned artifacts or no release-notes source can be chosen. Do not invent a channel, commands, or a procedure.
-
-Say why you stopped and tell the user what is missing. Do not create `docs/agents/releasing.md` or add a `## Releases` section on this path.
-
-### 4. Recommend and ask
+### 3. Recommend and ask
 
 An explicit user preference outranks these heuristics. Otherwise use the evidence from step 2:
 
-- When the repository remote is GitHub and existing tags or Releases show GitHub for publication, recommend **GitHub Releases** and seed the runbook's commands from the repository's facts.
+- When the repository remote is GitHub, or existing tags and Releases show GitHub for publication, recommend **GitHub Releases** and seed the runbook's commands from the repository's facts.
 - Otherwise ask the user to describe the release channel and its publish and verify commands, and record what they describe.
 
 Ask only about release decisions that repository facts and the current conversation do not settle. Settle these fields before drafting:
 
-- **Versioned artifact**: the single Versioned artifact the runbook releases, and its Version source from the Versioning policy. Stop if the repository has several Versioned artifacts; this runbook covers one.
+- **Versioned artifact**: the single Versioned artifact the runbook releases, and its Version source from the Versioning policy.
 - **Target branch**: the branch a Release starts from.
 - **Release channel**: GitHub Releases, or the user-described channel with its publish and verify commands.
 - **Manual trigger**: Releases are always started manually by the maintainer. Record that a merge, CI, schedule, or other automatic path never starts a Release.
@@ -57,6 +51,12 @@ Ask only about release decisions that repository facts and the current conversat
 - **Preflight, Version selection, Prepare, Publish, Verify, and Do not content**: the repository-specific commands and rules for each required section. Base each on repository facts or the user's description.
 
 Existing tags, Releases, and history are left unchanged. Do not infer a channel or commands from habit.
+
+### 4. Stop when no Release runbook can be established
+
+After the user answers, evaluate these stop conditions. Stop without writing `docs/agents/releasing.md` or adding a `## Releases` pointer when the repository still has no Versioned artifact, no target branch, no release channel, or no publish and verify commands for the channel. Also stop when the repository has several Versioned artifacts or no release-notes source can be chosen. Do not invent a channel, commands, or a release-notes source.
+
+Say why you stopped and tell the user what is missing. Do not create `docs/agents/releasing.md` or add a `## Releases` section on this path.
 
 ### 5. Draft and confirm
 
@@ -115,11 +115,7 @@ Write the prose inside each section in the target repository's language. Keep th
 
 #### Instruction-file block
 
-Pick the instruction file with the same precedence as `/setup-matt-pocock-skills`:
-
-- If `AGENTS.md` exists, edit it.
-- Else if `CLAUDE.md` exists, edit it rather than creating a competing file.
-- If neither exists, create `AGENTS.md`.
+Step 1 selected the instruction file: `AGENTS.md` when it exists, otherwise `CLAUDE.md`. Update that file in place; do not create a competing instruction file.
 
 Add the block as a top-level `## Releases` section outside any `## Agent skills` block. If a top-level `## Releases` section already exists, update it in place. Never nest the section under `## Agent skills`.
 
@@ -133,4 +129,4 @@ The block points to the runbook, requires reading it before preparing or publish
 
 ### 6. Write and report
 
-Create `docs/agents/` when it is missing, and write `docs/agents/releasing.md`. Update the chosen instruction file in place. Do not change Versions, manifests, tags, Releases, or release automation. Report which files changed and what stayed untouched.
+Write `docs/agents/releasing.md` and update the selected instruction file in place. Do not create a competing instruction file or change the Versioning policy pointer. Do not change Versions, manifests, tags, Releases, or release automation. Report which files changed and what stayed untouched.

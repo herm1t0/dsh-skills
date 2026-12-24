@@ -32,9 +32,8 @@ test("setup-release is user-invoked and records the runbook without touching rel
   );
   assert.match(skill, /prompt-driven/i);
   assert.match(skill, /adds no helper scripts/i);
-  assert.match(skill, /works standalone/i);
   assert.match(skill, /does not require `\/setup-matt-pocock-skills`/i);
-  assert.match(skill, /creates the agent docs directory and instruction file/i);
+  assert.match(skill, /requires the Versioning policy and pointer recorded by `\/setup-versioning`/i);
   assert.match(skill, /docs\/agents\/releasing\.md/);
 });
 
@@ -113,11 +112,11 @@ test("setup-release seeds GitHub Releases and accepts a described channel with p
 
   assert.match(
     skill,
-    /repository remote is GitHub[\s\S]{0,160}existing tags or Releases[\s\S]{0,160}recommend \*\*GitHub Releases\*\*/i,
+    /repository remote is GitHub[\s\S]{0,160}recommend \*\*GitHub Releases\*\*/i,
   );
   assert.match(skill, /user-described channel/i);
   assert.match(skill, /publish and verify commands/i);
-  assert.match(skill, /Do not invent a channel, commands, or a procedure/i);
+  assert.match(skill, /Do not invent a channel, commands, or a release-notes source/i);
 });
 
 test("setup-release explores repository facts before asking only unresolved questions", () => {
@@ -140,9 +139,15 @@ test("setup-release explores repository facts before asking only unresolved ques
   assert.match(skill, /Write only after they confirm/i);
 });
 
-test("setup-release stops without writing when no release procedure can be established", () => {
+test("setup-release stops without writing when no Release runbook can be established", () => {
   const skill = readSkill("setup-release");
 
+  const ask = skill.indexOf("### 3. Recommend and ask");
+  const stop = skill.indexOf("### 4. Stop when no Release runbook can be established");
+  assert.ok(
+    ask !== -1 && stop > ask,
+    "the stop gate must run after the user is asked about unresolved decisions",
+  );
   assert.match(
     skill,
     /Stop without writing `docs\/agents\/releasing\.md` or adding a `## Releases` pointer/i,
@@ -152,7 +157,7 @@ test("setup-release stops without writing when no release procedure can be estab
     skill,
     /Also stop when the repository has several Versioned artifacts or no release-notes source can be chosen/i,
   );
-  assert.match(skill, /Do not invent a channel, commands, or a procedure/i);
+  assert.match(skill, /Do not invent a channel, commands, or a release-notes source/i);
   assert.match(skill, /Do not create `docs\/agents\/releasing\.md` or add a `## Releases` section on this path/i);
 });
 
@@ -181,9 +186,8 @@ test("setup-release adds a top-level Releases pointer outside any Agent skills b
   const skill = readSkill("setup-release");
 
   assert.match(skill, /top-level `## Releases` section outside any `## Agent skills` block/i);
-  assert.match(skill, /If `AGENTS\.md` exists, edit it/i);
-  assert.match(skill, /Else if `CLAUDE\.md` exists, edit it/i);
-  assert.match(skill, /If neither exists, create `AGENTS\.md`/i);
+  assert.match(skill, /`AGENTS\.md` when it exists, otherwise `CLAUDE\.md`/i);
+  assert.match(skill, /Update that file in place; do not create a competing instruction file/i);
   assert.match(skill, /Never nest the section under `## Agent skills`/i);
   assert.match(skill, /The repository's Release runbook is in `docs\/agents\/releasing\.md`/);
   assert.match(skill, /Read that runbook before preparing or publishing a Release/i);

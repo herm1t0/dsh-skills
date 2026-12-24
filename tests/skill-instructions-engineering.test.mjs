@@ -201,7 +201,6 @@ test("setup-versioning is user-invoked and records the policy without touching r
   assert.match(skill, /prompt-driven/i);
   assert.match(skill, /adds no helper scripts/i);
   assert.match(skill, /does not change Versions, manifests, tags, or release automation/i);
-  assert.match(skill, /works standalone/i);
   assert.match(skill, /does not require `\/setup-matt-pocock-skills`/i);
   assert.match(skill, /creates? the agent docs directory and instruction file/i);
   assert.match(skill, /docs\/agents\/versioning\.md/);

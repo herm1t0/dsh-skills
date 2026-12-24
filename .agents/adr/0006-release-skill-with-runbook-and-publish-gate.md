@@ -19,7 +19,7 @@ Control is the point of the split. `/release` prepares and checks locally, stops
 
 ## Consequences
 
-- Two fork-local user-invoked skills ship in the `engineering` bucket: `/setup-release` and `/release`. The bundle grows from 29 to 31 skills, with 19 user-invoked and 12 model-invoked. The top-level README, bucket catalogs, `ask-matt`, and tests must list them.
+- Two fork-local user-invoked skills ship in the `engineering` bucket: `/setup-release` and `/release`. The bundle grows from 29 to 31 skills, with 19 user-invoked and 12 model-invoked. The top-level README, bucket catalogs, `ask-matt`, and tests must list them. Delivery is staged: `/setup-release` and its contract land first at 30 promoted skills with 18 user-invoked and 12 model-invoked, and `/release` follows at the final 31 promoted and 19 user-invoked skills.
 - `setup-versioning` is no longer standalone: `/setup-release` and `/release` hard-depend on its policy. It remains optional for repositories that do not release. `AGENTS.md` and `ask-matt` must record the dependency; ADR 0001's rule that hard dependencies carry an explicit setup pointer still applies.
 - `/setup-release` writes `docs/agents/releasing.md` and a top-level `## Releases` pointer. A rerun shows a diff and preserves manual edits. The repository's existing hand-written runbook must be brought to the structured template before `/release` can execute it.
 - `/release` requires `docs/agents/versioning.md` with a complete Default and a top-level `## Versioning` pointer, plus the runbook and the `## Releases` pointer. Missing setup sends the human to the responsible setup skill.

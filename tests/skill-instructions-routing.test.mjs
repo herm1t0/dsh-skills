@@ -135,7 +135,7 @@ test("setup-release hard-depends on setup-versioning and setup-matt points only 
   const precondition = router.slice(router.indexOf("## Precondition"));
   assert.match(precondition, /`\/setup-versioning`/);
   assert.match(precondition, /optional/i);
-  assert.match(precondition, /works standalone/i);
+  assert.match(precondition, /needs no other setup/i);
   assert.doesNotMatch(
     precondition,
     /no other skill depends on it/i,

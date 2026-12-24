@@ -67,7 +67,7 @@ Not feature work, just upkeep.
 
 Standalone and on demand, outside the main flow.
 
-- **`/setup-release`** records the repository's Release runbook in `docs/agents/releasing.md` and adds a top-level `## Releases` pointer to the instruction file. It requires the Versioning policy recorded by `/setup-versioning` and stops to point you there when that setup is missing. Run it when the repository's release procedure should be written down; it does not prepare or publish a Release.
+- **`/setup-release`** records the repository's Release runbook in `docs/agents/releasing.md` and adds a top-level `## Releases` pointer to the instruction file. It requires the Versioning policy recorded by `/setup-versioning` and stops to point you there when that setup is missing. Run it when the repository's Release runbook should be written down; it does not prepare or publish a Release.
 
 ## Vocabulary underneath
 
@@ -106,4 +106,4 @@ Off the main flow entirely.
 
 **`/setup-matt-pocock-skills`**: run before your first engineering flow to configure the issue tracker, triage labels, and doc layout the other skills assume. Custom issue trackers also work.
 
-**`/setup-versioning`** (optional for repositories that do not release): run when the repository needs an explicit Versioning policy. It records a repository Default plus per-artifact Exceptions for the scheme, Version source, tag format, Pre-release convention, and starting Version in `docs/agents/versioning.md` and points the instruction file at it. It works standalone, but `/setup-release` hard-depends on that policy and pointer and stops to point you at `/setup-versioning` when either is missing.
+**`/setup-versioning`** (optional for repositories that do not release): run when the repository needs an explicit Versioning policy. It records a repository Default plus per-artifact Exceptions for the scheme, Version source, tag format, Pre-release convention, and starting Version in `docs/agents/versioning.md` and points the instruction file at it. It needs no other setup to run, but `/setup-release` hard-depends on that policy and pointer and stops to point you at `/setup-versioning` when either is missing.

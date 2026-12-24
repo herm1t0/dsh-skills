@@ -8,7 +8,7 @@ disable-model-invocation: true
 
 Record the repository's Versioning policy for its Versioned artifacts. This is a prompt-driven skill and adds no helper scripts. Explore the repository, present what you found, recommend a Versioning scheme with a reason, ask only about decisions the repository cannot settle, show the complete draft, and write only after the user confirms.
 
-The skill records the policy only. It does not change Versions, manifests, tags, or release automation, and it does not create a Version source. It works standalone: it does not require `/setup-matt-pocock-skills` to have run, and it creates the agent docs directory and instruction file when they are missing.
+The skill records the policy only. It does not change Versions, manifests, tags, or release automation, and it does not create a Version source. It does not require `/setup-matt-pocock-skills` to have run, and it creates the agent docs directory and instruction file when they are missing.
 
 ## Process
 

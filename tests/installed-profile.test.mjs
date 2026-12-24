@@ -272,5 +272,5 @@ test("packed local checkout installs and exposes the 31-skill catalog in an isol
     modelInvocable: false,
     userInvocable: true,
   });
-  assert.equal(result.release.hasReleaseHeading, true);
+  assert.equal(result.release.hasReleaseInvariants, true);
 });

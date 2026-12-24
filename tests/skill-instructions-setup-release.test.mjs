@@ -2,17 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { REQUIRED_RUNBOOK_SECTIONS } from "./helpers/release.mjs";
 import { readFrontmatter, readSkill, readSkillRaw, repoRoot } from "./helpers/skills.mjs";
-
-const REQUIRED_RUNBOOK_SECTIONS = [
-  "## Release plan",
-  "## Preflight",
-  "## Version selection",
-  "## Prepare",
-  "## Publish",
-  "## Verify",
-  "## Do not",
-];
 
 test("setup-release is user-invoked and records the runbook without touching release state", () => {
   const raw = readSkillRaw("setup-release");

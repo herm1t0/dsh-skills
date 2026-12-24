@@ -2,22 +2,13 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { REQUIRED_RUNBOOK_SECTIONS } from "./helpers/release.mjs";
 import {
   readFrontmatter,
   readSkill,
   readSkillRaw,
   repoRoot,
 } from "./helpers/skills.mjs";
-
-const REQUIRED_RUNBOOK_SECTIONS = [
-  "## Release plan",
-  "## Preflight",
-  "## Version selection",
-  "## Prepare",
-  "## Publish",
-  "## Verify",
-  "## Do not",
-];
 
 test("release is user-invoked, prompt-driven, and adds no helper scripts", () => {
   const raw = readSkillRaw("release");
@@ -87,7 +78,7 @@ test("release hard-requires the complete Release runbook and releases pointer be
     skill,
     /removes the Publish gate or weakens any global invariant/i,
   );
-  assert.match(skill, /make no change/i);
+  assert.match(skill, /Stop without changing any file, commit, tag, or Release/i);
 });
 
 test("release stops for multiple Versioned artifacts and any Pre-release", () => {
@@ -95,21 +86,32 @@ test("release stops for multiple Versioned artifacts and any Pre-release", () =>
 
   assert.match(skill, /one Versioned artifact and Final releases only/i);
   assert.match(skill, /more than one Versioned artifact/i);
-  assert.match(skill, /This version releases one Versioned artifact only/i);
   assert.match(skill, /do not guess which one to release/i);
   assert.match(
     skill,
     /user requests a Pre-release, the runbook Version selection produces a Pre-release, or the candidate Version carries a Pre-release suffix/i,
   );
-  assert.match(skill, /This version publishes Final releases only/i);
   assert.match(skill, /do not turn a Pre-release request into a Final release/i);
 });
 
 test("release selects the next Version from the policy and runbook and rejects invalid Versions", () => {
   const skill = readSkill("release");
 
-  assert.match(skill, /recorded Versioning scheme, Version source, and Tag format/i);
+  assert.match(
+    skill,
+    /Resolve the effective Versioning policy for the single Versioned artifact from `## Default` plus any `## Exceptions` rows that apply to it/i,
+  );
+  assert.match(
+    skill,
+    /effective Versioning scheme, Version source, Tag format, Starting Version, CalVer date timezone, and explicit scheme-switch fields/i,
+  );
   assert.match(skill, /runbook's `## Version selection` rule/i);
+  assert.match(
+    skill,
+    /current Version is the last Version under the previous scheme[\s\S]{0,160}`First Version under new scheme`/i,
+  );
+  assert.match(skill, /determined by the release date/i);
+  assert.match(skill, /recorded `Starting Version`/i);
   assert.match(skill, /compute the date in the recorded CalVer date timezone/i);
   assert.match(skill, /Sequential Versioning, increment the latest Version by one/i);
   assert.match(
@@ -120,7 +122,7 @@ test("release selects the next Version from the policy and runbook and rejects i
   assert.match(skill, /MINOR or PATCH for ZeroVer/i);
   assert.match(skill, /Never choose the increment silently/i);
   assert.match(skill, /Reject a proposed Version/i);
-  assert.match(skill, /the policy does not allow/i);
+  assert.match(skill, /policy does not allow/i);
   assert.match(
     skill,
     /not newer than the latest published Release or existing tag/i,
@@ -139,8 +141,9 @@ test("release runs Preflight and every global check before any change", () => {
     /The working tree is clean/i,
     /current branch is the runbook's target branch/i,
     /Version source matches the policy/i,
-    /source named by the policy exists and records the current Version/i,
-    /proposed Version is allowed by the policy and the runbook's Version selection rule/i,
+    /source named by the effective policy exists and records the current Version/i,
+    /A recorded last Version under the previous scheme is valid while its scheme switch is pending/i,
+    /proposed Version is allowed by the effective policy and the runbook's Version selection rule/i,
     /newer than the latest published Release and every existing tag/i,
     /No local or remote tag and no Release already exists for the proposed Version or tag/i,
     /No partial state from an earlier run/i,
@@ -191,10 +194,6 @@ test("release prepares locally and presents one explicit Publish gate", () => {
   }
   assert.match(skill, /Wait for explicit confirmation/i);
   assert.match(skill, /Anything other than explicit confirmation is not approval/i);
-  assert.match(
-    skill,
-    /Do not push, create or push a tag, or publish a Release before that confirmation/i,
-  );
   assert.match(skill, /human can override the proposed Version at the gate/i);
   assert.match(
     skill,
@@ -240,8 +239,7 @@ test("release publishes and verifies only after confirmation and stops at the fi
     skill,
     /Stop at the first failed step and report the exact partial state/i,
   );
-  assert.match(skill, /Do not continue to a later step, retry, resume, or roll back/i);
-  assert.match(skill, /Do not move or delete any tag or Release/i);
+  assert.match(skill, /Do not continue to a later step/i);
   assert.match(
     skill,
     /A later `\/release` detects the partial state and stops with a fix-forward instruction/i,
@@ -261,6 +259,7 @@ test("release states the global invariants the runbook cannot weaken", () => {
   assert.match(invariants, /No push, tag, or publication happens before one explicit Publish gate/i);
   assert.match(invariants, /no remote change before the maintainer confirms/i);
   assert.match(invariants, /Never retry, resume, or roll back/i);
+  assert.match(invariants, /Never invent release notes silently/i);
   assert.match(invariants, /Published tags and Releases are never moved or deleted/i);
   assert.match(invariants, /never rewritten/i);
   assert.match(

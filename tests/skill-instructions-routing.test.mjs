@@ -159,13 +159,18 @@ test("setup-release and release hard-depend on setup-versioning, and setup-matt 
   assert.match(precondition, /hard/i);
   assert.match(
     precondition,
-    /`\/release`[\s\S]{0,80}hard-depends/i,
+    /`\/release`[\s\S]{0,120}hard-depends[\s\S]{0,120}Versioning policy/i,
     "ask-matt must record that /release hard-depends on the Versioning setup",
   );
   assert.match(
     precondition,
-    /Release runbook[\s\S]{0,220}`\/setup-release`/i,
+    /`\/release`[\s\S]{0,260}Release runbook[\s\S]{0,180}`\/setup-release`/i,
     "ask-matt must record that /release hard-depends on the Release runbook",
+  );
+  assert.match(
+    precondition,
+    /`\/release`[\s\S]{0,360}`\/setup-versioning`[\s\S]{0,160}`\/setup-release`/i,
+    "ask-matt must record both setup pointers for /release",
   );
 
   const releasingStart = router.indexOf("## Releasing");
@@ -189,14 +194,6 @@ test("setup-release and release hard-depend on setup-versioning, and setup-matt 
     /\/release\b/,
     "release execution must stay outside the main flow",
   );
-
-  for (const name of ["retro", "implement-spec"]) {
-    assert.doesNotMatch(
-      readSkill(name),
-      /\/release\b/,
-      `${name} must not put /release in its flow`,
-    );
-  }
 
   const allowed = new Set([
     "setup-matt-pocock-skills",

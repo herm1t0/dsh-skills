@@ -116,7 +116,7 @@ try {
           name: release.name,
           provider: release.provider,
           invocation: release.invocation,
-          hasReleaseHeading: release.content.includes("# Release"),
+          hasReleaseInvariants: release.content.includes("## Global invariants"),
         },
   };
   process.stdout.write(`__DSH_SKILLS_PROBE__${JSON.stringify(result)}\n`);

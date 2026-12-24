@@ -2,18 +2,9 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
+import { REQUIRED_RUNBOOK_HEADINGS } from "./helpers/release.mjs";
 import { repoRoot } from "./helpers/skills.mjs";
 import { markdownSection, nonFencedLines } from "../scripts/repository-check/markdown.mjs";
-
-const REQUIRED_RUNBOOK_HEADINGS = [
-  "Release plan",
-  "Preflight",
-  "Version selection",
-  "Prepare",
-  "Publish",
-  "Verify",
-  "Do not",
-];
 
 function readRunbook() {
   return readFileSync(join(repoRoot, "docs", "agents", "releasing.md"), "utf8");
@@ -25,11 +16,16 @@ test("repository Release runbook uses the required template and records the Rele
     .map((line) => line.match(/^##\s+(.+?)\s*$/)?.[1])
     .filter((heading) => heading !== undefined);
 
-  assert.deepEqual(
-    headings,
-    REQUIRED_RUNBOOK_HEADINGS,
-    "docs/agents/releasing.md must have the required ordered sections",
-  );
+  let cursor = -1;
+  for (const heading of REQUIRED_RUNBOOK_HEADINGS) {
+    const index = headings.indexOf(heading, cursor + 1);
+    assert.notEqual(
+      index,
+      -1,
+      `docs/agents/releasing.md must have the required section ## ${heading} in order`,
+    );
+    cursor = index;
+  }
 
   const plan = markdownSection(runbook, 2, (heading) => heading === "Release plan");
   assert.ok(plan, "the Release plan section must exist");

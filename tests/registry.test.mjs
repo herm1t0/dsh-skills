@@ -109,5 +109,5 @@ test("deterministic registry probe reports the 31-skill promoted catalog", async
   assert.equal(release.provider, "dsh-skills");
   assert.equal(release.invocation.modelInvocable, false);
   assert.equal(release.invocation.userInvocable, true);
-  assert.match(release.content, /# Release/);
+  assert.match(release.content, /## Global invariants/);
 });

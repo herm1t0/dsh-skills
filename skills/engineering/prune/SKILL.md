@@ -14,7 +14,7 @@ With no arguments, audit the whole repository. The optional selectors are `adr`,
 
 Keep no state between runs: audit the current repository every time. Do not narrow the audit to a commit range. Dead code is out of scope. Missing GLOSSARY or ADR files are skipped, not findings.
 
-Use the lowercase `skill` tool to load `domain-modeling` for the GLOSSARY and ADR formats, the ADR threshold, and the ADR replacement rules; do not copy those rules here. Treat it as the source of standards, not as a new interview. The approval gate below still governs every write. Read `docs/agents/domain.md` when it exists for the project's GLOSSARY and ADR layout; otherwise use conventional locations.
+Use the lowercase `skill` tool to load `domain-modeling` for the GLOSSARY and ADR formats, the ADR threshold, and the ADR replacement rules. Treat it as the source of standards, not as a new interview. The approval gate below still governs every write. Read `docs/agents/domain.md` when it exists for the project's GLOSSARY and ADR layout; otherwise use conventional locations.
 
 ## 1. Collect findings
 
@@ -22,11 +22,11 @@ Read only. Do not edit files in this step. Read the artifacts in scope together 
 
 ### GLOSSARY
 
-Report dead terms, duplicate or overlapping terms, definitions that disagree with the code, and definitions that carry implementation detail. A merge names the canonical term and records the avoided names.
+Report dead terms, duplicate or overlapping terms, definitions that disagree with the code, and definitions that carry implementation detail.
 
 ### ADRs
 
-Report contradictions, partial replacements, stale facts, and ADRs that fail the domain-modeling threshold. Keep a surviving decision only if it still passes that threshold, rewrite the old record to that decision, and add a new ADR for the replacement with the retired approach in `Considered Options`. When no decision survives, delete the old ADR. Do not leave a partly superseded banner as an end state.
+Report contradictions, partial replacements, stale facts, and ADRs that fail the domain-modeling threshold. Apply the prune-only split to a partly replaced ADR: keep a surviving decision only if it still passes the ADR threshold, rewrite the old record to that decision, and use the domain-modeling replacement rules for the changed decision. Do not leave a partly superseded banner as an end state.
 
 ### Tests
 

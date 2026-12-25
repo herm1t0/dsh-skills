@@ -64,4 +64,4 @@ Treat closing as its own phase at the boundary: continue when this session holds
 
 `/prune` audits accumulated GLOSSARY, ADR, test, and documentation drift after grilling, implementation, or documentation edits. It is its own phase, started by the human on demand, not a step inside `/implement`, `/code-review`, or `/retro`. It stops after the read-only report until the human approves items.
 
-At the boundary, continue when the report needs the session that produced the artifacts; start a new session when the repository artifacts and their code are enough to audit afresh. The router points at `/prune` without reading its hidden body.
+At the boundary, continue when the report needs the session that produced the artifacts; start a new session when the repository artifacts and their code are enough to audit afresh.

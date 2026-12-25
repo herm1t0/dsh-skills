@@ -40,21 +40,32 @@ test("prune delegates domain rules and audits GLOSSARY and ADR drift", () => {
   assert.match(skill, /docs\/agents\/domain\.md/);
   assert.match(skill, /Missing GLOSSARY or ADR files are skipped, not findings/i);
   assert.match(skill, /load `domain-modeling`/i);
-  assert.match(skill, /do not copy those rules here/i);
+  assert.match(skill, /formats, the ADR threshold, and the ADR replacement rules/i);
   assert.match(skill, /dead terms/i);
   assert.match(skill, /duplicate or overlapping terms/i);
   assert.match(skill, /definitions that disagree with the code/i);
   assert.match(skill, /definitions that carry implementation detail/i);
-  assert.match(skill, /merge names the canonical term and records the avoided names/i);
   assert.match(skill, /contradictions/i);
   assert.match(skill, /partial replacements?/i);
   assert.match(skill, /stale facts/i);
   assert.match(skill, /fail the domain-modeling threshold/i);
+  assert.match(skill, /prune-only split/i);
   assert.match(skill, /surviving decision/i);
-  assert.match(skill, /new ADR for the replacement/i);
-  assert.match(skill, /retired approach in `Considered Options`/i);
-  assert.match(skill, /delete the old ADR/i);
-  assert.match(skill, /partly superseded banner as an end state/i);
+  assert.match(skill, /domain-modeling replacement rules/i);
+  assert.match(skill, /Do not leave a partly superseded banner as an end state/i);
+
+  for (const copiedRule of [
+    /avoided names/i,
+    /retired approach in `Considered Options`/i,
+    /new ADR for the replacement/i,
+    /delete the old ADR/i,
+  ]) {
+    assert.doesNotMatch(
+      skill,
+      copiedRule,
+      "prune must delegate GLOSSARY and ADR rules to domain-modeling instead of restating them",
+    );
+  }
 });
 
 test("prune bounds test removal and documentation findings", () => {

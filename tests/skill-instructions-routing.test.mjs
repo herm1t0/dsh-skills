@@ -334,5 +334,4 @@ test("the router maps prune as human-invoked upkeep and phase guidance keeps it 
   assert.match(boundaries, /## Pruning is an explicit upkeep phase/i);
   assert.match(boundaries, /`\/prune`[\s\S]{0,300}own phase/i);
   assert.match(boundaries, /read-only report[\s\S]{0,120}approv/i);
-  assert.match(boundaries, /hidden body/i);
 });

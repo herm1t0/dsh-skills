@@ -18,7 +18,7 @@ async function writeDecoySkill(directory, name) {
   );
 }
 
-test("deterministic registry probe reports the 31-skill promoted catalog", async (t) => {
+test("deterministic registry probe reports the 32-skill promoted catalog", async (t) => {
   const dsh = findDshInstall();
   const [{ Context }, skillModule, filesystemModule] = await Promise.all([
     dsh.importPackage("@deepseek-ai/cordis"),

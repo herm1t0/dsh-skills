@@ -306,3 +306,33 @@ test("code-review bounds reviewer delegation and requires verification before ac
   assert.match(review, /one review pass is the unit of work/i);
   assert.match(review, /do not rerun the review until it comes back clean/i);
 });
+
+test("the router maps prune as human-invoked upkeep and phase guidance keeps it separate", () => {
+  const router = readSkill("ask-matt");
+  const boundaries = readFileSync(
+    join(repoRoot, "skills", "engineering", "ask-matt", "PHASE-BOUNDARIES.md"),
+    "utf8",
+  );
+  const healthStart = router.indexOf("## Codebase health");
+  const releasingStart = router.indexOf("## Releasing");
+  assert.ok(
+    healthStart !== -1 && releasingStart > healthStart,
+    "ask-matt must keep a Codebase health section before Releasing",
+  );
+  const health = router.slice(healthStart, releasingStart);
+
+  assert.match(health, /`\/prune`/);
+  assert.match(health, /GLOSSARY, ADR, test, and documentation drift/i);
+  assert.match(health, /applies only the items you approve/i);
+  assert.match(health, /after grilling, implementation, or documentation edits/i);
+  assert.doesNotMatch(
+    health,
+    /skill` tool[\s\S]{0,100}prune|load `prune`|read `prune`/i,
+    "the router must point at the human command without loading the hidden skill body",
+  );
+
+  assert.match(boundaries, /## Pruning is an explicit upkeep phase/i);
+  assert.match(boundaries, /`\/prune`[\s\S]{0,300}own phase/i);
+  assert.match(boundaries, /read-only report[\s\S]{0,120}approv/i);
+  assert.match(boundaries, /hidden body/i);
+});

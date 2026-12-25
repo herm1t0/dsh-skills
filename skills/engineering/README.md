@@ -10,6 +10,7 @@ Reachable only when you type them (`disable-model-invocation: true`).
 - **[grill-with-docs](./grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
 - **[triage](./triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+- **[prune](./prune/SKILL.md)**: Audit GLOSSARY, ADRs, tests, and documentation for stale, duplicated, or contradictory content, report findings, and apply only the items you approve.
 - **[setup-matt-pocock-skills](./setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo before using the other engineering skills.
 - **[setup-versioning](./setup-versioning/SKILL.md)**: Configure this repo's Versioning policy (a Default plus per-artifact Exceptions covering scheme, Version source, tag format, Pre-release convention, and starting Version). Optional setup step; needs no other setup to run.
 - **[setup-release](./setup-release/SKILL.md)**: Configure this repo's Release runbook in `docs/agents/releasing.md` (Release plan, Preflight, Version selection, Prepare, Publish, Verify, and Do not) with a `## Releases` pointer. Requires the Versioning policy.

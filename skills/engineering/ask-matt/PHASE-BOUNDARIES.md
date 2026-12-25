@@ -59,3 +59,9 @@ The questions are not objective: each has taste in it, and the same boundary can
 `/implement` ends at verified, reviewed commits on the current branch; closing is not part of it. Closing is a separate phase after implementation and final review. The user triggers the model-invoked `close-issue` skill with a request or `/close-issue #N`; in the direct-landing path with no draft PR, `/implement-spec` calls it at its finale. The procedure lands the verified work as the tracker instructions allow before it ticks criteria, posts the closing comment, or closes anything.
 
 Treat closing as its own phase at the boundary: continue when this session holds the verification evidence you would otherwise repeat, or start a new session when the issue, its acceptance criteria, and the commits are enough to verify it afresh. When implementation is done and the user has not asked to close, stop there.
+
+## Pruning is an explicit upkeep phase
+
+`/prune` audits accumulated GLOSSARY, ADR, test, and documentation drift after grilling, implementation, or documentation edits. It is its own phase, started by the human on demand, not a step inside `/implement`, `/code-review`, or `/retro`. It stops after the read-only report until the human approves items.
+
+At the boundary, continue when the report needs the session that produced the artifacts; start a new session when the repository artifacts and their code are enough to audit afresh. The router points at `/prune` without reading its hidden body.

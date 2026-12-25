@@ -6,7 +6,7 @@ This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mat
 
 ### Fork-local skills
 
-A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships four fork-local skills: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record, [setup-versioning](./skills/engineering/setup-versioning/SKILL.md), which records the repository's Versioning policy and instruction-file pointer, [setup-release](./skills/engineering/setup-release/SKILL.md), which records the repository's Release runbook and a `## Releases` pointer, and [release](./skills/engineering/release/SKILL.md), which prepares and publishes a Release through that runbook at one explicit Publish gate.
+A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships five fork-local skills: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record, [setup-versioning](./skills/engineering/setup-versioning/SKILL.md), which records the repository's Versioning policy and instruction-file pointer, [setup-release](./skills/engineering/setup-release/SKILL.md), which records the repository's Release runbook and a `## Releases` pointer, [release](./skills/engineering/release/SKILL.md), which prepares and publishes a Release through that runbook at one explicit Publish gate, and [prune](./skills/engineering/prune/SKILL.md), which audits accumulated GLOSSARY, ADR, test, and documentation drift and applies only approved findings.
 
 The remaining promoted skills originate upstream. Matt Pocock holds copyright in the original skills, and herm1t holds copyright in the fork-local skills. Both categories are licensed under the [MIT license](./LICENSE); see [PR credits](./skills/engineering/pr/CREDITS.md) for upstream attribution.
 
@@ -71,11 +71,11 @@ Every skill is user-invocable with `/name`. User-invoked skills are reachable on
 
 ## What ships
 
-The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 31 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
+The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 32 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
 
-The 31 skills split into 19 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
+The 32 skills split into 20 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
 
-The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 31-skill catalog.
+The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 32-skill catalog.
 
 ## User-invoked
 
@@ -85,6 +85,7 @@ Reachable only when you type them as `/name` (`disable-model-invocation: true` i
 - **[grill-with-docs](./skills/engineering/grill-with-docs/SKILL.md)**: Grilling session that also builds your project's domain model, sharpening terminology and updating `GLOSSARY.md` and ADRs inline.
 - **[triage](./skills/engineering/triage/SKILL.md)**: Move issues through a state machine of triage roles.
 - **[improve-codebase-architecture](./skills/engineering/improve-codebase-architecture/SKILL.md)**: Scan a codebase for deepening opportunities, present them as a visual HTML report, then grill through whichever one you pick.
+- **[prune](./skills/engineering/prune/SKILL.md)**: Audit GLOSSARY, ADRs, tests, and documentation for stale, duplicated, or contradictory content, report findings, and apply only the items you approve.
 - **[setup-matt-pocock-skills](./skills/engineering/setup-matt-pocock-skills/SKILL.md)**: Configure this repo for the engineering skills (issue tracker, triage labels, domain doc layout). Run once per repo before using the other engineering skills.
 - **[setup-versioning](./skills/engineering/setup-versioning/SKILL.md)**: Configure this repo's Versioning policy (a Default plus per-artifact Exceptions covering scheme, Version source, tag format, Pre-release convention, and starting Version). Optional setup step; needs no other setup to run.
 - **[setup-release](./skills/engineering/setup-release/SKILL.md)**: Configure this repo's Release runbook in `docs/agents/releasing.md` (Release plan, Preflight, Version selection, Prepare, Publish, Verify, and Do not) with a `## Releases` pointer. Requires the Versioning policy.

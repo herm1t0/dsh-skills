@@ -213,8 +213,8 @@ export function checkSkills(ctx) {
 
   const promoted = skills.filter((skill) => skill.bucket in PROMOTED_BUCKETS);
   const sourceOnly = skills.filter((skill) => !(skill.bucket in PROMOTED_BUCKETS));
-  if (promoted.length !== 31) {
-    ctx.fail(`skills/: expected exactly 31 promoted skills in the shipped set, found ${promoted.length}`);
+  if (promoted.length !== 32) {
+    ctx.fail(`skills/: expected exactly 32 promoted skills in the shipped set, found ${promoted.length}`);
   }
   if (sourceOnly.length !== 11) {
     ctx.fail(`skills/: expected exactly 11 source-only skills, found ${sourceOnly.length}`);
@@ -251,8 +251,8 @@ export function checkSkills(ctx) {
   if (modelVisible.length !== 12) {
     ctx.fail(`skills/: expected exactly 12 model-invocable promoted skills, found ${modelVisible.length}`);
   }
-  if (userOnly.length !== 19) {
-    ctx.fail(`skills/: expected exactly 19 user-invoked promoted skills, found ${userOnly.length}`);
+  if (userOnly.length !== 20) {
+    ctx.fail(`skills/: expected exactly 20 user-invoked promoted skills, found ${userOnly.length}`);
   }
   return skills;
 }

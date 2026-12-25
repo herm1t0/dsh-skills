@@ -1,8 +1,10 @@
 {
   "name": "@herm1t/dsh-skills",
   "version": "2026.12.25",
-  "private": true,
   "description": "Matt Pocock's original agent skills and fork-local skills as a native DeepSeek Harness bundle",
+  "publishConfig": {
+    "access": "public"
+  },
   "repository": {
     "type": "git",
     "url": "https://github.com/herm1t0/dsh-skills"

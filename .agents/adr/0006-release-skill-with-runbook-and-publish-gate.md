@@ -25,4 +25,4 @@ Control is the point of the split. `/release` prepares and checks locally, stops
 - `/release` requires `docs/agents/versioning.md` with a complete Default and a top-level `## Versioning` pointer, plus the runbook and the `## Releases` pointer. Missing setup sends the human to the responsible setup skill.
 - `/release` is standalone and on demand, not a step after every implementation. `ask-matt` adds a Releasing section. `/setup-versioning` may point to `/setup-release` as an optional next step for repositories that release artifacts.
 - Release notes, Version selection, and the release channel remain repository decisions recorded in the runbook, so changing them means editing the runbook, not the skill.
-- ADR 0005 still fixes this repository's release channel as GitHub Releases and rejects npm publication and GitHub Actions.
+- ADR 0007 supersedes the release-channel decision: this repository publishes Releases through npm and GitHub Releases, while GitHub Actions remain rejected.

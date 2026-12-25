@@ -48,7 +48,10 @@ The identifier a **Versioned artifact** receives under its **Versioning scheme**
 The place where a **Versioned artifact**'s **Version** is recorded, such as a manifest field, a version file, or a tag.
 
 **Release**:
-A publication of a **Versioned artifact** at a particular **Version**.
+A publication of a **Versioned artifact** at a particular **Version** through its recorded **Release channels**.
+
+**Release channel**:
+A destination where a **Release** is published, such as the npm registry or GitHub Releases. One **Release** publishes the same **Version** through every recorded **Release channel**.
 
 **Release plan**:
 The repository's record of how a **Versioned artifact** becomes a **Release**: the artifact and its **Version source**, target branch, release channel, manual trigger, and release-notes source.
@@ -56,6 +59,9 @@ The repository's record of how a **Versioned artifact** becomes a **Release**: t
 **Release runbook**:
 The repository-specific procedure for executing a **Release**, from its preflight checks through publication and verification. It implements the repository's **Release plan**.
 _Avoid_: release procedure, release process
+
+**Native update**:
+DSH's built-in replacement of a registry-installed bundle with a newer published **Version**, offered from the Plugins page. A **Native update** requires the bundle to be installed from a registry by package name.
 
 **Publish gate**:
 The explicit human decision that authorizes a prepared **Release** to publish.
@@ -108,7 +114,9 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - A **Version source** records the current **Version** of a **Versioned artifact**
 - A **Release plan** records how a **Version** becomes a **Release**
 - A **Release runbook** implements a repository's **Release plan**
+- A **Release** uses one or more **Release channels**
 - A **Release** passes through a **Publish gate** before publication
+- A **Native update** replaces a registry-installed bundle with a newer **Version**
 - **SemVer** and **ZeroVer** share a syntax, while **ZeroVer** keeps the major version at 0
 - A **Release** publishes one **Version** of a **Versioned artifact**
 - A **Pre-release** precedes its **Final release**

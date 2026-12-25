@@ -66,7 +66,7 @@ The repository's Versioning policy is in `docs/agents/versioning.md`. Read that 
 
 ## Releases
 
-Releases are created manually by the maintainer through GitHub Releases only. The maintainer starts `/release` to prepare and publish a Release through the [release runbook](./docs/agents/releasing.md), stopping at its Publish gate. Read that runbook before preparing or publishing a Release. The tag and root manifest carry the same Version, the tag format is `v<version>`, and no Release is published through npm or by GitHub Actions.
+Releases are created manually by the maintainer through the npm registry and GitHub Releases. The maintainer starts `/release` to prepare and publish a Release through the [release runbook](./docs/agents/releasing.md), stopping at its Publish gate. Read that runbook before preparing or publishing a Release. The tag, root manifest, and published npm package carry the same Version, the tag format is `v<version>`, and no Release is published by GitHub Actions.
 
 ## Agent skills
 

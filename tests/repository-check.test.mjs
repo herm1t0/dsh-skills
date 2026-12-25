@@ -265,6 +265,30 @@ test("repository contract check rejects a Version that is not three numeric comp
   }
 });
 
+test("repository contract check rejects a private package manifest", (t) => {
+  const result = runMutatedCheck(t, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    pkg.private = true;
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  assert.equal(result.status, 1, `the check must reject a private package:\n${outputOf(result)}`);
+  assert.match(result.stderr, /package\.json/);
+  assert.match(result.stderr, /private|publishable/i);
+});
+
+test("repository contract check rejects a missing public publish configuration", (t) => {
+  const result = runMutatedCheck(t, "package.json", (text) => {
+    const pkg = JSON.parse(text);
+    delete pkg.publishConfig;
+    return `${JSON.stringify(pkg, null, 2)}\n`;
+  });
+
+  assert.equal(result.status, 1, `the check must reject a missing public publish configuration:\n${outputOf(result)}`);
+  assert.match(result.stderr, /package\.json/);
+  assert.match(result.stderr, /publishConfig|public/i);
+});
+
 test("repository contract check rejects root lifecycle scripts", (t) => {
   for (const script of [
     "preinstall",
@@ -594,38 +618,81 @@ test("repository contract check rejects broken reference-style relative links", 
   assert.match(result.stderr, /does-not-exist\.md/);
 });
 
-test("repository contract check rejects a README that omits the GitHub Releases update channel", (t) => {
+test("repository contract check rejects a README that omits npm installation", (t) => {
   const result = runMutatedCheck(t, "README.md", (text) =>
-    text.replace(/GitHub Releases/g, "the release page"),
-  );
-
-  assert.equal(result.status, 1, `the check must reject a README without the GitHub Releases update channel:\n${outputOf(result)}`);
-  assert.match(result.stderr, /README\.md/);
-  assert.match(result.stderr, /GitHub Releases/);
-});
-
-test("repository contract check rejects a README that denies the GitHub Releases update channel", (t) => {
-  const result = runMutatedCheck(t, "README.md", (text) =>
-    text.replace(
-      "There is no npm package for this repository.",
-      "There is no npm package or other distribution channel.",
+    text.replaceAll(
+      "dsh plugin --profile <profile> add @herm1t/dsh-skills",
+      "dsh plugin --profile <profile> add other-package",
     ),
   );
 
-  assert.equal(result.status, 1, `the check must reject a no-npm statement that denies GitHub Releases:\n${outputOf(result)}`);
+  assert.equal(result.status, 1, `the check must reject a README without npm installation:\n${outputOf(result)}`);
   assert.match(result.stderr, /README\.md/);
-  assert.match(result.stderr, /GitHub Releases/);
+  assert.match(result.stderr, /npm installation|@herm1t\/dsh-skills/i);
 });
 
-test("repository contract check accepts a truthful no-npm statement beside the GitHub Releases update channel", (t) => {
+test("repository contract check rejects a README that omits local installation", (t) => {
   const result = runMutatedCheck(t, "README.md", (text) =>
-    text.replace(
-      "There is no npm package for this repository. GitHub Releases are the update signal: `dsh-update-checker` compares the installed `@herm1t/dsh-skills` Version with the latest published GitHub Release and offers the newer Release as an update. The bundle stays installed from Git, and a Release adds no custom assets.",
-      "There is no npm package, and GitHub Releases are the distribution channel for `dsh-update-checker`.",
+    text.replaceAll(
+      "dsh plugin --profile <profile> add ./dsh-skills",
+      "dsh plugin --profile <profile> add ./other-checkout",
     ),
   );
 
-  assert.equal(result.status, 0, `a truthful no-npm statement that names GitHub Releases must remain valid:\n${outputOf(result)}`);
+  assert.equal(result.status, 1, `the check must reject a README without local installation:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /local checkout|local installation/i);
+});
+
+test("repository contract check rejects a README without an Updating section", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replace("## Updating", "## Notes"),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a README without an Updating section:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /Updating/i);
+});
+
+test("repository contract check rejects a README that omits Native update guidance", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replaceAll("Plugins", "Settings"),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a README without Native update guidance:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /Updating|Plugins|Versions|Update/i);
+});
+
+test("repository contract check rejects a README that states there is no npm package", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    `${text}\nThere is no npm package for this repository.\n`,
+  );
+
+  assert.equal(result.status, 1, `the check must reject a no-npm statement:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /no npm package/i);
+});
+
+test("repository contract check rejects a README that omits the migration from the Git and unscoped installs", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replace(
+      "dsh plugin --profile <profile> remove dsh-skills",
+      "dsh plugin --profile <profile> remove old-package",
+    ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a README without the old unscoped migration:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /migration|dsh-skills/i);
+});
+
+test("repository contract check accepts a README that no longer presents Git as an install channel", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replaceAll("github:herm1t0/dsh-skills", "the old Git install"),
+  );
+
+  assert.equal(result.status, 0, `the check must not require the Git install spec:\n${outputOf(result)}`);
 });
 
 test("repository contract check rejects missing or altered governance and attribution", (t) => {

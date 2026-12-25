@@ -181,17 +181,48 @@ export function checkGovernance(ctx, skills) {
         ctx.fail("README.md: Fork-local skills disclosure must map copyright to Matt Pocock and herm1t and state that both categories use the MIT license");
       }
     }
-    if (!/dsh plugin --profile/.test(readme) || !/github:herm1t0\/dsh-skills/.test(readme)) {
-      ctx.fail("README.md: must document local and Git installation through dsh plugin --profile <profile> add");
+    if (!/dsh plugin --profile <profile> add @herm1t\/dsh-skills/.test(readme)) {
+      ctx.fail("README.md: must document npm installation through dsh plugin --profile <profile> add @herm1t/dsh-skills");
     }
-    if (!/no npm package/i.test(readme)) {
-      ctx.fail("README.md: must state that there is no npm package");
+    if (!/dsh plugin --profile <profile> add \.\/dsh-skills/.test(readme)) {
+      ctx.fail("README.md: must document local checkout installation through dsh plugin --profile <profile> add ./dsh-skills");
     }
-    if (!/GitHub Releases/i.test(readme)) {
-      ctx.fail("README.md: must explain that GitHub Releases are the update channel");
+    const updating = markdownSection(readme, 2, (heading) => /^Updating$/i.test(heading));
+    if (updating === undefined) {
+      ctx.fail('README.md: must include a level-two "Updating" section');
+    } else if (
+      !/Plugins/i.test(updating) ||
+      !/Versions/i.test(updating) ||
+      !/\bUpdate\b/.test(updating) ||
+      !/npm/i.test(updating) ||
+      !/Git/i.test(updating)
+    ) {
+      ctx.fail("README.md: Updating must describe npm, the DSH Plugins page Versions section, the Update action, and the Git install limitation");
     }
-    if (/\bno npm package\b,?\s*(?:or|and)\s+(?:any\s+|no\s+)?(?:other\s+)?distribution channel\b/i.test(readme)) {
-      ctx.fail("README.md: the no-npm statement must not deny the GitHub Releases update channel");
+    const migration = markdownSection(
+      readme,
+      3,
+      (heading) => /migrat/i.test(heading),
+      { includeFenced: true },
+    );
+    if (migration === undefined) {
+      ctx.fail("README.md: must include a migration section for the Git and unscoped installs");
+    } else {
+      for (const command of [
+        "dsh plugin --profile <profile> remove @herm1t/dsh-skills",
+        "dsh plugin --profile <profile> remove dsh-skills",
+        "dsh plugin --profile <profile> add @herm1t/dsh-skills",
+      ]) {
+        if (!migration.includes(command)) {
+          ctx.fail(`README.md: migration must include "${command}"`);
+        }
+      }
+      if (!/Git/i.test(migration) || !/unscoped/i.test(migration)) {
+        ctx.fail("README.md: migration must cover both the Git install and the unscoped package name");
+      }
+    }
+    if (/\bno npm package\b/i.test(readme)) {
+      ctx.fail("README.md: must not state that there is no npm package");
     }
   }
 

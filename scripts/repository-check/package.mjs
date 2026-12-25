@@ -56,7 +56,14 @@ export function checkPackageManifest(ctx, pkg) {
     typeof pkg.version === "string" && VERSION_PATTERN.test(pkg.version),
     `package.json: version must be three numeric components (MAJOR.MINOR.PATCH or YYYY.M.D), got ${JSON.stringify(pkg.version)}`,
   );
-  ctx.check(pkg.private === true, "package.json: must stay private so it is never published to npm");
+  ctx.check(
+    pkg.private !== true,
+    'package.json: must be publishable to npm; remove "private"',
+  );
+  ctx.check(
+    pkg.publishConfig?.access === "public",
+    'package.json: publishConfig.access must be "public" so the scoped package publishes publicly',
+  );
   ctx.check(
     typeof pkg.description === "string" &&
       pkg.description.includes(UPSTREAM_COPYRIGHT_HOLDER) &&
@@ -103,7 +110,7 @@ export function checkPackageManifest(ctx, pkg) {
   for (const script of ROOT_LIFECYCLE_SCRIPTS) {
     ctx.check(
       scripts[script] === undefined,
-      `package.json: root lifecycle script "${script}" must be absent so the update-checker install path runs no root scripts`,
+      `package.json: root lifecycle script "${script}" must be absent so installing or publishing the bundle runs no root scripts`,
     );
   }
   for (const script of ["changeset", "version", "check-plugin-version"]) {

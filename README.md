@@ -14,6 +14,14 @@ The remaining promoted skills originate upstream. Matt Pocock holds copyright in
 
 Install `@herm1t/dsh-skills` into a DSH profile with the standard plugin manager. `dsh plugin` forwards its arguments to pnpm in the profile directory, so `pnpm` must be available on `PATH`.
 
+### From npm
+
+```sh
+dsh plugin --profile <profile> add @herm1t/dsh-skills
+```
+
+To install a specific Version, append `@<version>`.
+
 ### Local checkout
 
 From the directory that contains the checkout:
@@ -28,18 +36,6 @@ Or pass the path to the checkout from anywhere:
 dsh plugin --profile <profile> add /path/to/dsh-skills
 ```
 
-### From Git
-
-```sh
-dsh plugin --profile <profile> add github:herm1t0/dsh-skills
-```
-
-To pin a revision, append a full commit SHA:
-
-```sh
-dsh plugin --profile <profile> add github:herm1t0/dsh-skills#<full-sha>
-```
-
 ### Remove
 
 Remove the bundle from the profile with:
@@ -48,20 +44,19 @@ Remove the bundle from the profile with:
 dsh plugin --profile <profile> remove @herm1t/dsh-skills
 ```
 
-### Migrate from the unscoped package
+### Migrate from Git or the unscoped package
 
-Earlier profiles installed the bundle under the unscoped package name `dsh-skills`. The update checker does not rename an already-installed package, so remove the old package and add the Git spec again:
+Earlier profiles installed the bundle from Git as `github:herm1t0/dsh-skills`, or under the unscoped package name `dsh-skills`. DSH does not replace an installed package with a package from another source, and a Git install does not receive Native updates. Remove the old package and add the npm package once. Run only the remove command that matches the package currently in the profile:
 
 ```sh
+dsh plugin --profile <profile> remove @herm1t/dsh-skills
 dsh plugin --profile <profile> remove dsh-skills
-dsh plugin --profile <profile> add github:herm1t0/dsh-skills
+dsh plugin --profile <profile> add @herm1t/dsh-skills
 ```
 
 ## Updating
 
-There is no npm package for this repository. GitHub Releases are the update signal: `dsh-update-checker` compares the installed `@herm1t/dsh-skills` Version with the latest published GitHub Release and offers the newer Release as an update. The bundle stays installed from Git, and a Release adds no custom assets.
-
-To update an older scoped install, accept the `dsh-update-checker` offer or rerun the Git add command.
+Install the bundle from npm and update it through DSH's Native update path. Open Plugins, open `@herm1t/dsh-skills`, and use Update in the Versions section when a newer Version is offered. GitHub Releases record the tag and generated release notes for the same Version. A Git install shows no Versions section and receives no Native updates; migrate it as described under Installation.
 
 ## Use
 

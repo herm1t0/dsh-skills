@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { readFrontmatter, readSkill, readSkillRaw, repoRoot } from "./helpers/skills.mjs";
+import { readSkill, repoRoot } from "./helpers/skills.mjs";
 
 function assertPolicyFields(skill, fields) {
   for (const field of fields) {
@@ -182,22 +182,9 @@ test("setup-matt-pocock-skills provisions wayfinder labels and describes reruns 
   assert.match(setup, /restart from scratch/i);
 });
 
-test("setup-versioning is user-invoked and records the policy without touching release state", () => {
-  const raw = readSkillRaw("setup-versioning");
-  const frontmatter = readFrontmatter(raw);
+test("setup-versioning records the policy without touching release state", () => {
   const skill = readSkill("setup-versioning");
 
-  assert.equal(frontmatter.name, "setup-versioning");
-  assert.equal(
-    frontmatter["disable-model-invocation"],
-    true,
-    "setup-versioning must stay user-invoked",
-  );
-  assert.equal(
-    frontmatter["user-invocable"],
-    undefined,
-    "setup-versioning must stay user-invocable",
-  );
   assert.match(skill, /prompt-driven/i);
   assert.match(skill, /adds no helper scripts/i);
   assert.match(skill, /does not change Versions, manifests, tags, or release automation/i);

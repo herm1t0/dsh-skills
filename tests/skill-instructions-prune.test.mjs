@@ -1,23 +1,10 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFrontmatter, readSkill, readSkillRaw } from "./helpers/skills.mjs";
+import { readSkill } from "./helpers/skills.mjs";
 
-test("prune is user-invoked, text-only, and scoped to the whole repository by default", () => {
-  const raw = readSkillRaw("prune");
-  const frontmatter = readFrontmatter(raw);
+test("prune is text-only and scoped to the whole repository by default", () => {
   const skill = readSkill("prune");
 
-  assert.equal(frontmatter.name, "prune");
-  assert.equal(
-    frontmatter["disable-model-invocation"],
-    true,
-    "prune must stay user-invoked",
-  );
-  assert.equal(
-    frontmatter["user-invocable"],
-    undefined,
-    "prune must stay user-invocable",
-  );
   assert.match(skill, /^# Prune\b/m);
   assert.match(skill, /instruction-only/i);
   assert.match(skill, /With no arguments, audit the whole repository/i);

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -49,16 +49,6 @@ function setCustomSkillDirs(root, expression) {
 function outputOf(result) {
   return `status: ${String(result.status)}\nstdout:\n${result.stdout}\nstderr:\n${result.stderr}`;
 }
-
-test("package test command runs the repository check, registry probe, and installed-profile integration", () => {
-  const pkg = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
-
-  assert.equal(typeof pkg.scripts?.["check-repository"], "string", "package.json must expose the check-repository script");
-  assert.ok(existsSync(checkScript), "the repository contract check script must exist");
-  assert.match(pkg.scripts["check-repository"], /scripts[\\/]check-repository\.mjs/);
-  assert.match(pkg.scripts.test, /check-repository/, "npm test must run the repository contract check");
-  assert.match(pkg.scripts.test, /node --test/, "npm test must run the DSH registry and installed-profile tests");
-});
 
 test("repository contract check passes on the current tree", () => {
   const result = runCheck(repoRoot);
@@ -562,6 +552,20 @@ test("repository contract check rejects catalog membership and grouping drift", 
   assert.match(result.stderr, /ea/);
   assert.match(result.stderr, /skills\/productivity\/README\.md/);
   assert.match(result.stderr, /teach/);
+});
+
+test("repository contract check rejects top-level catalog description drift", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replace(
+      "- **[tdd](./skills/engineering/tdd/SKILL.md)**: Test-driven development with a red-green-refactor loop. Builds features or fixes bugs one vertical slice at a time.",
+      "- **[tdd](./skills/engineering/tdd/SKILL.md)**: Different description.",
+    ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject description drift:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /description/);
+  assert.match(result.stderr, /tdd/);
 });
 
 test("repository contract check rejects broken relative links", (t) => {

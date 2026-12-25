@@ -45,7 +45,7 @@ The tag `v<version>` and the root `package.json` must carry the same Version, an
 
 ## Version selection
 
-Use the recorded Versioning policy: CalVer in UTC `YYYY.M.D` form without leading zeros, with tag format `v<version>`, a Version source in the root `package.json` `version` field, and no Pre-release convention. Compute the next Version from the current UTC date:
+Use the recorded Versioning policy in [the Versioning policy](./versioning.md) for the Versioning scheme, Version source, tag format, date format, CalVer date timezone, and Pre-release convention. The command below computes the next Version for the currently recorded timezone and date format:
 
 ```sh
 VERSION="$(node -p "(() => { const d = new Date(); return d.getUTCFullYear() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); })()")"
@@ -53,7 +53,7 @@ TAG="v$VERSION"
 printf '%s\n' "$VERSION" "$TAG"
 ```
 
-A given UTC date carries at most one Final release. If a Release or tag already uses that date, wait until the next UTC date. The Version must be newer than the latest Release and tag.
+A given date in the recorded CalVer timezone carries at most one Final release. If a Release or tag already uses that date, wait until the next date in that timezone. The Version must be newer than the latest Release and tag.
 
 Carry `VERSION` and `TAG` through Prepare, Publish, and Verify. Confirm that neither the local nor the remote tag exists and that the Release does not exist:
 

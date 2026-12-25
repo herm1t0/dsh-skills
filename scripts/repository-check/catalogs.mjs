@@ -110,6 +110,14 @@ function validateCatalog(ctx, {
 export function checkCatalogs(ctx, skills) {
   const byDirectory = new Map(skills.map((skill) => [skill.directory, skill]));
   const canonicalPromoted = Object.values(PROMOTED_BUCKETS).flat();
+  const promotedDescriptions = new Map();
+  for (const bucket of Object.keys(PROMOTED_BUCKETS)) {
+    const catalogPath = join(ctx.root, "skills", bucket, "README.md");
+    if (!existsSync(catalogPath)) continue;
+    for (const entry of parseCatalog(readFileSync(catalogPath, "utf8"))) {
+      promotedDescriptions.set(entry.name, { bucket, description: entry.description });
+    }
+  }
 
   const topPath = join(ctx.root, "README.md");
   if (!existsSync(topPath)) {
@@ -129,6 +137,14 @@ export function checkCatalogs(ctx, skills) {
       expectedNames: canonicalPromoted,
       mode: "top",
     });
+    for (const entry of parseCatalog(text)) {
+      const canonical = promotedDescriptions.get(entry.name);
+      if (canonical !== undefined && entry.description !== canonical.description) {
+        ctx.fail(
+          `README.md: description for "${entry.name}" must match skills/${canonical.bucket}/README.md`,
+        );
+      }
+    }
     for (const target of extractLinks(text)) {
       const pathPart = target.split("#")[0].split("?")[0];
       if (/^(?:\.\/)?skills\/(?:in-progress|misc|deprecated)\//.test(pathPart)) {

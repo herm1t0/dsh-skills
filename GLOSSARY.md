@@ -17,10 +17,10 @@ A folder under `skills/` that classifies skills by role and promotion status: `e
 The `engineering` or `productivity` bucket. Every skill in a promoted bucket is shipped by the bundle and listed in the top-level catalog. The `misc`, `in-progress`, and `deprecated` buckets are source-only and are never shipped.
 
 **Native bundle**:
-A DSH package that contributes configuration through the `dsh.bundle.patch` field of its package manifest, here `cordis.patch.yml`. `@herm1t/dsh-skills` is configuration-only: it adds no runtime entry point, private provider, or runtime dependency.
+A DSH package that contributes configuration only and carries no runtime entry point, private provider, or runtime dependency. `@herm1t/dsh-skills` is this repository's native bundle.
 
 **Provider**:
-A DSH service that contributes skills to the skill registry. The bundle inserts a separate host-level filesystem provider named `dsh-skills` with default roots disabled and two package-anchored skill roots, so the base filesystem provider and other skill sources keep working.
+A DSH service that contributes skills to the skill registry. The bundle adds its own provider beside the base filesystem provider, so other skill sources keep working.
 
 **User-invoked skill**:
 A skill with `disable-model-invocation: true`. DSH hides it from the model catalog and the `skill` tool; only the human can start it with `/name`.
@@ -39,7 +39,7 @@ _Avoid_: versioning type, versioning system
 A package, application, image, or other release artifact that carries a **Version**. A **Versioning policy** assigns it a **Versioning scheme**.
 
 **Versioning policy**:
-The repository-level choice of a default **Versioning scheme** and any explicit per-artifact exceptions.
+The repository-level record of how its **Versioned artifacts** are versioned: the default **Versioning scheme**, **Version source**, tag format, **Pre-release** convention, starting **Version**, and any explicit per-artifact exceptions.
 
 **Version**:
 The identifier a **Versioned artifact** receives under its **Versioning scheme**.
@@ -51,7 +51,7 @@ The place where a **Versioned artifact**'s **Version** is recorded, such as a ma
 A publication of a **Versioned artifact** at a particular **Version**.
 
 **Release plan**:
-The trigger and **Version** recording that turn a **Version** into a **Release**.
+The repository's record of how a **Versioned artifact** becomes a **Release**: the artifact and its **Version source**, target branch, release channel, manual trigger, and release-notes source.
 
 **Release runbook**:
 The repository-specific procedure for executing a **Release**, from its preflight checks through publication and verification. It implements the repository's **Release plan**.
@@ -104,9 +104,9 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - A **Bucket** holds many **Skills**
 - A **Promoted bucket** ships every **Skill** in it through the **Native bundle**
 - A **Router skill** names every user-reachable **Skill**
-- A **Versioning policy** assigns a default **Versioning scheme** to each **Versioned artifact** in a repository, with named exceptions
+- A **Versioning policy** records the default versioning fields for a repository's **Versioned artifacts**, with explicit exceptions
 - A **Version source** records the current **Version** of a **Versioned artifact**
-- A **Release plan** governs when a **Version** becomes a **Release**
+- A **Release plan** records how a **Version** becomes a **Release**
 - A **Release runbook** implements a repository's **Release plan**
 - A **Release** passes through a **Publish gate** before publication
 - **SemVer** and **ZeroVer** share a syntax, while **ZeroVer** keeps the major version at 0
@@ -123,4 +123,4 @@ A canonical state-machine label applied to an **Issue** during triage (e.g. `nee
 - "backlog backend" / "backlog manager". Resolved: collapsed into **Issue tracker**.
 - "versioning type" and "versioning system". Resolved: use **Versioning scheme**.
 - "repository versioning" was loose language: a **Version** belongs to a **Versioned artifact**, while the **Versioning policy** is repository-wide. Resolved: use **Versioned artifact** for the thing that carries a version and **Versioning policy** for the repository-level choice.
-- "release procedure" and "release process" were used for the repository-specific steps. Resolved: use **Release runbook**, while **Release plan** remains the trigger and **Version** recording.
+- "release procedure" and "release process" were used for the repository-specific steps. Resolved: use **Release runbook**, while **Release plan** records the artifact, branch, channel, trigger, and release-notes source.

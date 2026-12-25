@@ -6,11 +6,12 @@ The package name becomes `@herm1t/dsh-skills`. The unscoped name `dsh-skills` ex
 
 Releases are created manually by the maintainer at chosen moments, not by GitHub Actions. Each release has a tag `v<version>` on a commit whose root `package.json` carries the same version and the name `@herm1t/dsh-skills`, plus a published GitHub Release object with auto-generated release notes. Release versions increase over time. The fork does not publish a backport of an older line after a newer release, because GitHub's latest-release endpoint returns the most recent release by creation date and would hide the newer version. Pre-releases are not used. The repository keeps its retired release automation and changelog artifacts absent.
 
-The Versioning scheme is chosen through `/setup-versioning` and recorded in `docs/agents/versioning.md`. The Version source is the root `package.json` `version` field, and the tag is derived from it. This ADR fixes the release channel and process. [ADR 0002](./0002-ship-as-a-dsh-native-bundle.md) keeps the native bundle shape; this ADR supersedes only its rejection of GitHub Releases and release metadata.
+The Versioning scheme is chosen through `/setup-versioning` and recorded in `docs/agents/versioning.md`. The Version source is the root `package.json` `version` field, and the tag is derived from it. This ADR fixes the release channel and process. [ADR 0002](./0002-ship-as-a-dsh-native-bundle.md) records the native bundle shape.
 
 ## Considered Options
 
 - **Publishing to npm**: rejected because the fork has no npm distribution promise, the package is private, and the unscoped name is owned by another project on npm.
+- **No hosted release signal or release notes** (the earlier stance): rejected because `dsh-update-checker` needs a published GitHub Release as its update signal, while installation stays on Git; release notes now live only in the GitHub Release body.
 - **GitHub Releases with a custom tarball asset**: rejected because `dsh-update-checker` ignores assets and installs the tag's source archive.
 - **GitHub Actions release workflow**: rejected for now because the update checker needs a published Release, not automation; the repository retires `.github` workflows, and a manual release keeps the version and notes under maintainer control.
 - **Keeping the unscoped `dsh-skills` name**: rejected because the update checker would compare the fork against an unrelated npm package and could offer that package as an update.

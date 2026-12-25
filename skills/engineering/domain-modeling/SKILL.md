@@ -9,6 +9,8 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 ## File structure
 
+Read `docs/agents/domain.md` when it exists for the project's glossary and ADR layout; use that layout instead of the conventional locations shown below.
+
 Start with one `GLOSSARY.md` at the repo root. Use a `GLOSSARY-MAP.md` only when the same word has valid, distinct meanings in different bounded contexts. Count bounded contexts, not packages: a monorepo with twenty packages can still share one language.
 
 When a glossary feels bloated, remove implementation detail and decisions from it before considering a split. Split only once it is lean and still covers two contexts a reader would not want to hold at once; splitting a bloated glossary just produces several bloated glossaries.
@@ -41,7 +43,7 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 │       └── docs/adr/
 ```
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no ADR directory exists, create it when the first ADR is needed.
 
 ## During the session
 

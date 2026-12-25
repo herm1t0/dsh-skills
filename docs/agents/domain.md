@@ -17,12 +17,7 @@ Single-context repo:
 /
 ├── GLOSSARY.md
 ├── .agents/adr/
-│   ├── 0001-explicit-setup-pointer-only-for-hard-dependencies.md
-│   ├── 0002-ship-as-a-dsh-native-bundle.md
-│   ├── 0003-close-work-as-an-explicit-step.md
-│   ├── 0004-preserve-dsh-only-boundary-when-syncing-upstream.md
-│   ├── 0005-release-through-github-releases.md
-│   └── 0006-release-skill-with-runbook-and-publish-gate.md
+│   └── NNNN-<slug>.md
 ├── skills/
 └── ...
 ```

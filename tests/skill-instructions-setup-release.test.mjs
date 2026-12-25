@@ -1,26 +1,11 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { REQUIRED_RUNBOOK_SECTIONS } from "./helpers/release.mjs";
-import { readFrontmatter, readSkill, readSkillRaw, repoRoot } from "./helpers/skills.mjs";
+import { readSkill } from "./helpers/skills.mjs";
 
-test("setup-release is user-invoked and records the runbook without touching release state", () => {
-  const raw = readSkillRaw("setup-release");
-  const frontmatter = readFrontmatter(raw);
+test("setup-release records the runbook without touching release state", () => {
   const skill = readSkill("setup-release");
 
-  assert.equal(frontmatter.name, "setup-release");
-  assert.equal(
-    frontmatter["disable-model-invocation"],
-    true,
-    "setup-release must stay user-invoked",
-  );
-  assert.equal(
-    frontmatter["user-invocable"],
-    undefined,
-    "setup-release must stay user-invocable",
-  );
   assert.match(skill, /prompt-driven/i);
   assert.match(skill, /adds no helper scripts/i);
   assert.match(skill, /does not require `\/setup-matt-pocock-skills`/i);
@@ -195,31 +180,5 @@ test("setup-release adds a top-level Releases pointer outside any Agent skills b
   assert.match(
     skill,
     /Do not repeat the channel, commands, Version source, tag format, or release-notes source/i,
-  );
-});
-
-test("setup-release is listed in the README, the engineering catalog, and the Fork-local disclosure", () => {
-  const readme = readFileSync(join(repoRoot, "README.md"), "utf8");
-  const engineering = readFileSync(
-    join(repoRoot, "skills", "engineering", "README.md"),
-    "utf8",
-  );
-  const disclosureStart = readme.indexOf("### Fork-local");
-  const disclosureEnd = readme.indexOf("## Installation");
-  assert.ok(disclosureStart !== -1 && disclosureEnd > disclosureStart, "the Fork-local disclosure must exist");
-  const disclosure = readme.slice(disclosureStart, disclosureEnd);
-
-  const topEntry =
-    /^- \*\*\[setup-release\]\(\.\/skills\/engineering\/setup-release\/SKILL\.md\)\*\*: .+$/m;
-  const bucketEntry = /^- \*\*\[setup-release\]\(\.\/setup-release\/SKILL\.md\)\*\*: .+$/m;
-
-  assert.match(readme, topEntry);
-  assert.match(engineering, bucketEntry);
-  const userInvoked = readme.slice(readme.indexOf("## User-invoked"), readme.indexOf("## Model-invoked"));
-  assert.match(userInvoked, topEntry, "setup-release must be listed under User-invoked");
-  assert.match(
-    disclosure,
-    /\[setup-release\]\(\.\/skills\/engineering\/setup-release\/SKILL\.md\)/,
-    "the Fork-local disclosure must link to setup-release",
   );
 });

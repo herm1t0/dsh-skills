@@ -14,4 +14,4 @@ The split keeps "implemented and verified" distinct from "landed and closed". Pu
 
 - The closing comment's required structure, evidence rules, and tracker mechanics live in the closing procedure and the repository's issue tracker instructions, not in `/implement`.
 - Only explicit closures of completed work use the closing comment. Triage closures, decision tickets, and pull-request auto-closure keep their own conventions.
-- Adding the skill changes the shipped catalog to 28 skills: 16 user-invoked and 12 model-invoked, all user-invocable.
+- Adding the skill adds one model-invoked skill to the shipped catalog, while every promoted skill remains user-invocable.

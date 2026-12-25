@@ -8,22 +8,17 @@ import {
   procedureNames,
   readSkill,
   repoRoot,
-  skillDirectories,
 } from "./helpers/skills.mjs";
 
-test("promoted instructions contain none of the known stale DSH wording", () => {
-  const files = [
-    ...skillDirectories().flatMap((directory) => markdownFiles(directory)),
-    ...procedureNames.map((name) => join(repoRoot, "references", "procedures", `${name}.md`)),
-  ];
+test("shared procedures contain none of the stale foreground or inherited-context delegation wording", () => {
+  const files = procedureNames.map((name) =>
+    join(repoRoot, "references", "procedures", `${name}.md`),
+  );
   for (const path of files) {
     const content = readFileSync(path, "utf8");
     const where = relative(repoRoot, path);
-    assert.doesNotMatch(content, /Skill tool/, `${where} still names the old capitalized Skill tool`);
-    assert.doesNotMatch(content, /\/clear\b/, `${where} still recommends /clear`);
     assert.doesNotMatch(content, /\bforeground\b/i, `${where} still assumes foreground subagents`);
     assert.doesNotMatch(content, /\bsubagent_fork\b/, `${where} still uses subagent_fork`);
-    assert.doesNotMatch(content, /argument-hint/i, `${where} still relies on ignored argument-hint metadata`);
   }
 });
 

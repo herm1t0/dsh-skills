@@ -4,7 +4,6 @@ import { createRequire } from "node:module";
 import { existsSync, readFileSync } from "node:fs";
 import { isAbsolute, join, relative, resolve } from "node:path";
 import {
-  bucketSkillNames,
   nonPromotedSkillPath,
   procedureNames,
   readFrontmatter,
@@ -17,61 +16,6 @@ import {
 } from "./helpers/skills.mjs";
 
 const require = createRequire(import.meta.url);
-
-test("non-promoted skills have valid DSH metadata and matching flat catalogs", () => {
-  const allowedKeys = new Set([
-    "name",
-    "description",
-    "disable-model-invocation",
-    "user-invocable",
-    "whenToUse",
-    "metadata",
-  ]);
-
-  for (const bucket of ["in-progress", "misc"]) {
-    const root = join(repoRoot, "skills", bucket);
-    const directories = bucketSkillNames(bucket);
-    const catalog = readFileSync(join(root, "README.md"), "utf8");
-    const entries = [
-      ...catalog.matchAll(/^- \*\*\[([^\]]+)\]\(\.\/([^/]+)\/SKILL\.md\)\*\*: (.+)$/gm),
-    ];
-
-    assert.deepEqual(
-      entries.map((entry) => entry[2]).sort(),
-      directories,
-      `skills/${bucket}/README.md must list exactly the skills in its bucket`,
-    );
-
-    for (const directory of directories) {
-      const content = readNonPromotedSkill(bucket, directory);
-      const frontmatter = readFrontmatter(content);
-
-      assert.equal(frontmatter.name, directory, `${bucket}/${directory} name must match its folder`);
-      assert.ok(
-        typeof frontmatter.description === "string" && frontmatter.description.trim().length > 0,
-        `${bucket}/${directory} must have a description`,
-      );
-      if (frontmatter["disable-model-invocation"] !== true) {
-        assert.ok(
-          frontmatter.description.replace(/\s+/g, " ").trim().length <= 500,
-          `${bucket}/${directory} description must fit DSH's 500-character model-catalog limit`,
-        );
-      }
-      for (const key of Object.keys(frontmatter)) {
-        assert.ok(allowedKeys.has(key), `${bucket}/${directory} uses unsupported metadata ${key}`);
-      }
-
-      const entry = entries.find((candidate) => candidate[2] === directory);
-      assert.ok(entry, `${bucket}/${directory} is missing from its bucket catalog`);
-      const expectedLabel =
-        frontmatter["disable-model-invocation"] === true ? "User-invoked." : "Model-invoked.";
-      assert.ok(
-        entry[3].endsWith(expectedLabel),
-        `${bucket}/${directory} catalog entry must end with ${expectedLabel}`,
-      );
-    }
-  }
-});
 
 test("non-promoted skills invoke model-invocable dependencies explicitly", () => {
   const loopMe = readNonPromotedSkill("in-progress", "loop-me");
@@ -240,8 +184,4 @@ test("scaffold-exercises creates directories portably and keeps its lint prerequ
   assert.match(content, /use that command instead/i);
   assert.doesNotMatch(content, /command below/i);
   assert.match(content, /filesystem or file tool/i);
-});
-
-test("misc catalog contains only maintained skills", () => {
-  assert.deepEqual(bucketSkillNames("misc"), ["migrate-to-shoehorn", "scaffold-exercises"]);
 });

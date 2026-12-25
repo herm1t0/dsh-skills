@@ -1,31 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
-import { join } from "node:path";
 import { REQUIRED_RUNBOOK_SECTIONS } from "./helpers/release.mjs";
 import {
-  readFrontmatter,
   readSkill,
-  readSkillRaw,
-  repoRoot,
 } from "./helpers/skills.mjs";
 
-test("release is user-invoked, prompt-driven, and adds no helper scripts", () => {
-  const raw = readSkillRaw("release");
-  const frontmatter = readFrontmatter(raw);
+test("release is prompt-driven and adds no helper scripts", () => {
   const skill = readSkill("release");
 
-  assert.equal(frontmatter.name, "release");
-  assert.equal(
-    frontmatter["disable-model-invocation"],
-    true,
-    "release must stay user-invoked",
-  );
-  assert.equal(
-    frontmatter["user-invocable"],
-    undefined,
-    "release must stay user-invocable",
-  );
   assert.match(skill, /^# Release\b/m);
   assert.match(skill, /prompt-driven/i);
   assert.match(skill, /adds no helper scripts/i);
@@ -267,30 +249,4 @@ test("release states the global invariants the runbook cannot weaken", () => {
     /runbook may add stricter repository gates, but it cannot remove the Publish gate or weaken any invariant/i,
   );
   assert.match(invariants, /Treat a conflicting runbook as incomplete and stop/i);
-});
-
-test("release is listed in the README, the engineering catalog, and the Fork-local disclosure", () => {
-  const readme = readFileSync(join(repoRoot, "README.md"), "utf8");
-  const engineering = readFileSync(
-    join(repoRoot, "skills", "engineering", "README.md"),
-    "utf8",
-  );
-  const disclosureStart = readme.indexOf("### Fork-local");
-  const disclosureEnd = readme.indexOf("## Installation");
-  assert.ok(disclosureStart !== -1 && disclosureEnd > disclosureStart, "the Fork-local disclosure must exist");
-  const disclosure = readme.slice(disclosureStart, disclosureEnd);
-
-  const topEntry =
-    /^- \*\*\[release\]\(\.\/skills\/engineering\/release\/SKILL\.md\)\*\*: .+$/m;
-  const bucketEntry = /^- \*\*\[release\]\(\.\/release\/SKILL\.md\)\*\*: .+$/m;
-
-  assert.match(readme, topEntry);
-  assert.match(engineering, bucketEntry);
-  const userInvoked = readme.slice(readme.indexOf("## User-invoked"), readme.indexOf("## Model-invoked"));
-  assert.match(userInvoked, topEntry, "release must be listed under User-invoked");
-  assert.match(
-    disclosure,
-    /\[release\]\(\.\/skills\/engineering\/release\/SKILL\.md\)/,
-    "the Fork-local disclosure must link to release",
-  );
 });

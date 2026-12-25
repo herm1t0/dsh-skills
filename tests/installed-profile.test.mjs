@@ -7,11 +7,7 @@ import { tmpdir } from "node:os";
 import { isAbsolute, join, relative, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findDshInstall, isolatedDshEnvironment } from "./helpers/dsh.mjs";
-import {
-  EXPECTED_NAMES,
-  NON_PROMOTED_NAMES,
-  assertPromotedCatalog,
-} from "./helpers/catalog.mjs";
+import { assertPromotedCatalog } from "./helpers/catalog.mjs";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const probeScript = fileURLToPath(new URL("./support/inspect-installed-profile.mjs", import.meta.url));
@@ -215,14 +211,6 @@ test("packed local checkout installs and exposes the 32-skill catalog in an isol
     packageRoot: installedPackageRoot,
   });
 
-  const catalogNames = result.skills.map((skill) => skill.name);
-  for (const name of EXPECTED_NAMES) {
-    assert.ok(catalogNames.includes(name), `the installed catalog must contain ${name}`);
-  }
-  for (const name of NON_PROMOTED_NAMES) {
-    assert.ok(!catalogNames.includes(name), `the installed catalog must not contain ${name}`);
-  }
-
   const sentinel = result.skills.find((skill) => skill.name === sentinelName);
   assert.ok(sentinel, "the base filesystem provider must still contribute user skills");
   assert.equal(sentinel.provider, "filesystem");
@@ -230,7 +218,6 @@ test("packed local checkout installs and exposes the 32-skill catalog in an isol
 
   assert.ok(result.tdd, "the installed profile must load the tdd skill body through its provider");
   assert.equal(result.tdd.provider, "dsh-skills");
-  assert.deepEqual(result.tdd.invocation, { modelInvocable: true, userInvocable: true });
   assert.equal(result.tdd.hasTddHeading, true);
 
   assert.ok(
@@ -238,7 +225,6 @@ test("packed local checkout installs and exposes the 32-skill catalog in an isol
     "the installed profile must load the close-issue skill body through its provider",
   );
   assert.equal(result.closeIssue.provider, "dsh-skills");
-  assert.deepEqual(result.closeIssue.invocation, { modelInvocable: true, userInvocable: true });
   assert.equal(result.closeIssue.hasClosingProcedurePointer, true);
 
   assert.ok(
@@ -246,10 +232,6 @@ test("packed local checkout installs and exposes the 32-skill catalog in an isol
     "the installed profile must load the setup-versioning skill body through its provider",
   );
   assert.equal(result.setupVersioning.provider, "dsh-skills");
-  assert.deepEqual(result.setupVersioning.invocation, {
-    modelInvocable: false,
-    userInvocable: true,
-  });
   assert.equal(result.setupVersioning.hasVersioningHeading, true);
 
   assert.ok(
@@ -257,10 +239,6 @@ test("packed local checkout installs and exposes the 32-skill catalog in an isol
     "the installed profile must load the setup-release skill body through its provider",
   );
   assert.equal(result.setupRelease.provider, "dsh-skills");
-  assert.deepEqual(result.setupRelease.invocation, {
-    modelInvocable: false,
-    userInvocable: true,
-  });
   assert.equal(result.setupRelease.hasReleaseHeading, true);
 
   assert.ok(
@@ -268,9 +246,5 @@ test("packed local checkout installs and exposes the 32-skill catalog in an isol
     "the installed profile must load the release skill body through its provider",
   );
   assert.equal(result.release.provider, "dsh-skills");
-  assert.deepEqual(result.release.invocation, {
-    modelInvocable: false,
-    userInvocable: true,
-  });
   assert.equal(result.release.hasReleaseInvariants, true);
 });

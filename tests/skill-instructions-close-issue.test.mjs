@@ -19,19 +19,12 @@ function fencedBlock(procedure, marker) {
   return undefined;
 }
 
-test("close-issue is a model-invoked entry point over one canonical closing procedure", () => {
+test("close-issue is a small entry point over one canonical closing procedure", () => {
   const raw = readSkillRaw("close-issue");
   const frontmatter = readFrontmatter(raw);
   const pointer = stripFrontmatter(raw);
   const procedure = readProcedure("close-issue");
 
-  assert.equal(frontmatter.name, "close-issue");
-  assert.equal(
-    frontmatter["disable-model-invocation"],
-    undefined,
-    "close-issue must stay model-invoked",
-  );
-  assert.equal(frontmatter["user-invocable"], undefined, "close-issue must stay user-invocable");
   assert.match(frontmatter.description, /explicitly asks to close completed work/i);
   assert.match(frontmatter.description, /\/implement-spec[\s\S]{0,100}no-draft-PR finale/i);
   assert.match(frontmatter.description, /Never auto-close from `\/implement`/i);

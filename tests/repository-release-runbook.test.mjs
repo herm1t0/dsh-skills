@@ -50,7 +50,7 @@ test("repository Release runbook uses the required template and records the Rele
   assert.match(plan, /\*\*Release-notes source:\*\*\s*`host-generated`/i);
 });
 
-test("repository Release runbook preserves the GitHub Releases, CalVer, and no-rewrite rules", () => {
+test("repository Release runbook preserves the GitHub Releases, Versioning-policy link, and no-rewrite rules", () => {
   const runbook = readRunbook();
 
   assert.match(runbook, /GitHub Releases only/i);
@@ -58,8 +58,14 @@ test("repository Release runbook preserves the GitHub Releases, CalVer, and no-r
     runbook,
     /no GitHub Actions, changeset tooling, release helper, npm publication, or custom Release assets/i,
   );
-  assert.match(runbook, /CalVer[\s\S]{0,120}UTC[\s\S]{0,80}`YYYY\.M\.D`/i);
-  assert.match(runbook, /tag format `v<version>`/i);
+  assert.match(
+    runbook,
+    /recorded Versioning policy[\s\S]{0,120}\[the Versioning policy\]\(\.\/versioning\.md\)/i,
+  );
+  assert.match(
+    runbook,
+    /Versioning scheme[\s\S]{0,200}CalVer date timezone[\s\S]{0,120}Pre-release convention/i,
+  );
   assert.match(runbook, /at most one Final release/i);
   assert.match(runbook, /Never publish a Pre-release/i);
   assert.match(runbook, /do not pass `--prerelease`, do not pass `--draft`/i);

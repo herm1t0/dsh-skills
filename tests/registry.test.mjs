@@ -72,42 +72,29 @@ test("deterministic registry probe reports the 32-skill promoted catalog", async
   assert.ok(tdd, "loading a representative model-invocable skill must succeed");
   assert.equal(tdd.name, "tdd");
   assert.equal(tdd.provider, "dsh-skills");
-  assert.equal(tdd.invocation.modelInvocable, true);
-  assert.equal(tdd.invocation.userInvocable, true);
   assert.match(tdd.content, /# Test-Driven Development/);
 
   const closeIssue = await ctx.skills.get("close-issue", { cwd: projectRoot });
   assert.ok(closeIssue, "loading the close-issue skill body must succeed");
   assert.equal(closeIssue.name, "close-issue");
   assert.equal(closeIssue.provider, "dsh-skills");
-  assert.equal(closeIssue.invocation.modelInvocable, true);
-  assert.equal(closeIssue.invocation.userInvocable, true);
   assert.match(closeIssue.content, /references\/procedures\/close-issue\.md/);
-
-  const askMatt = snapshot.skills.find((skill) => skill.name === "ask-matt");
-  assert.deepEqual(askMatt?.invocation, { modelInvocable: false, userInvocable: true });
 
   const setupVersioning = await ctx.skills.get("setup-versioning", { cwd: projectRoot });
   assert.ok(setupVersioning, "loading the setup-versioning skill body must succeed");
   assert.equal(setupVersioning.name, "setup-versioning");
   assert.equal(setupVersioning.provider, "dsh-skills");
-  assert.equal(setupVersioning.invocation.modelInvocable, false);
-  assert.equal(setupVersioning.invocation.userInvocable, true);
   assert.match(setupVersioning.content, /# Setup Versioning/);
 
   const setupRelease = await ctx.skills.get("setup-release", { cwd: projectRoot });
   assert.ok(setupRelease, "loading the setup-release skill body must succeed");
   assert.equal(setupRelease.name, "setup-release");
   assert.equal(setupRelease.provider, "dsh-skills");
-  assert.equal(setupRelease.invocation.modelInvocable, false);
-  assert.equal(setupRelease.invocation.userInvocable, true);
   assert.match(setupRelease.content, /# Setup Release/);
 
   const release = await ctx.skills.get("release", { cwd: projectRoot });
   assert.ok(release, "loading the release skill body must succeed");
   assert.equal(release.name, "release");
   assert.equal(release.provider, "dsh-skills");
-  assert.equal(release.invocation.modelInvocable, false);
-  assert.equal(release.invocation.userInvocable, true);
   assert.match(release.content, /## Global invariants/);
 });

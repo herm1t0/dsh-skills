@@ -24,7 +24,7 @@ To install a specific Version, append `@<version>`.
 
 ### Local checkout
 
-From the directory that contains the checkout:
+Use a local checkout for development. From the directory that contains the checkout:
 
 ```sh
 dsh plugin --profile <profile> add ./dsh-skills

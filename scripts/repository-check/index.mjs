@@ -5,6 +5,7 @@ import { createChecker } from "./context.mjs";
 import { checkGovernance } from "./governance.mjs";
 import { checkLinks } from "./links.mjs";
 import { checkPackageManifest, readPackage } from "./package.mjs";
+import { checkRelease } from "./release.mjs";
 import { checkRetiredAndStale } from "./retired.mjs";
 import { checkSkills } from "./skills.mjs";
 
@@ -19,6 +20,7 @@ export function runRepositoryCheck(root) {
   checkCatalogs(ctx, skills);
   checkLinks(ctx);
   checkGovernance(ctx, skills);
+  checkRelease(ctx);
   checkRetiredAndStale(ctx);
 
   if (ctx.failures.length > 0) {

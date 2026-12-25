@@ -7,6 +7,7 @@ import {
   promotedBucketOf,
 } from "../../tests/helpers/catalog.mjs";
 import { extractLinks, markdownSection } from "./markdown.mjs";
+import { PACKAGE_NAME } from "./package.mjs";
 
 const COPYRIGHT_HOLDERS = [UPSTREAM_COPYRIGHT_HOLDER, FORK_LOCAL_COPYRIGHT_HOLDER];
 const ORIGINAL_SKILL_CATEGORY = /\b(?:original|upstream)[\s-]+(?:agent[\s-]+)?skills?\b/i;
@@ -181,8 +182,17 @@ export function checkGovernance(ctx, skills) {
         ctx.fail("README.md: Fork-local skills disclosure must map copyright to Matt Pocock and herm1t and state that both categories use the MIT license");
       }
     }
-    if (!/dsh plugin --profile <profile> add @herm1t\/dsh-skills/.test(readme)) {
-      ctx.fail("README.md: must document npm installation through dsh plugin --profile <profile> add @herm1t/dsh-skills");
+    const npmInstall = markdownSection(
+      readme,
+      3,
+      (heading) => /^From npm$/i.test(heading),
+      { includeFenced: true },
+    );
+    if (
+      npmInstall === undefined ||
+      !npmInstall.includes(`dsh plugin --profile <profile> add ${PACKAGE_NAME}`)
+    ) {
+      ctx.fail('README.md: must document npm installation in a level-three "From npm" section');
     }
     if (!/dsh plugin --profile <profile> add \.\/dsh-skills/.test(readme)) {
       ctx.fail("README.md: must document local checkout installation through dsh plugin --profile <profile> add ./dsh-skills");
@@ -209,9 +219,9 @@ export function checkGovernance(ctx, skills) {
       ctx.fail("README.md: must include a migration section for the Git and unscoped installs");
     } else {
       for (const command of [
-        "dsh plugin --profile <profile> remove @herm1t/dsh-skills",
+        `dsh plugin --profile <profile> remove ${PACKAGE_NAME}`,
         "dsh plugin --profile <profile> remove dsh-skills",
-        "dsh plugin --profile <profile> add @herm1t/dsh-skills",
+        `dsh plugin --profile <profile> add ${PACKAGE_NAME}`,
       ]) {
         if (!migration.includes(command)) {
           ctx.fail(`README.md: migration must include "${command}"`);

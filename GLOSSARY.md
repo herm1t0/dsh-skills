@@ -54,7 +54,7 @@ A publication of a **Versioned artifact** at a particular **Version** through it
 A destination where a **Release** is published, such as the npm registry or GitHub Releases. One **Release** publishes the same **Version** through every recorded **Release channel**.
 
 **Release plan**:
-The repository's record of how a **Versioned artifact** becomes a **Release**: the artifact and its **Version source**, target branch, release channel, manual trigger, and release-notes source.
+The repository's record of how a **Versioned artifact** becomes a **Release**: the artifact and its **Version source**, target branch, **Release channels**, manual trigger, and release-notes source.
 
 **Release runbook**:
 The repository-specific procedure for executing a **Release**, from its preflight checks through publication and verification. It implements the repository's **Release plan**.

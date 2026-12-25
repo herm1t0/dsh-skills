@@ -695,6 +695,137 @@ test("repository contract check accepts a README that no longer presents Git as 
   assert.equal(result.status, 0, `the check must not require the Git install spec:\n${outputOf(result)}`);
 });
 
+test("repository contract check rejects a README whose npm install appears only in migration", (t) => {
+  const result = runMutatedCheck(t, "README.md", (text) =>
+    text.replace(
+      /### From npm\r?\n\r?\n```sh\r?\ndsh plugin --profile <profile> add @herm1t\/dsh-skills\r?\n```\r?\n\r?\nTo install a specific Version, append `@<version>`\.\r?\n\r?\n/,
+      "",
+    ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a README without a From npm section:\n${outputOf(result)}`);
+  assert.match(result.stderr, /README\.md/);
+  assert.match(result.stderr, /From npm/i);
+});
+
+test("repository contract check rejects a Release runbook without the npm Release channel", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replace(
+      "**Release channel:** the npm registry, and GitHub Releases on `herm1t0/dsh-skills`",
+      "**Release channel:** GitHub Releases on `herm1t0/dsh-skills`",
+    ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release plan without npm:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /Release plan|npm registry|Release channel/i);
+});
+
+test("repository contract check rejects a Release runbook without npm authentication", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replace("   npm whoami\n", ""),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release runbook without npm authentication:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /npm whoami|Preflight/i);
+});
+
+test("repository contract check rejects a Release runbook without the npm tarball check", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replace("   npm pack --dry-run\n", ""),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release runbook without npm pack --dry-run:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /npm pack --dry-run|Prepare/i);
+});
+
+test("repository contract check rejects a Release runbook without npm publication", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replace("   npm publish --access public\n", ""),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release runbook without npm publication:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /npm publish|Publish/i);
+});
+
+test("repository contract check rejects a Release runbook that creates the GitHub Release before npm publication", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text
+      .replace("   npm publish --access public\n", "   __SWAP_NPM_PUBLISH__\n")
+      .replace(
+        '   gh release create "$TAG" --repo herm1t0/dsh-skills --title "$TAG" --generate-notes\n',
+        "   npm publish --access public\n",
+      )
+      .replace(
+        "   __SWAP_NPM_PUBLISH__\n",
+        '   gh release create "$TAG" --repo herm1t0/dsh-skills --title "$TAG" --generate-notes\n',
+      ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a GitHub Release created before npm publication:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /publish to npm, then create the GitHub Release|Publish/i);
+});
+
+test("repository contract check rejects a Release runbook without the Native update verification", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replace(
+      '   dsh plugin --profile <scratch-profile> add "@herm1t/dsh-skills@<previous-version>"\n',
+      "",
+    ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release runbook without Native update verification:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /previous-version|Verify|Native update/i);
+});
+
+test("repository contract check rejects a Release runbook without the first npm Release case", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replaceAll("first npm Release", "first Release"),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release runbook without the first npm Release case:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /first npm Release/i);
+});
+
+test("repository contract check rejects a Release runbook without the npm publication failure rule", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replace(
+      " When npm publication has already succeeded and only the GitHub Release is missing, the maintainer creates the missing GitHub Release for the existing tag without touching npm or rerunning `/release` for that Version.",
+      "",
+    ),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release runbook without the npm failure rule:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /missing GitHub Release|npm publication/i);
+});
+
+test("repository contract check rejects a Release runbook without the npm Do not rule", (t) => {
+  const result = runMutatedCheck(t, "docs/agents/releasing.md", (text) =>
+    text.replace("- Unpublish, republish, or rewrite a published npm Version.\n", ""),
+  );
+
+  assert.equal(result.status, 1, `the check must reject a Release runbook without the npm Do not rule:\n${outputOf(result)}`);
+  assert.match(result.stderr, /docs\/agents\/releasing\.md/);
+  assert.match(result.stderr, /Do not|Unpublish, republish/i);
+});
+
+test("repository contract check rejects an outdated Releases pointer", (t) => {
+  const result = runMutatedCheck(t, "AGENTS.md", (text) =>
+    text.replace("through the npm registry and GitHub Releases", "through GitHub Releases only"),
+  );
+
+  assert.equal(result.status, 1, `the check must reject an outdated Releases pointer:\n${outputOf(result)}`);
+  assert.match(result.stderr, /AGENTS\.md/);
+  assert.match(result.stderr, /Releases|npm registry|GitHub Releases/i);
+});
+
 test("repository contract check rejects missing or altered governance and attribution", (t) => {
   const root = copyRepo();
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));

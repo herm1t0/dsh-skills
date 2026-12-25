@@ -5,6 +5,12 @@ import { join } from "node:path";
 import { REQUIRED_RUNBOOK_HEADINGS } from "./helpers/release.mjs";
 import { repoRoot } from "./helpers/skills.mjs";
 import { markdownSection, nonFencedLines } from "../scripts/repository-check/markdown.mjs";
+import {
+  RELEASE_DO_NOT_RULES,
+  RELEASE_FAILURE_RULES,
+  RELEASE_RUNBOOK_COMMANDS,
+  RELEASE_VERIFY_PHRASES,
+} from "../scripts/repository-check/release.mjs";
 
 function readRepoFile(...parts) {
   return readFileSync(join(repoRoot, ...parts), "utf8").replace(/\r\n/g, "\n");
@@ -88,79 +94,20 @@ test("repository Release runbook preserves the two Release channels, Versioning-
   assert.match(runbook, /at most one Final release/i);
   assert.match(runbook, /Never publish a Pre-release/i);
   assert.match(runbook, /do not pass `--prerelease`, do not pass `--draft`/i);
-  assert.match(runbook, /Unpublish, republish, or rewrite a published npm Version/i);
-  assert.match(runbook, /Publish a Pre-release or leave a draft as the final Release state/i);
-  assert.match(runbook, /Publish more than one Final release for the same UTC date/i);
-  assert.match(runbook, /Upload custom Release assets/i);
-  assert.match(runbook, /Publish a backport or an older Version after a newer Release/i);
-  assert.match(runbook, /Move, delete, or rewrite an existing tag or GitHub Release/i);
-  assert.match(runbook, /Add GitHub Actions, changesets, a changelog, or a release helper/i);
-  assert.match(runbook, /including `v1\.3\.2`/i);
-  assert.match(runbook, /Release automatically from a merge, CI, schedule, or other automatic path/i);
-  assert.match(
-    runbook,
-    /Continue after a failed Publish or Verify step by retrying, resuming, or rolling back/i,
-  );
-  assert.match(runbook, /npm publication[\s\S]{0,240}missing GitHub Release/i);
-  assert.match(runbook, /next attempt uses a new Version/i);
+  for (const rule of RELEASE_DO_NOT_RULES) {
+    assert.ok(runbook.includes(rule), `the runbook must keep the Do not rule: ${rule}`);
+  }
+  for (const rule of RELEASE_FAILURE_RULES) {
+    assert.ok(runbook.includes(rule), `the runbook must keep the failure rule: ${rule}`);
+  }
   assert.doesNotMatch(runbook, /Publish to npm or create an npm package placeholder/i);
   assert.doesNotMatch(runbook, /GitHub Releases only/i);
   assert.doesNotMatch(runbook, /no npm publication/i);
 });
 
 test("repository Release runbook preserves the preflight, Version selection, Version bump, commit, tag, npm publish, and Native update Verify steps", () => {
-  const runbook = readRunbook();
-  const steps = {
-    Preflight: [
-      `test "$(git branch --show-current)" = "main"`,
-      `test -z "$(git status --porcelain)"`,
-      `test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/main | cut -f1)"`,
-      "npm test",
-      "gh release list --repo herm1t0/dsh-skills --limit 10",
-      "git tag --list 'v*' --sort=-version:refname | head -n 10",
-      "npm view @herm1t/dsh-skills versions --json",
-      "npm view @herm1t/dsh-skills dist-tags --json",
-      "npm whoami",
-    ],
-    "Version selection": [
-      `VERSION="$(node -p "(() => { const d = new Date(); return d.getUTCFullYear() + '.' + (d.getUTCMonth() + 1) + '.' + d.getUTCDate(); })()")"`,
-      `TAG="v$VERSION"`,
-      `gh release view "$TAG" --repo herm1t0/dsh-skills`,
-      `npm view "@herm1t/dsh-skills@$VERSION" version`,
-    ],
-    Prepare: [
-      `npm pkg set version="$VERSION"`,
-      "npm install --package-lock-only --ignore-scripts",
-      "git diff -- package.json package-lock.json",
-      "git add package.json package-lock.json",
-      `git commit -m "Release $TAG"`,
-      "npm test",
-      "npm pack --dry-run",
-      "git show --stat --oneline HEAD",
-    ],
-    Publish: [
-      "git push origin main",
-      `git tag -a "$TAG" -m "Release $TAG"`,
-      `git push origin "$TAG"`,
-      "npm publish --access public",
-      `gh release create "$TAG" --repo herm1t0/dsh-skills --title "$TAG" --generate-notes`,
-    ],
-    Verify: [
-      `gh release view "$TAG" --repo herm1t0/dsh-skills --json tagName,isDraft,isPrerelease,assets,url`,
-      `npm view "@herm1t/dsh-skills@$VERSION" version dist-tags`,
-      `dsh plugin --profile <scratch-profile> add "@herm1t/dsh-skills@<previous-version>"`,
-      `dsh plugin --profile <scratch-profile> add "@herm1t/dsh-skills@$VERSION"`,
-    ],
-  };
-
-  for (const [heading, commands] of Object.entries(steps)) {
-    const section = markdownSection(
-      runbook,
-      2,
-      (candidate) => candidate === heading,
-      { includeFenced: true },
-    );
-    assert.ok(section, `the runbook must have the section ## ${heading}`);
+  for (const [heading, commands] of Object.entries(RELEASE_RUNBOOK_COMMANDS)) {
+    const section = readSection(heading);
     for (const command of commands) {
       assert.ok(
         section.includes(command),
@@ -178,15 +125,8 @@ test("repository Release runbook preserves the preflight, Version selection, Ver
   assert.match(preflight, /first npm Release/i);
 
   const publish = readSection("Publish");
-  const order = [
-    "git push origin main",
-    `git tag -a "$TAG" -m "Release $TAG"`,
-    `git push origin "$TAG"`,
-    "npm publish --access public",
-    "gh release create",
-  ];
   let previous = -1;
-  for (const command of order) {
+  for (const command of RELEASE_RUNBOOK_COMMANDS.Publish) {
     const index = publish.indexOf(command);
     assert.ok(
       index > previous,
@@ -197,12 +137,9 @@ test("repository Release runbook preserves the preflight, Version selection, Ver
   assert.match(publish, /missing GitHub Release/i);
 
   const verify = readSection("Verify");
-  assert.match(verify, /Versions section/i);
-  assert.match(verify, /apply Update/i);
-  assert.match(verify, /previous npm Version/i);
-  assert.match(verify, /first npm Release/i);
-  assert.match(verify, /registry-installed/i);
-  assert.match(verify, /no update is offered/i);
+  for (const phrase of RELEASE_VERIFY_PHRASES) {
+    assert.match(verify, new RegExp(phrase, "i"));
+  }
 });
 
 test("repository instructions point to the Versioning policy and Release runbook at the top level", () => {

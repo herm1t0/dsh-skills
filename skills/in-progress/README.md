@@ -1,6 +1,6 @@
 # In Progress
 
-Beta. These skills are shared for feedback: try them and report what breaks. They are excluded from the shipped DSH bundle and the top-level README until they graduate to a stable bucket, and they can change or disappear without warning.
+Beta. These skills are shared for feedback. They are excluded from the shipped DSH bundle and the top-level README until they graduate to a stable bucket, and they can change or disappear without warning.
 
 These skills are source-only: the DSH bundle does not install them.
 

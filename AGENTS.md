@@ -46,7 +46,7 @@ See [.agents/invocation.md](./.agents/invocation.md) for hidden-target rules, lo
 
 ## Invocation and delegation
 
-Call the lowercase `skill` tool with one skill name per call, only for model-invoked skills; when a step depends on a user-invoked skill, tell the human to run its `/name` command. Delegate with DSH's fresh-context `subagent` tool, not `subagent_fork`; every skill that dispatches a subagent says to start it with a fresh context window. The working rules live in [.agents/invocation.md](./.agents/invocation.md).
+Call the lowercase `skill` tool with one skill name per call for model-invoked skills, and tell the human to run `/name` when a step depends on a user-invoked skill. The working rules live in [.agents/invocation.md](./.agents/invocation.md).
 
 ## Dependency policy
 

@@ -2,11 +2,17 @@
 
 Matt Pocock's original agent skills and fork-local skills, packaged as the configuration-only native bundle `@herm1t/dsh-skills` for DeepSeek Harness 0.3.0-rc.5.
 
-This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mattpocock/skills). DSH-only describes the supported harness, not the origin of every skill in the bundle.
+This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mattpocock/skills), with all skills MIT licensed. DSH-only describes the supported harness, not the origin of every skill in the bundle.
 
 ### Fork-local skills
 
-A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle currently ships five fork-local skills: [close-issue](./skills/engineering/close-issue/SKILL.md), which closes completed work with an evidence-backed record, [setup-versioning](./skills/engineering/setup-versioning/SKILL.md), which records the repository's Versioning policy and instruction-file pointer, [setup-release](./skills/engineering/setup-release/SKILL.md), which records the repository's Release runbook and a `## Releases` pointer, [release](./skills/engineering/release/SKILL.md), which prepares and publishes a Release through that runbook at one explicit Publish gate, and [prune](./skills/engineering/prune/SKILL.md), which audits accumulated GLOSSARY, ADR, test, and documentation drift and applies only approved findings.
+A **Fork-local skill** is a skill authored in this fork rather than inherited from the upstream repository. Editing an inherited skill does not make it fork-local. The bundle ships five fork-local skills:
+
+- [close-issue](./skills/engineering/close-issue/SKILL.md): Closes completed work with an evidence-backed record.
+- [setup-versioning](./skills/engineering/setup-versioning/SKILL.md): Records the repository's Versioning policy and instruction-file pointer.
+- [setup-release](./skills/engineering/setup-release/SKILL.md): Records the repository's Release runbook and a `## Releases` pointer.
+- [release](./skills/engineering/release/SKILL.md): Prepares and publishes a Release through that runbook at one explicit Publish gate.
+- [prune](./skills/engineering/prune/SKILL.md): Audits accumulated GLOSSARY, ADR, test, and documentation drift and applies only approved findings.
 
 The remaining promoted skills originate upstream. Matt Pocock holds copyright in the original skills, and herm1t holds copyright in the fork-local skills. Both categories are licensed under the [MIT license](./LICENSE); see [PR credits](./skills/engineering/pr/CREDITS.md) for upstream attribution.
 
@@ -66,11 +72,7 @@ Every skill is user-invocable with `/name`. User-invoked skills are reachable on
 
 ## What ships
 
-The bundle inserts one separate host-level filesystem skill provider named `dsh-skills`. The provider disables its own default filesystem roots and reads two package-anchored roots, `skills/engineering` and `skills/productivity`, so the 32 promoted skills are available in headless, SDK, and Web sessions without copying files. The base filesystem provider is untouched, so project, user, and DSH-bundled skills from other providers keep working.
-
-The 32 skills split into 20 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
-
-The four user-invoked procedures (`implement-spec`, `retro`, `to-spec`, and `to-tickets`) and the model-invoked `close-issue` skill share canonical plain reference documents under [`references/procedures`](./references/procedures). Those files are not skills and do not add to the 32-skill catalog.
+The bundle ships the 32 promoted skills through one host-level filesystem skill provider that reads the two promoted skill roots from the installed package. The 32 skills split into 20 user-invoked skills, hidden from the model catalog, and 12 model-invoked skills. The bundle is configuration-only: it adds no runtime entry point, custom provider code, or runtime dependency.
 
 ## User-invoked
 

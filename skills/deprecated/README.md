@@ -1,3 +1,3 @@
 # Deprecated
 
-Skills I no longer use. This bucket is currently empty: a retired skill is deleted outright.
+Retired skills. This bucket is currently empty: a retired skill is deleted outright.

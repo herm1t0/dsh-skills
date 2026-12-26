@@ -76,8 +76,8 @@ export function checkPackageManifest(ctx, pkg) {
     "package.json: repository must point at github.com/herm1t0/dsh-skills",
   );
   ctx.check(
-    pkg.engines?.dsh === "^0.3.0-rc.4",
-    `package.json: engines.dsh must stay "^0.3.0-rc.4" so the bundle targets only the supported DSH 0.3.0-rc.4 line, got ${JSON.stringify(pkg.engines?.dsh)}`,
+    pkg.engines?.dsh === "^0.3.0-rc.5",
+    `package.json: engines.dsh must stay "^0.3.0-rc.5" so the bundle targets only the supported DSH 0.3.0-rc.5 line, got ${JSON.stringify(pkg.engines?.dsh)}`,
   );
   ctx.check(
     pkg.dsh?.bundle?.patch === "./cordis.patch.yml",

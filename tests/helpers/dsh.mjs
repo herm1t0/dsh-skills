@@ -4,7 +4,7 @@ import { delimiter, dirname, join, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { pathToFileURL } from "node:url";
 
-export const TARGET_DSH_VERSION = "0.3.0-rc.4";
+export const TARGET_DSH_VERSION = "0.3.0-rc.5";
 
 function readManifest(dir) {
   try {
@@ -76,7 +76,7 @@ export function createDshResolver(installDir) {
   };
 }
 
-/** Locate the installed DSH 0.3.0-rc.4 package. */
+/** Locate the installed DSH 0.3.0-rc.5 package. */
 export function findDshInstall() {
   const candidates = [];
   const add = (dir) => {

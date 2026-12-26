@@ -365,14 +365,14 @@ test("repository contract check rejects an open-ended DSH engine range", (t) => 
   t.after(() => rmSync(root, { recursive: true, force: true, maxRetries: 5, retryDelay: 50 }));
   mutateFile(root, "package.json", (text) => {
     const pkg = JSON.parse(text);
-    pkg.engines.dsh = ">=0.3.0-rc.4";
+    pkg.engines.dsh = ">=0.3.0-rc.5";
     return `${JSON.stringify(pkg, null, 2)}\n`;
   });
 
   const result = runCheck(root);
   assert.equal(result.status, 1, `the check must reject an engine range that admits unsupported DSH versions:\n${outputOf(result)}`);
   assert.match(result.stderr, /engines\.dsh/);
-  assert.match(result.stderr, /\^0\.3\.0-rc\.4/);
+  assert.match(result.stderr, /\^0\.3\.0-rc\.5/);
 });
 
 test("repository contract check rejects bundle wiring that keeps default roots enabled", (t) => {

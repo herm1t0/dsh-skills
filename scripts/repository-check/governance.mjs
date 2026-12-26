@@ -282,7 +282,7 @@ export function checkGovernance(ctx, skills) {
     const required = [
       [/DSH-only/i, "DSH-only repository"],
       [/configuration-only/i, "configuration-only native bundle"],
-      [/DeepSeek Harness 0\.3\.0-rc\.4/, "DeepSeek Harness 0.3.0-rc.4 target"],
+      [/DeepSeek Harness 0\.3\.0-rc\.5/, "DeepSeek Harness 0.3.0-rc.5 target"],
       [/32 promoted/i, "32 promoted skills"],
       [/\*\*Fork-local skill\*\*/, "Fork-local skill term"],
       [/\*\*User-invoked skill\*\*/, "User-invoked skill term"],
@@ -338,7 +338,7 @@ export function checkGovernance(ctx, skills) {
   if (agents !== undefined) {
     const required = [
       [/DSH-only native bundle/i, "DSH-only native bundle guidance"],
-      [/DeepSeek Harness 0\.3\.0-rc\.4/, "DeepSeek Harness 0.3.0-rc.4 target"],
+      [/DeepSeek Harness 0\.3\.0-rc\.5/, "DeepSeek Harness 0.3.0-rc.5 target"],
       [/32 promoted/, "32 promoted skills"],
       [/20 user-invoked/, "20 user-invoked skills"],
       [/12 model-invoked/, "12 model-invoked skills"],

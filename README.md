@@ -1,6 +1,6 @@
 # dsh-skills
 
-Matt Pocock's original agent skills and fork-local skills, packaged as the configuration-only native bundle `@herm1t/dsh-skills` for DeepSeek Harness 0.3.0-rc.4.
+Matt Pocock's original agent skills and fork-local skills, packaged as the configuration-only native bundle `@herm1t/dsh-skills` for DeepSeek Harness 0.3.0-rc.5.
 
 This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mattpocock/skills). DSH-only describes the supported harness, not the origin of every skill in the bundle.
 

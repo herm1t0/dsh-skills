@@ -36,7 +36,7 @@ function runProcess(command, args, { cwd, env, what, shell = false }) {
       : result.error.message;
     throw new Error(
       `${what} did not complete: ${reason}. ` +
-        "Ensure Node, pnpm, and DSH 0.3.0-rc.4 are installed and available for an offline local install.",
+        "Ensure Node, pnpm, and DSH 0.3.0-rc.5 are installed and available for an offline local install.",
     );
   }
   assert.equal(

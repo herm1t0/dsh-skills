@@ -1,6 +1,6 @@
 # Repository guidance
 
-This repository is a DSH-only native bundle of agent skills for DeepSeek Harness 0.3.0-rc.4. All repository artifacts stay in English.
+This repository is a DSH-only native bundle of agent skills for DeepSeek Harness 0.3.0-rc.5. All repository artifacts stay in English.
 
 ## Buckets and shipped membership
 
@@ -20,7 +20,7 @@ DSH-only is the supported-harness boundary, not an upstream-only membership rule
 
 ## Native bundle contract
 
-The package is `@herm1t/dsh-skills`, a configuration-only native DSH bundle targeting 0.3.0-rc.4 through `engines.dsh`. It has no runtime entry point, private provider, or runtime dependencies. Its `cordis.patch.yml` inserts one independent host-level filesystem skill provider named `dsh-skills` (`@deepseek-ai/dsh-skill-filesystem`) with `includeDefaultRoots: false` and exactly two `customSkillDirs` that resolve package-anchored to `skills/engineering` and `skills/productivity` from one `!!js` expression resolving the package root once. [ADR 0002](./.agents/adr/0002-ship-as-a-dsh-native-bundle.md) records why this shape was chosen.
+The package is `@herm1t/dsh-skills`, a configuration-only native DSH bundle targeting 0.3.0-rc.5 through `engines.dsh`. It has no runtime entry point, private provider, or runtime dependencies. Its `cordis.patch.yml` inserts one independent host-level filesystem skill provider named `dsh-skills` (`@deepseek-ai/dsh-skill-filesystem`) with `includeDefaultRoots: false` and exactly two `customSkillDirs` that resolve package-anchored to `skills/engineering` and `skills/productivity` from one `!!js` expression resolving the package root once. [ADR 0002](./.agents/adr/0002-ship-as-a-dsh-native-bundle.md) records why this shape was chosen.
 
 Keep the base `skill-filesystem` provider row untouched: Web disables it and presets mount their own scoped providers, while the added host-level provider contributes to every preset scope. Do not point the provider at the shared `skills/` parent because DSH scans skill roots only one level deep. Removing or replacing the added provider must not disable project-level, user-level, or DSH-bundled skills from other providers.
 
@@ -58,7 +58,7 @@ No em-dashes anywhere in this repo's prose (`SKILL.md` files, `README.md`, ADRs,
 
 ## Checks
 
-Run `npm test` from the repository root before committing. It runs the repository contract check, the deterministic DSH 0.3.0-rc.4 skill-registry probe, and the isolated installed-profile integration test. Run `npm run check-repository` for the static contract check alone. The DSH probes in `npm test` need DSH 0.3.0-rc.4 and `pnpm` on `PATH`, make no live model requests, and never touch the real profile or existing skill copies.
+Run `npm test` from the repository root before committing. It runs the repository contract check, the deterministic DSH 0.3.0-rc.5 skill-registry probe, and the isolated installed-profile integration test. Run `npm run check-repository` for the static contract check alone. The DSH probes in `npm test` need DSH 0.3.0-rc.5 and `pnpm` on `PATH`, make no live model requests, and never touch the real profile or existing skill copies.
 
 ## Versioning
 

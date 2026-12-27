@@ -1,6 +1,6 @@
 # dsh-skills
 
-Matt Pocock's original agent skills and fork-local skills, packaged as the configuration-only native bundle `@herm1t/dsh-skills` for DeepSeek Harness 0.3.0-rc.5.
+Matt Pocock's original agent skills and fork-local skills, packaged as the configuration-only native bundle `@herm1t/dsh-skills` for DeepSeek Harness 0.4.0-rc.1.
 
 This repository is a DSH-only fork of [mattpocock/skills](https://github.com/mattpocock/skills), with all skills MIT licensed. DSH-only describes the supported harness, not the origin of every skill in the bundle.
 
@@ -59,6 +59,12 @@ dsh plugin --profile <profile> remove @herm1t/dsh-skills
 dsh plugin --profile <profile> remove dsh-skills
 dsh plugin --profile <profile> add @herm1t/dsh-skills
 ```
+
+## DSH compatibility
+
+This bundle targets DeepSeek Harness 0.4.0-rc.1 through the `engines.dsh` range `^0.4.0-rc.1`, which also accepts the 0.4.0 final release and later 0.4.x releases. DSH 0.3.0-rc.5 is no longer supported; Version 2026.12.26 is the last bundle Version for DSH 0.3.0-rc.5.
+
+Upgrade DSH to 0.4.0-rc.1 first, then update the bundle to a Version that targets it. The supported ranges do not overlap, so this bundle's skills are unavailable between the DSH upgrade and the bundle update.
 
 ## Updating
 

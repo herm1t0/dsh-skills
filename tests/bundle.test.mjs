@@ -12,7 +12,7 @@ function readPackage() {
   return JSON.parse(readFileSync(packagePath, "utf8"));
 }
 
-test("package manifest targets the installed DSH 0.3.0-rc.5 through the public compatibility API", async () => {
+test("package manifest targets the installed DSH 0.4.0-rc.1 through the public compatibility API", async () => {
   const pkg = readPackage();
   const dsh = findDshInstall();
   const appBoot = await dsh.importPackage("@deepseek-ai/dsh-app-boot");
@@ -23,15 +23,20 @@ test("package manifest targets the installed DSH 0.3.0-rc.5 through the public c
     undefined,
     `dsh-skills must be compatible with the installed DSH ${dsh.version}`,
   );
-  assert.notEqual(
+  assert.equal(
     appBoot.evaluatePluginCompatibility(pkg, {}, "0.4.0"),
     undefined,
-    "dsh-skills must reject DSH versions outside its declared 0.3 range",
+    "dsh-skills must accept the DSH 0.4.0 final release",
   );
   assert.notEqual(
-    appBoot.evaluatePluginCompatibility(pkg, {}, "0.3.0-rc.4"),
+    appBoot.evaluatePluginCompatibility(pkg, {}, "0.5.0"),
     undefined,
-    "dsh-skills must reject the retired DSH 0.3.0-rc.4 target",
+    "dsh-skills must reject DSH versions outside its declared 0.4 range",
+  );
+  assert.notEqual(
+    appBoot.evaluatePluginCompatibility(pkg, {}, "0.3.0-rc.5"),
+    undefined,
+    "dsh-skills must reject the retired DSH 0.3.0-rc.5 target",
   );
   assert.equal(typeof pkg.dsh?.bundle?.patch, "string");
 });

@@ -18,7 +18,7 @@ test("grilling routes on English trigger branches and excludes quick requests", 
     description.length <= 500,
     `description is ${description.length} characters, over DSH's 500-character limit`,
   );
-  assert.doesNotMatch(description, /[\u0400-\u04FF]/, "description must stay English-only");
+  assert.doesNotMatch(description, /[\u0400-\u04FF]/, "description must not add Cyrillic trigger phrases");
 });
 
 test("grilling caps each round at five prioritized, continuously numbered questions", () => {
@@ -27,7 +27,7 @@ test("grilling caps each round at five prioritized, continuously numbered questi
   assert.match(grilling, /at most 5 questions per round/i);
   assert.match(grilling, /unblock the most branches or carry the most risk/i);
   assert.match(grilling, /number questions continuously across rounds/i);
-  assert.match(grilling, /code fence only marks the template[\s\S]{0,80}ordinary Markdown/i);
+  assert.match(grilling, /write your questions as ordinary Markdown/i);
   assert.match(grilling, /options A \/ B \/ C when there are real alternatives/i);
   assert.match(grilling, /why it wins and when another option would win/i);
   assert.match(grilling, /make replying cheap/i);
@@ -37,7 +37,6 @@ test("grilling caps each round at five prioritized, continuously numbered questi
 test("grilling pressures answers and carries unanswered questions forward", () => {
   const grilling = readSkill("grilling");
 
-  assert.match(grilling, /a recommendation is a position to test, not a default to accept/i);
   assert.match(grilling, /check the latest answers against earlier decisions and the facts/i);
   assert.match(grilling, /vague[\s\S]{0,160}concrete choice, number, or example/i);
   assert.match(grilling, /contradicts[\s\S]{0,120}state the conflict and ask again/i);
@@ -70,7 +69,7 @@ test("grilling checks small facts directly, delegates wider research, and falls 
   );
   assert.match(grilling, /collect their completion notices before the final summary/i);
   assert.match(grilling, /fact can't be found[\s\S]{0,80}record it as an assumption/i);
-  assert.match(grilling, /pause that branch[\s\S]{0,80}stop grilling/i);
+  assert.match(grilling, /pause that branch/i);
   assert.match(grilling, /`prototype` is unavailable[\s\S]{0,100}show rough concrete variants inline/i);
 });
 

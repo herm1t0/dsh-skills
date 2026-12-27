@@ -1,6 +1,6 @@
 ---
 name: grilling
-description: Stress-test a plan, decision, or idea by interviewing the user in rounds. Use when the user says 'grill me', 'poke holes in this', uses any other 'grill' phrasing, or asks to be challenged before committing. Not for quick, well-specified requests where one clarifying question is enough.
+description: Grill the user relentlessly about a plan, decision, or idea. Use when the user says 'grill me', 'poke holes in this', uses any other 'grill' phrasing, or asks to be challenged before committing. Not for quick, well-specified requests where one clarifying question is enough.
 ---
 
 This is an interview, not implementation: begin with the first round of questions even when the user's prompt asks for a change or creation.
@@ -15,7 +15,7 @@ If the user asks for one question at a time, ask one and wait for the user's ans
 
 Each round the user answers reshapes the tree: settled decisions push the frontier outward and unblock questions that depended on them. Recompute the frontier and ask the next round. A question whose answer depends on another question still open in this round belongs to a _later_ round, not this one.
 
-There is no fixed question or round cap on the total; only the per-round limit of 5.
+There is no fixed question or round cap on the total.
 
 ## Format
 
